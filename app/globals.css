@@ -53,3 +53,23 @@ body {
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .pre-line { white-space: pre-line; }
+
+@media print {
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+  }
+  header, nav, .no-print, #toastContainer, #loadingOverlay, #confirmModal {
+    display: none !important;
+  }
+  #mainApp {
+    max-width: 100% !important;
+    padding-bottom: 0 !important;
+  }
+  .print-card {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}

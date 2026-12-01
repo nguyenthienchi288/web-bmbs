@@ -28,9 +28,27 @@ export default function BmbsAppPage() {
           // Mọi lời gọi hàm backend (apiLogin, apiGetAppData, apiGuiPhanHoi...)
           return async (...args: any[]) => {
             try {
+              const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+              let savedToken = (window as any).__bmbsSessionToken || '';
+              let savedUser = (window as any).__bmbsSessionUser || '';
+              if (!savedToken || !savedUser) {
+                try {
+                  const raw = localStorage.getItem('BMBS_SAVED_USER_V2');
+                  if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (!savedToken && parsed?.sessionToken) savedToken = parsed.sessionToken;
+                    if (!savedUser && (parsed?.username || parsed?.fullName)) {
+                      savedUser = parsed.username || parsed.fullName;
+                    }
+                  }
+                } catch {}
+              }
+              if (savedToken) headers['X-BMBS-Token'] = savedToken;
+              if (savedUser) headers['X-BMBS-User'] = encodeURIComponent(savedUser);
+
               const res = await fetch('/api/bmbs', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers,
                 body: JSON.stringify({ functionName: prop, args }),
               });
               const data = await res.json();
