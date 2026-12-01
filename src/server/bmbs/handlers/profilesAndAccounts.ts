@@ -17,7 +17,7 @@ import {
   recomputeStatsAndSyncSheets,
 } from '@/src/lib/domainEngine';
 import { refreshAndRecomputeStats, type BmbsRequestContext } from '../context';
-import { jsonError, jsonForbidden, jsonOk } from '../http';
+import { jsonError, jsonForbidden, jsonOk, jsonUnauthorized } from '../http';
 
 export async function handleApiCapNhatLichBanCaNhan(
   ctx: BmbsRequestContext
@@ -58,14 +58,30 @@ export async function handleApiCapNhatHoSoCaNhanSelfService(
 ): Promise<NextResponse> {
   const { args, directory, getActor } = ctx;
   const [callerName, payload] = args;
-  const actor = getActor([callerName]);
+  const actor = getActor([]);
+  if (!actor) {
+    return jsonUnauthorized();
+  }
+
   const targetMaster = resolveMasterPerson(
     directory,
-    payload?.name || callerName,
-    payload?.personId || actor?.personId
+    payload?.name || callerName || actor.fullName,
+    payload?.personId || actor.personId
   );
   if (!targetMaster) {
+    if (
+      !RBAC.canManageProfiles(actor) &&
+      payload?.personId &&
+      payload.personId !== actor.personId
+    ) {
+      return jsonForbidden('Bạn không có quyền chỉnh sửa hồ sơ cá nhân của Trưởng khác!');
+    }
     return jsonOk({ success: true, message: 'Đã lưu tùy chỉnh cho phiên tài khoản hiện tại!' });
+  }
+
+  const isSelf = Boolean(actor.personId && actor.personId === targetMaster.personId);
+  if (!isSelf && !RBAC.canManageProfiles(actor)) {
+    return jsonForbidden('Bạn không có quyền chỉnh sửa hồ sơ cá nhân của Trưởng khác!');
   }
 
   const updates: { range: string; values: CellValue[][] }[] = [];
@@ -98,19 +114,40 @@ export async function handleApiCapNhatHoSoCaNhanSelfService(
 export async function handleApiUploadAvatarToDrive(
   ctx: BmbsRequestContext
 ): Promise<NextResponse> {
-  const { args, directory } = ctx;
+  const { args, directory, getActor } = ctx;
+  const actor = getActor([]);
+  if (!actor) {
+    return jsonUnauthorized();
+  }
+
   const [callerName, base64Data, mimeType, fileName] = args;
-  const upRes = await uploadImageToDrive(callerName || 'Truong', base64Data, mimeType, fileName);
-  if (upRes.success && upRes.avatarUrl) {
-    const master = resolveMasterPerson(directory, callerName);
-    if (master && master.linkedDsRowIndices.length > 0) {
-      await batchUpdateValues(
-        master.linkedDsRowIndices.map((rIdx) => ({
-          range: `DANH_SACH!O${rIdx}`,
-          values: [[upRes.avatarUrl!]],
-        }))
-      );
-    }
+  if (mimeType && !String(mimeType).toLowerCase().startsWith('image/')) {
+    return jsonError('Định dạng tệp ảnh đại diện không hợp lệ.');
+  }
+  if (String(base64Data || '').length > 7_000_000) {
+    return jsonError('Dung lượng ảnh quá lớn (tối đa 5MB).');
+  }
+
+  const requestedMaster = callerName ? resolveMasterPerson(directory, callerName) : undefined;
+  const targetMaster = requestedMaster || actor.master;
+  const isSelf = Boolean(targetMaster && actor.personId && targetMaster.personId === actor.personId);
+  if (targetMaster && !isSelf && !RBAC.canManageProfiles(actor)) {
+    return jsonForbidden('Bạn chỉ được tải ảnh đại diện cho hồ sơ cá nhân của mình!');
+  }
+
+  const upRes = await uploadImageToDrive(
+    targetMaster?.canonicalName || actor.fullName || 'Truong',
+    base64Data,
+    mimeType,
+    fileName
+  );
+  if (upRes.success && upRes.avatarUrl && targetMaster && targetMaster.linkedDsRowIndices.length > 0) {
+    await batchUpdateValues(
+      targetMaster.linkedDsRowIndices.map((rIdx) => ({
+        range: `DANH_SACH!O${rIdx}`,
+        values: [[upRes.avatarUrl!]],
+      }))
+    );
   }
   return jsonOk(upRes);
 }
@@ -339,10 +376,39 @@ export async function handleApiCapPhatTaiKhoanTuApp(
 }
 
 export async function handleApiDoiMatKhau(ctx: BmbsRequestContext): Promise<NextResponse> {
-  const { args, allData } = ctx;
+  const { args, allData, directory, getActor } = ctx;
+  const actor = getActor([]);
+  if (!actor) {
+    return jsonUnauthorized();
+  }
+
   const [username, fullName, oldPin, newPin] = args;
+  const newPinClean = String(newPin || '').trim();
+  if (newPinClean.length < 4) {
+    return jsonError('Mật khẩu (PIN) mới phải có ít nhất 4 ký tự!');
+  }
+
   const uClean = String(username || '').trim().toLowerCase();
   const fNorm = normalizeCompare(fullName);
+  const targetMaster =
+    (uClean ? resolveMasterPerson(directory, uClean) : undefined) ||
+    (fullName ? resolveMasterPerson(directory, fullName) : undefined);
+
+  const actorUsernames = new Set(
+    [actor.username, ...(actor.master?.linkedUsernames || [])]
+      .map((u) => String(u || '').trim().toLowerCase())
+      .filter(Boolean)
+  );
+  const ownsTarget =
+    actor.isAdmin ||
+    Boolean(targetMaster && actor.personId && targetMaster.personId === actor.personId) ||
+    Boolean(uClean && actorUsernames.has(uClean)) ||
+    Boolean(fNorm && fNorm === normalizeCompare(actor.fullName));
+
+  if (!ownsTarget) {
+    return jsonForbidden('Bạn chỉ được đổi mật khẩu (PIN) cho tài khoản của chính mình!');
+  }
+
   const dsRows = (allData.DANH_SACH || []).slice(1);
   const tkRows = (allData.TAI_KHOAN || []).slice(1);
   const updates: { range: string; values: CellValue[][] }[] = [];
@@ -353,7 +419,7 @@ export async function handleApiDoiMatKhau(ctx: BmbsRequestContext): Promise<Next
       if (String(r[1] || '').trim() !== String(oldPin).trim()) {
         return jsonError('Mật khẩu (PIN) hiện tại không đúng!');
       }
-      updates.push({ range: `TAI_KHOAN!B${i + 2}`, values: [[String(newPin).trim()]] });
+      updates.push({ range: `TAI_KHOAN!B${i + 2}`, values: [[newPinClean]] });
     }
   }
   for (let i = 0; i < dsRows.length; i++) {
@@ -366,7 +432,7 @@ export async function handleApiDoiMatKhau(ctx: BmbsRequestContext): Promise<Next
       if (updates.length === 0 && curPin !== String(oldPin).trim()) {
         return jsonError('Mật khẩu (PIN) hiện tại không đúng!');
       }
-      updates.push({ range: `DANH_SACH!I${i + 2}`, values: [[String(newPin).trim()]] });
+      updates.push({ range: `DANH_SACH!I${i + 2}`, values: [[newPinClean]] });
     }
   }
   if (updates.length > 0) await batchUpdateValues(updates);

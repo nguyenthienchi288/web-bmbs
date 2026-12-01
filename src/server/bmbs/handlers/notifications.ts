@@ -6,23 +6,37 @@ import {
   resolvePersonId,
 } from '@/src/lib/identity';
 import type { BmbsRequestContext } from '../context';
-import { jsonOk } from '../http';
+import { jsonForbidden, jsonOk, jsonUnauthorized } from '../http';
 
 export async function handleApiGetThongBao(ctx: BmbsRequestContext): Promise<NextResponse> {
-  const { args, allData, directory } = ctx;
-  const [identifier] = args;
-  const master = resolveMasterPerson(directory, identifier);
-  const targetPid = master?.personId || resolvePersonId(directory, identifier);
-  const targetNorms = new Set<string>([
-    normalizeCompare(identifier),
-    ...(master
-      ? [
-          normalizeCompare(master.canonicalName),
-          ...master.linkedDisplayNames.map(normalizeCompare),
-          ...master.linkedUsernames.map(normalizeCompare),
-        ]
-      : []),
-  ]);
+  const { args, allData, directory, getActor } = ctx;
+  const actor = getActor([]);
+  if (!actor) {
+    return jsonUnauthorized();
+  }
+
+  const [requestedId] = args;
+  const useCustomTarget = Boolean(actor.isAdmin && requestedId);
+  const effectiveIdentifier = useCustomTarget ? requestedId : actor.personId || actor.fullName;
+  const master = useCustomTarget
+    ? resolveMasterPerson(directory, requestedId)
+    : actor.master || resolveMasterPerson(directory, actor.fullName, actor.personId);
+  const targetPid = master?.personId || resolvePersonId(directory, effectiveIdentifier);
+  const targetNorms = new Set<string>(
+    [
+      normalizeCompare(effectiveIdentifier),
+      ...(!useCustomTarget
+        ? [normalizeCompare(actor.fullName), normalizeCompare(actor.username)]
+        : []),
+      ...(master
+        ? [
+            normalizeCompare(master.canonicalName),
+            ...master.linkedDisplayNames.map(normalizeCompare),
+            ...master.linkedUsernames.map(normalizeCompare),
+          ]
+        : []),
+    ].filter(Boolean)
+  );
 
   const rows = (allData.THONG_BAO || []).slice(1);
   const notifications = [];
@@ -34,7 +48,7 @@ export async function handleApiGetThongBao(ctx: BmbsRequestContext): Promise<Nex
     const rowPid = String(r[6] || '').trim() || resolvePersonId(directory, r[2]);
     const isBroadcast = recNorm === 'all' || recNorm === 'tat ca' || rowPid === 'ALL';
     const isMatch =
-      !identifier || isBroadcast || (targetPid && rowPid === targetPid) || targetNorms.has(recNorm);
+      isBroadcast || (Boolean(targetPid) && rowPid === targetPid) || targetNorms.has(recNorm);
 
     if (isMatch) {
       const isUnread = normalizeCompare(r[5]) !== 'read';
@@ -55,20 +69,34 @@ export async function handleApiGetThongBao(ctx: BmbsRequestContext): Promise<Nex
 }
 
 export async function handleApiMarkThongBaoRead(ctx: BmbsRequestContext): Promise<NextResponse> {
-  const { args, allData, directory } = ctx;
-  const [notificationId, identifier] = args;
-  const master = resolveMasterPerson(directory, identifier);
-  const targetPid = master?.personId || resolvePersonId(directory, identifier);
-  const targetNorms = new Set<string>([
-    normalizeCompare(identifier),
-    ...(master
-      ? [
-          normalizeCompare(master.canonicalName),
-          ...master.linkedDisplayNames.map(normalizeCompare),
-          ...master.linkedUsernames.map(normalizeCompare),
-        ]
-      : []),
-  ]);
+  const { args, allData, directory, getActor } = ctx;
+  const actor = getActor([]);
+  if (!actor) {
+    return jsonUnauthorized();
+  }
+
+  const [notificationId, requestedId] = args;
+  const useCustomTarget = Boolean(actor.isAdmin && requestedId);
+  const effectiveIdentifier = useCustomTarget ? requestedId : actor.personId || actor.fullName;
+  const master = useCustomTarget
+    ? resolveMasterPerson(directory, requestedId)
+    : actor.master || resolveMasterPerson(directory, actor.fullName, actor.personId);
+  const targetPid = master?.personId || resolvePersonId(directory, effectiveIdentifier);
+  const targetNorms = new Set<string>(
+    [
+      normalizeCompare(effectiveIdentifier),
+      ...(!useCustomTarget
+        ? [normalizeCompare(actor.fullName), normalizeCompare(actor.username)]
+        : []),
+      ...(master
+        ? [
+            normalizeCompare(master.canonicalName),
+            ...master.linkedDisplayNames.map(normalizeCompare),
+            ...master.linkedUsernames.map(normalizeCompare),
+          ]
+        : []),
+    ].filter(Boolean)
+  );
 
   const rows = (allData.THONG_BAO || []).slice(1);
   const updates: { range: string; values: CellValue[][] }[] = [];
@@ -77,15 +105,20 @@ export async function handleApiMarkThongBaoRead(ctx: BmbsRequestContext): Promis
     const r = rows[i];
     const recNorm = normalizeCompare(r[2]);
     const rowPid = String(r[6] || '').trim() || resolvePersonId(directory, r[2]);
-    const isMatch =
-      notificationId === 'ALL'
-        ? ((targetPid && rowPid === targetPid) || targetNorms.has(recNorm)) &&
-          normalizeCompare(r[5]) !== 'read'
-        : String(r[0] || '').trim() === String(notificationId || '').trim();
+    const isBroadcast = recNorm === 'all' || recNorm === 'tat ca' || rowPid === 'ALL';
+    const isOwned =
+      isBroadcast || (Boolean(targetPid) && rowPid === targetPid) || targetNorms.has(recNorm);
 
-    if (isMatch) {
+    if (notificationId === 'ALL') {
+      if (isOwned && normalizeCompare(r[5]) !== 'read') {
+        updates.push({ range: `THONG_BAO!F${i + 2}`, values: [['Read']] });
+      }
+    } else if (String(r[0] || '').trim() === String(notificationId || '').trim()) {
+      if (!actor.isAdmin && !isOwned) {
+        return jsonForbidden('Bạn không có quyền thao tác thông báo của Trưởng khác!');
+      }
       updates.push({ range: `THONG_BAO!F${i + 2}`, values: [['Read']] });
-      if (notificationId !== 'ALL') break;
+      break;
     }
   }
 

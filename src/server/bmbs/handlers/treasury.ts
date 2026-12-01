@@ -118,10 +118,10 @@ export async function handleApiChotThuQuyHangLoat(
 
   const billingCycle = String(payload?.billingCycle || '').trim();
   const targetBranch = String(payload?.branch || actor!.nganh).trim();
+  const normBranch = normalizeCompare(targetBranch);
   if (
     !RBAC.canManageAllTreasuryBranches(actor) &&
-    targetBranch !== 'ALL' &&
-    targetBranch !== actor!.nganh
+    (normBranch === 'all' || normBranch === 'tat ca' || targetBranch !== actor!.nganh)
   ) {
     return jsonForbidden(`Bạn chỉ được chốt Quỹ 5k cho Ngành ${actor!.nganh}!`);
   }
@@ -129,20 +129,30 @@ export async function handleApiChotThuQuyHangLoat(
   const rawItems: any[] = Array.isArray(payload?.items) ? payload.items : [];
   // Khử trùng lặp ngay trong payload theo Person_ID
   const dedupedItemsMap = new Map<string, any>();
+  let crossBranchViolation = false;
   rawItems.forEach((item) => {
     const master = resolveMasterPerson(directory, item.memberName, item.personId);
     if (master?.isExemptSystemAccount) return;
     const pid = master?.personId || resolvePersonId(directory, item.memberName, item.personId);
+    const resolvedBranch = master?.nganh || item.branch || targetBranch;
+    if (!RBAC.canManageAllTreasuryBranches(actor) && resolvedBranch !== actor!.nganh) {
+      crossBranchViolation = true;
+      return;
+    }
     if (!dedupedItemsMap.has(pid)) {
       dedupedItemsMap.set(pid, {
         ...item,
         personId: pid,
         memberName:
           master?.canonicalName || stripRoleTagsFromName(item.memberName) || item.memberName,
-        branch: master?.nganh || item.branch || targetBranch,
+        branch: resolvedBranch,
       });
     }
   });
+
+  if (crossBranchViolation) {
+    return jsonForbidden(`Bạn chỉ được chốt Quỹ 5k cho nhân sự thuộc Ngành ${actor!.nganh}!`);
+  }
 
   const existingMap = new Map<string, number>();
   (allData.QUAN_LY_QUY || []).slice(1).forEach((r, idx) => {
@@ -256,7 +266,14 @@ export async function handleApiGuiNhacQuy5k(ctx: BmbsRequestContext): Promise<Ne
     return jsonForbidden('Bạn không có quyền gửi nhắc Quỹ 5k!');
   }
   const billingCycle = String(payload?.billingCycle || '').trim();
-  const targetBranch = String(payload?.branch || 'Tất cả').trim();
+  const targetBranch = String(payload?.branch || actor!.nganh || 'Tất cả').trim();
+  const normBranch = normalizeCompare(targetBranch);
+  if (
+    !RBAC.canManageAllTreasuryBranches(actor) &&
+    (normBranch === 'tat ca' || normBranch === 'all' || targetBranch !== actor!.nganh)
+  ) {
+    return jsonForbidden(`Bạn chỉ được gửi nhắc Quỹ 5k cho Ngành ${actor!.nganh}!`);
+  }
 
   const paidSet = new Set<string>();
   (allData.QUAN_LY_QUY || []).slice(1).forEach((r) => {
@@ -271,7 +288,7 @@ export async function handleApiGuiNhacQuy5k(ctx: BmbsRequestContext): Promise<Ne
   const unpaidMasters = directory.masters.filter((m) => {
     if (m.isExemptSystemAccount || m.capBac === 'Huynh trưởng Đồng hành') return false;
     if (m.activityStatus !== 'Đang phục vụ') return false;
-    if (targetBranch !== 'Tất cả' && m.nganh !== targetBranch) return false;
+    if (normBranch !== 'tat ca' && normBranch !== 'all' && m.nganh !== targetBranch) return false;
     return !paidSet.has(m.personId);
   });
 

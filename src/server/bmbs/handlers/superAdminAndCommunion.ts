@@ -16,7 +16,7 @@ import {
   scheduleBackgroundEmail,
   type BmbsRequestContext,
 } from '../context';
-import { jsonError, jsonForbidden, jsonOk } from '../http';
+import { jsonError, jsonForbidden, jsonOk, jsonUnauthorized } from '../http';
 
 export async function handleApiCapNhatCauHinhHeThong(
   ctx: BmbsRequestContext
@@ -239,10 +239,12 @@ export async function handleApiXacNhanDaDocThongBaoDoan(
   ctx: BmbsRequestContext
 ): Promise<NextResponse> {
   const { args, allData, directory, getActor } = ctx;
-  const [rowIndex, callerIdentifier] = args;
-  const actor = getActor([callerIdentifier]);
-  const master = actor?.master || resolveMasterPerson(directory, callerIdentifier);
-  const pid = master?.personId || resolvePersonId(directory, callerIdentifier);
+  const [rowIndex] = args;
+  const actor = getActor([]);
+  if (!actor) {
+    return jsonUnauthorized();
+  }
+  const pid = actor.personId || resolvePersonId(directory, actor.fullName);
   const rIdx = Number(rowIndex);
   const row = (allData.ANNOUNCEMENTS || [])[rIdx - 1];
   if (!row) return jsonError('Không tìm thấy thông báo.');

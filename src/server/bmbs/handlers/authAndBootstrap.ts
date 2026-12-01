@@ -18,7 +18,7 @@ import {
   parseRowPointsDelta,
 } from '@/src/lib/domainEngine';
 import type { BmbsRequestContext } from '../context';
-import { jsonError, jsonOk } from '../http';
+import { jsonError, jsonOk, jsonUnauthorized } from '../http';
 
 export async function handleHealthCheck(): Promise<NextResponse> {
   try {
@@ -203,6 +203,10 @@ export async function handleApiLogin(ctx: BmbsRequestContext): Promise<NextRespo
 
 export async function handleApiGetAppData(ctx: BmbsRequestContext): Promise<NextResponse> {
   const { allData, directory, sysConfig, getActor } = ctx;
+  const callerActor = getActor([]);
+  if (!callerActor) {
+    return jsonUnauthorized();
+  }
 
   const danhSach = (allData.DANH_SACH || []).slice(1).map((r, idx) => {
     const name = String(r[0] || '').trim();
@@ -449,9 +453,8 @@ export async function handleApiGetAppData(ctx: BmbsRequestContext): Promise<Next
     }))
     .reverse();
 
-  const callerActor = getActor([]);
   const auditLogs =
-    callerActor && (callerActor.isAdmin || callerActor.isBdh)
+    callerActor.isAdmin || callerActor.isBdh
       ? (allData.AUDIT_LOGS || [])
           .slice(1)
           .map((r) => ({
@@ -497,7 +500,7 @@ export async function handleApiGetAppData(ctx: BmbsRequestContext): Promise<Next
     duesWeeklyRate: sysConfig.DUES_WEEKLY_RATE || 5000,
     danhSach,
     masterPersons: directory.masters,
-    taiKhoan,
+    taiKhoan: callerActor.isAdmin ? taiKhoan : [],
     lich,
     logTruc,
     khsh,

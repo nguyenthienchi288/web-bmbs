@@ -40,14 +40,32 @@ export interface VerifiedActor {
 const SESSION_SECRET =
   process.env.GOOGLE_PRIVATE_KEY || process.env.SPREADSHEET_ID || 'bmbs-tntt-ben-sieu-secret';
 
+const DEFAULT_SESSION_TOKEN_TTL_DAYS = 30;
+
+export function getSessionTokenTtlMs(): number {
+  const rawDays = Number(process.env.SESSION_TOKEN_TTL_DAYS);
+  const days =
+    Number.isFinite(rawDays) && rawDays > 0 ? rawDays : DEFAULT_SESSION_TOKEN_TTL_DAYS;
+  return Math.floor(days * 24 * 60 * 60 * 1000);
+}
+
+export function isLegacyHeaderAuthAllowed(): boolean {
+  return String(process.env.ALLOW_LEGACY_HEADER_AUTH || '').trim().toLowerCase() === 'true';
+}
+
 export function signSessionToken(payload: {
   username: string;
   fullName: string;
   personId: string;
   role: string;
 }): string {
+  const now = Date.now();
   const data = Buffer.from(
-    JSON.stringify({ ...payload, iat: Date.now() }),
+    JSON.stringify({
+      ...payload,
+      iat: now,
+      exp: now + getSessionTokenTtlMs(),
+    }),
     'utf8'
   ).toString('base64url');
   const sig = crypto
@@ -60,17 +78,42 @@ export function signSessionToken(payload: {
 export function verifySessionToken(
   token: string | null | undefined
 ): { username: string; fullName: string; personId: string; role: string } | null {
-  if (!token || !token.includes('.')) return null;
-  const [data, sig] = token.split('.');
+  if (!token) return null;
+  const parts = token.trim().split('.');
+  if (parts.length !== 2) return null;
+  const [data, sig] = parts;
   if (!data || !sig) return null;
+
   const expected = crypto
     .createHmac('sha256', SESSION_SECRET)
     .update(data)
     .digest('base64url');
   if (sig.length !== expected.length) return null;
   if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+
   try {
-    return JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
+    const parsed = JSON.parse(Buffer.from(data, 'base64url').toString('utf8')) as {
+      username?: string;
+      fullName?: string;
+      personId?: string;
+      role?: string;
+      iat?: unknown;
+      exp?: unknown;
+    };
+    const now = Date.now();
+    if (typeof parsed.exp === 'number') {
+      if (now > parsed.exp) return null;
+    } else if (typeof parsed.iat === 'number') {
+      // Tương thích ngược cho token v3.0.0 đã phát hành (chỉ có iat, chưa có exp) trong thời hạn TTL
+      if (now - parsed.iat > getSessionTokenTtlMs()) return null;
+    }
+
+    return {
+      username: String(parsed.username || ''),
+      fullName: String(parsed.fullName || ''),
+      personId: String(parsed.personId || ''),
+      role: String(parsed.role || 'MEMBER'),
+    };
   } catch {
     return null;
   }
@@ -131,7 +174,8 @@ export function buildActorFromMasterOrRows(
     return (uClean && tkU === uClean) || (fNorm && tkF === fNorm);
   });
 
-  const master = resolveMasterPerson(directory, uClean || fullName) || resolveMasterPerson(directory, fullName);
+  const master =
+    resolveMasterPerson(directory, uClean || fullName) || resolveMasterPerson(directory, fullName);
   if (!matchedTk && !master) return null;
 
   const tkRole = matchedTk ? String(matchedTk[3] || '').trim() : '';
@@ -152,7 +196,10 @@ export function buildActorFromMasterOrRows(
     normalizeCompare(roleTitle).includes('dieu hanh') ||
     normalizeCompare(roleTitle).includes('dieu phoi');
   const isBdh = allRoles.has('BAN_DIEU_HANH') || isSupervisor;
-  const isTreasurer = allRoles.has('THU_QUY') || normalizeCompare(roleTitle).includes('thu quy') || normalizeCompare(roleTitle).includes('thu ky');
+  const isTreasurer =
+    allRoles.has('THU_QUY') ||
+    normalizeCompare(roleTitle).includes('thu quy') ||
+    normalizeCompare(roleTitle).includes('thu ky');
   const isBranchLeader = allRoles.has('TRUONG_NGANH');
   const isDisciplineOfficer = allRoles.has('KY_LUAT');
   const isAccompanyingLeader = primaryRole === 'HT_DONG_HANH';
@@ -181,26 +228,37 @@ export function resolveVerifiedActor(
   request: Request,
   tkRowsWithHeader: CellValue[][],
   directory: PersonDirectory,
-  candidateIdentifiers: unknown[]
+  _candidateIdentifiers: unknown[] = []
 ): VerifiedActor | null {
-  const token = request.headers.get('x-bmbs-token');
-  const verified = verifySessionToken(token);
-  if (verified) {
-    const actor = buildActorFromMasterOrRows(verified.username, verified.fullName, tkRowsWithHeader, directory);
-    if (actor) return actor;
+  const rawToken = request.headers.get('x-bmbs-token')?.trim();
+  if (rawToken) {
+    const verified = verifySessionToken(rawToken);
+    if (!verified) {
+      // Tuyệt đối không fallback khi client gửi token sai hoặc hết hạn
+      return null;
+    }
+    return buildActorFromMasterOrRows(
+      verified.username,
+      verified.fullName,
+      tkRowsWithHeader,
+      directory
+    );
   }
 
-  const headerUser = request.headers.get('x-bmbs-user');
-  if (headerUser) {
-    const actor = buildActorFromMasterOrRows(headerUser, headerUser, tkRowsWithHeader, directory);
-    if (actor) return actor;
+  // Mặc định ALLOW_LEGACY_HEADER_AUTH=false: bắt buộc phải có X-BMBS-Token hợp lệ
+  if (!isLegacyHeaderAuthAllowed()) {
+    return null;
   }
 
-  for (const id of candidateIdentifiers) {
-    const val = String(id ?? '').trim();
-    if (!val) continue;
-    const actor = buildActorFromMasterOrRows(val, val, tkRowsWithHeader, directory);
-    if (actor) return actor;
+  const rawHeaderUser = request.headers.get('x-bmbs-user')?.trim();
+  if (rawHeaderUser) {
+    let decodedUser = rawHeaderUser;
+    try {
+      decodedUser = decodeURIComponent(rawHeaderUser);
+    } catch {
+      decodedUser = rawHeaderUser;
+    }
+    return buildActorFromMasterOrRows(decodedUser, decodedUser, tkRowsWithHeader, directory);
   }
 
   return null;

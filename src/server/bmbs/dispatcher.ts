@@ -1,10 +1,18 @@
 import type { NextResponse } from 'next/server';
 import {
+  isLegacyHeaderAuthAllowed,
+  verifySessionToken,
+} from '@/src/lib/rbac';
+import {
   buildBmbsContext,
   parseBmbsPostBody,
   type BmbsHandler,
 } from './context';
-import { handleRouteError, jsonError } from './http';
+import {
+  handleRouteError,
+  jsonError,
+  jsonUnauthorized,
+} from './http';
 import {
   handleApiGetAppData,
   handleApiLogin,
@@ -138,7 +146,25 @@ export async function dispatchBmbsAction(request: Request): Promise<NextResponse
     if (!handler) {
       return jsonError(`Chức năng [${fn}] không được hỗ trợ.`, 400);
     }
+
+    // Cổng kiểm tra token trước khi đọc Google Sheets để bảo vệ quota & dữ liệu
+    if (fn !== 'apiLogin' && !isLegacyHeaderAuthAllowed()) {
+      const rawToken = request.headers.get('x-bmbs-token')?.trim();
+      if (!rawToken || !verifySessionToken(rawToken)) {
+        return jsonUnauthorized();
+      }
+    }
+
     const ctx = await buildBmbsContext(request, fn, args);
+
+    // Xác minh lại trạng thái tài khoản đang kích hoạt từ Google Sheets
+    if (fn !== 'apiLogin') {
+      const verifiedActor = ctx.getActor([]);
+      if (!verifiedActor) {
+        return jsonUnauthorized();
+      }
+    }
+
     return await handler(ctx);
   } catch (error) {
     return handleRouteError(error);

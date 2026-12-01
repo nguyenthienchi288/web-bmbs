@@ -21,7 +21,7 @@ import {
   scheduleBackgroundEmail,
   type BmbsRequestContext,
 } from '../context';
-import { jsonError, jsonForbidden, jsonOk } from '../http';
+import { jsonError, jsonForbidden, jsonOk, jsonUnauthorized } from '../http';
 
 export async function handleApiTaoLichTuApp(ctx: BmbsRequestContext): Promise<NextResponse> {
   const { args, allData, directory, sysConfig, getActor } = ctx;
@@ -309,15 +309,27 @@ export async function handleApiGuiEmailTuApp(ctx: BmbsRequestContext): Promise<N
 }
 
 export async function handleApiGuiPhanHoi(ctx: BmbsRequestContext): Promise<NextResponse> {
-  const { args, directory } = ctx;
+  const { args, directory, getActor } = ctx;
+  const actor = getActor([]);
+  if (!actor) {
+    return jsonUnauthorized();
+  }
   const [payload] = args;
-  const master = resolveMasterPerson(directory, payload?.name);
-  const cleanName = master?.canonicalName || String(payload?.name || '').trim();
+  const canSubmitForOthers = RBAC.canManageSchedule(actor);
+  const master = canSubmitForOthers
+    ? resolveMasterPerson(directory, payload?.name || actor.fullName) || actor.master
+    : actor.master || resolveMasterPerson(directory, actor.fullName, actor.personId);
+  const cleanName = canSubmitForOthers
+    ? master?.canonicalName || String(payload?.name || actor.fullName).trim()
+    : master?.canonicalName || actor.fullName;
+  const branch = canSubmitForOthers
+    ? payload?.nganh || master?.nganh || actor.nganh || ''
+    : actor.nganh || master?.nganh || '';
   await appendSheetRow('PHAN_HOI', [
     `PH-${Date.now()}`,
     nowVNString(),
     cleanName,
-    payload.nganh || master?.nganh || '',
+    branch,
     payload.ngayTruc || '',
     payload.congViec || '',
     payload.noiDung || '',

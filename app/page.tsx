@@ -60,8 +60,48 @@ export default function BmbsAppPage() {
                 headers,
                 body: JSON.stringify({ functionName: prop, args }),
               });
-              const data = await res.json();
+              let data: any = {};
+              try {
+                data = await res.json();
+              } catch {
+                data = {};
+              }
+
+              if (res.status === 401 && prop !== 'apiLogin') {
+                if (typeof win.hideLoading === 'function') {
+                  win.hideLoading();
+                } else {
+                  document.getElementById('loadingOverlay')?.classList.add('hidden');
+                }
+                if (!win.__bmbsHandling401) {
+                  win.__bmbsHandling401 = true;
+                  win.__bmbsSessionToken = '';
+                  win.__bmbsSessionUser = '';
+                  try {
+                    localStorage.removeItem('BMBS_SAVED_USER_V2');
+                  } catch {}
+                  const loginPassEl = document.getElementById('loginPass') as HTMLInputElement | null;
+                  if (loginPassEl) loginPassEl.value = '';
+                  document.getElementById('mainApp')?.classList.add('hidden');
+                  document.getElementById('loginScreen')?.classList.remove('hidden');
+                  if (typeof win.showToast === 'function') {
+                    win.showToast(
+                      data?.message ||
+                        'Phiên đăng nhập đã hết hạn hoặc cần xác thực lại. Vui lòng đăng nhập lại!',
+                      'warning'
+                    );
+                  }
+                  setTimeout(() => {
+                    win.__bmbsHandling401 = false;
+                  }, 2000);
+                }
+                return;
+              }
+
               if (!res.ok) throw new Error(data.message || 'Lỗi máy chủ');
+              if (prop === 'apiLogin' && data?.success) {
+                win.__bmbsHandling401 = false;
+              }
               if (onSuccess) onSuccess(data);
             } catch (err: any) {
               if (onFailure) onFailure(err);

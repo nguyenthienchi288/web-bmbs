@@ -6,6 +6,7 @@ import {
   type CellValue,
 } from '@/src/lib/googleSheets';
 import {
+  normalizeCompare,
   resolveMasterPerson,
   resolvePersonId,
 } from '@/src/lib/identity';
@@ -16,18 +17,30 @@ import {
   scheduleBackgroundEmail,
   type BmbsRequestContext,
 } from '../context';
-import { jsonError, jsonForbidden, jsonOk } from '../http';
+import { jsonError, jsonForbidden, jsonOk, jsonUnauthorized } from '../http';
 
 export async function handleApiGuiDonXinPhep(ctx: BmbsRequestContext): Promise<NextResponse> {
   const { args, directory, sysConfig, getActor } = ctx;
   const [payload] = args;
-  const actor = getActor([payload?.requesterName]);
-  const master =
-    actor?.master ||
-    resolveMasterPerson(directory, payload?.requesterName, payload?.personId);
-  const canonicalName = master?.canonicalName || String(payload?.requesterName || '').trim();
-  const pid = master?.personId || resolvePersonId(directory, canonicalName);
-  const branch = String(payload?.branch || master?.nganh || 'Chiên').trim();
+  const actor = getActor([]);
+  if (!actor) {
+    return jsonUnauthorized();
+  }
+
+  const canActOnBehalf = actor.isAdmin || actor.isBdh;
+  const master = canActOnBehalf
+    ? resolveMasterPerson(directory, payload?.requesterName || actor.fullName, payload?.personId) ||
+      actor.master
+    : actor.master || resolveMasterPerson(directory, actor.fullName, actor.personId);
+  const canonicalName = canActOnBehalf
+    ? master?.canonicalName || String(payload?.requesterName || actor.fullName).trim()
+    : master?.canonicalName || actor.fullName;
+  const pid = canActOnBehalf
+    ? master?.personId || resolvePersonId(directory, canonicalName)
+    : actor.personId || master?.personId || resolvePersonId(directory, canonicalName);
+  const branch = canActOnBehalf
+    ? String(payload?.branch || master?.nganh || actor.nganh || 'Chiên').trim()
+    : actor.nganh || master?.nganh || 'Chiên';
   const reqType = String(payload?.requestType || 'Xin phép vắng').trim();
   const targetDate = String(payload?.targetDate || '').trim();
   const sessionSlot = String(payload?.sessionSlot || '').trim();
@@ -130,7 +143,10 @@ export async function handleApiPhanHoiNhanTrucThay(
 ): Promise<NextResponse> {
   const { args, allData, getActor } = ctx;
   const [payload] = args;
-  const actor = getActor([payload?.responderName]);
+  const actor = getActor([]);
+  if (!actor) {
+    return jsonUnauthorized();
+  }
   const rowIndex = Number(payload?.rowIndex);
   const rows = allData.LEAVE_REQUESTS || [];
   if (!rowIndex || rowIndex < 2 || rowIndex > rows.length) {
@@ -138,7 +154,11 @@ export async function handleApiPhanHoiNhanTrucThay(
   }
   const row = rows[rowIndex - 1];
   const subPid = String(row[9] || '').trim();
-  if (actor && !actor.isAdmin && actor.personId && subPid && actor.personId !== subPid) {
+  const subNameNorm = normalizeCompare(row[10]);
+  const isAssignedSub =
+    (Boolean(subPid) && Boolean(actor.personId) && actor.personId === subPid) ||
+    (!subPid && Boolean(subNameNorm) && subNameNorm === normalizeCompare(actor.fullName));
+  if (!actor.isAdmin && !isAssignedSub) {
     return jsonForbidden('Chỉ Trưởng được nhờ nhận thay mới có thể xác nhận đơn này!');
   }
 
