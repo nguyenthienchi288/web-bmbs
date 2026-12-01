@@ -2,11 +2,20 @@
 
 import { useEffect, useState } from 'react';
 
+const ASSET_VERSION = process.env.NEXT_PUBLIC_BMBS_ASSET_VERSION || '1';
+const BMBS_SCRIPT_ID = 'bmbs-app-script';
+
+function stripInlineScripts(html: string): string {
+  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+}
+
 export default function BmbsAppPage() {
   const [htmlContent, setHtmlContent] = useState<string>('');
 
+  // Effect 1: Khởi tạo RPC proxy & nạp HTML giao diện có AbortController chống chạy trùng Strict Mode
   useEffect(() => {
-    // 1. Tạo cầu nối giả lập google.script.run gọi thẳng tới /api/bmbs trên Vercel
+    const win = window as any;
+
     const createRpcProxy = () => {
       let onSuccess: ((res: any) => void) | null = null;
       let onFailure: ((err: any) => void) | null = null;
@@ -29,8 +38,8 @@ export default function BmbsAppPage() {
           return async (...args: any[]) => {
             try {
               const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-              let savedToken = (window as any).__bmbsSessionToken || '';
-              let savedUser = (window as any).__bmbsSessionUser || '';
+              let savedToken = win.__bmbsSessionToken || '';
+              let savedUser = win.__bmbsSessionUser || '';
               if (!savedToken || !savedUser) {
                 try {
                   const raw = localStorage.getItem('BMBS_SAVED_USER_V2');
@@ -64,7 +73,7 @@ export default function BmbsAppPage() {
       return new Proxy({}, handler);
     };
 
-    (window as any).google = {
+    win.google = {
       script: {
         get run() {
           return createRpcProxy();
@@ -72,23 +81,83 @@ export default function BmbsAppPage() {
       },
     };
 
-    // 2. Nạp giao diện HTML và kích hoạt AppJS
-    fetch('/bmbs-body.html')
-      .then((res) => res.text())
-      .then((html) => {
-        setHtmlContent(html);
-        setTimeout(() => {
-          const script = document.createElement('script');
-          script.src = '/bmbs-app.js';
-          script.onload = () => {
-            if (typeof (window as any).onload === 'function') {
-              (window as any).onload();
-            }
-          };
-          document.body.appendChild(script);
-        }, 50);
+    const existingScript =
+      document.getElementById(BMBS_SCRIPT_ID) ||
+      document.querySelector('script[data-bmbs-app="1"]');
+    const alreadyInjected = Boolean(win.__bmbsAppScriptInjected || existingScript);
+
+    if (alreadyInjected) {
+      // Giữ nguyên DOM và event listeners nếu đã khởi tạo xong
+      if (document.getElementById('loginLogo')) {
+        return;
+      }
+      // Trong dev khi HMR remount làm reset state sau khi classic script đã thực thi trên window -> reload sạch 1 lần
+      if (process.env.NODE_ENV === 'development' && !win.__bmbsHmrReloading) {
+        win.__bmbsHmrReloading = true;
+        window.location.reload();
+      }
+      return;
+    }
+
+    const controller = new AbortController();
+    let cancelled = false;
+    const versionSuffix = `?v=${encodeURIComponent(ASSET_VERSION)}`;
+
+    fetch(`/bmbs-body.html${versionSuffix}`, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} khi nạp bmbs-body.html`);
+        }
+        return res.text();
+      })
+      .then((rawHtml) => {
+        if (cancelled) return;
+        const cleanHtml = stripInlineScripts(rawHtml);
+        setHtmlContent(cleanHtml);
+      })
+      .catch((err: any) => {
+        if (err?.name === 'AbortError' || cancelled) return;
+        console.error('Failed to load BMBS UI:', err);
       });
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
   }, []);
+
+  // Effect 2: Chỉ nạp script bmbs-app.js đúng 1 lần sau khi htmlContent đã commit vào DOM
+  useEffect(() => {
+    if (!htmlContent) return;
+
+    const win = window as any;
+    const existingScript =
+      document.getElementById(BMBS_SCRIPT_ID) ||
+      document.querySelector('script[data-bmbs-app="1"]');
+
+    if (win.__bmbsAppScriptInjected || existingScript) {
+      return;
+    }
+
+    win.__bmbsAppScriptInjected = true;
+
+    const versionSuffix = `?v=${encodeURIComponent(ASSET_VERSION)}`;
+    const script = document.createElement('script');
+    script.id = BMBS_SCRIPT_ID;
+    script.dataset.bmbsApp = '1';
+    script.src = `/bmbs-app.js${versionSuffix}`;
+    script.onload = () => {
+      win.__bmbsAppScriptLoaded = true;
+      if (typeof win.onload === 'function' && !win.__bmbsOnloadRan) {
+        win.__bmbsOnloadRan = true;
+        win.onload();
+      }
+    };
+    script.onerror = (err) => {
+      console.error('Failed to load BMBS script:', err);
+    };
+    document.body.appendChild(script);
+  }, [htmlContent]);
 
   if (!htmlContent) {
     return (

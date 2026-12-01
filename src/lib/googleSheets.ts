@@ -292,6 +292,187 @@ export const DEFAULT_SYSTEM_CONFIG_ROWS: CellValue[][] = [
   ['PTS_TRUC_THAY', '5', 'POINTS', 'Dạy thay / Trực thay nhiệt thành', '', 'SYSTEM'],
 ];
 
+// =====================================================================
+// RESILIENCE LAYER: CACHE (SHORT-TTL) + SINGLEFLIGHT + RETRY BACKOFF
+// =====================================================================
+
+const DEFAULT_CACHE_TTL_MS = 12000;
+const RETRY_DELAYS_MS = [300, 800, 1800] as const;
+
+let cacheEpoch = 0;
+const readCache = new Map<string, { value: unknown; expiresAt: number }>();
+const inFlightReads = new Map<string, Promise<unknown>>();
+
+function parseCacheTtlMs(): number {
+  const raw = process.env.SHEETS_CACHE_TTL_MS;
+  if (raw === undefined || raw === null || String(raw).trim() === '') {
+    return DEFAULT_CACHE_TTL_MS;
+  }
+  const normalized = String(raw).trim().toLowerCase();
+  if (normalized === '0' || normalized === 'false' || normalized === 'off') {
+    return 0;
+  }
+  const parsed = Number(normalized);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return 0;
+  }
+  return Math.floor(parsed);
+}
+
+/**
+ * Xóa toàn bộ cache đọc & danh sách in-flight reads ngay lập tức để chống stale data sau thao tác ghi.
+ */
+export function invalidateSheetsCache(): void {
+  cacheEpoch += 1;
+  readCache.clear();
+  inFlightReads.clear();
+}
+
+function cloneAllSheetsData(
+  data: Record<SheetName, CellValue[][]>
+): Record<SheetName, CellValue[][]> {
+  const cloned = {} as Record<SheetName, CellValue[][]>;
+  for (const sheetName of SHEET_NAMES) {
+    const rows = data[sheetName] || [];
+    cloned[sheetName] = rows.map((row) => (Array.isArray(row) ? [...row] : []));
+  }
+  return cloned;
+}
+
+interface SheetMetaInfo {
+  sheets: { properties?: { sheetId?: number | null; title?: string | null } | null }[];
+}
+
+function cloneSheetMeta(meta: SheetMetaInfo): SheetMetaInfo {
+  return {
+    sheets: (meta.sheets || []).map((s) => ({
+      properties: s.properties ? { ...s.properties } : null,
+    })),
+  };
+}
+
+function isTransientGoogleError(err: unknown): boolean {
+  const anyErr = err as {
+    code?: unknown;
+    status?: unknown;
+    message?: unknown;
+    response?: { status?: unknown };
+    cause?: { code?: unknown };
+  };
+  const statusCodes = new Set([429, 500, 502, 503]);
+  const numericCandidates = [
+    Number(anyErr?.code),
+    Number(anyErr?.status),
+    Number(anyErr?.response?.status),
+  ];
+  if (numericCandidates.some((c) => Number.isFinite(c) && statusCodes.has(c))) {
+    return true;
+  }
+
+  const netCodes = new Set([
+    'ECONNRESET',
+    'ETIMEDOUT',
+    'EAI_AGAIN',
+    'ENOTFOUND',
+    'EPIPE',
+    'UND_ERR_SOCKET',
+  ]);
+  const strCode = String(anyErr?.code || '').toUpperCase();
+  const causeCode = String(anyErr?.cause?.code || '').toUpperCase();
+  if (netCodes.has(strCode) || netCodes.has(causeCode)) {
+    return true;
+  }
+
+  const msg = String(anyErr?.message || '');
+  return /rateLimitExceeded|quotaExceeded|Too Many Requests|socket hang up|ETIMEDOUT|ECONNRESET/i.test(
+    msg
+  );
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function withRetry<T>(operation: () => Promise<T>): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+    try {
+      return await operation();
+    } catch (err) {
+      lastError = err;
+      if (attempt >= RETRY_DELAYS_MS.length || !isTransientGoogleError(err)) {
+        throw err;
+      }
+      const baseDelay = RETRY_DELAYS_MS[attempt];
+      const jitter = Math.floor(Math.random() * 150);
+      await sleep(baseDelay + jitter);
+    }
+  }
+  throw lastError;
+}
+
+async function readWithCacheAndSingleflight<T>(
+  cacheKey: string,
+  fetcher: () => Promise<T>,
+  cloneFn: (val: T) => T
+): Promise<T> {
+  const fullKey = `${SPREADSHEET_ID}:${cacheKey}`;
+  const ttlMs = parseCacheTtlMs();
+  const now = Date.now();
+
+  if (ttlMs > 0) {
+    const cached = readCache.get(fullKey);
+    if (cached && now < cached.expiresAt) {
+      return cloneFn(cached.value as T);
+    }
+  }
+
+  const existingFlight = inFlightReads.get(fullKey) as Promise<T> | undefined;
+  if (existingFlight) {
+    const val = await existingFlight;
+    return cloneFn(val);
+  }
+
+  const startEpoch = cacheEpoch;
+  const promise = (async () => {
+    const result = await withRetry(fetcher);
+    const currentTtl = parseCacheTtlMs();
+    if (currentTtl > 0 && cacheEpoch === startEpoch) {
+      readCache.set(fullKey, {
+        value: cloneFn(result),
+        expiresAt: Date.now() + currentTtl,
+      });
+    }
+    return result;
+  })();
+
+  inFlightReads.set(fullKey, promise);
+  try {
+    const result = await promise;
+    return cloneFn(result);
+  } finally {
+    if (inFlightReads.get(fullKey) === promise) {
+      inFlightReads.delete(fullKey);
+    }
+  }
+}
+
+async function getSpreadsheetMeta(): Promise<SheetMetaInfo> {
+  return readWithCacheAndSingleflight<SheetMetaInfo>(
+    'SPREADSHEET_META',
+    async () => {
+      const meta = await sheets.spreadsheets.get({
+        spreadsheetId: SPREADSHEET_ID,
+        fields: 'sheets(properties(sheetId,title))',
+      });
+      return {
+        sheets: meta.data.sheets || [],
+      };
+    },
+    cloneSheetMeta
+  );
+}
+
 function colIndexToLetter(col1Based: number): string {
   let temp = col1Based;
   let letter = '';
@@ -319,10 +500,12 @@ export async function ensureSheetsAndHeaders(force = false): Promise<void> {
 
   bootstrapInFlight = (async () => {
     try {
-      const meta = await sheets.spreadsheets.get({
-        spreadsheetId: SPREADSHEET_ID,
-        fields: 'sheets(properties(sheetId,title))',
-      });
+      const meta = await withRetry(() =>
+        sheets.spreadsheets.get({
+          spreadsheetId: SPREADSHEET_ID,
+          fields: 'sheets(properties(sheetId,title))',
+        })
+      );
 
       const existingTitles = new Set(
         (meta.data.sheets || []).map((s) => s.properties?.title || '').filter(Boolean)
@@ -330,6 +513,7 @@ export async function ensureSheetsAndHeaders(force = false): Promise<void> {
 
       const missingSheets = SHEET_NAMES.filter((name) => !existingTitles.has(name));
       if (missingSheets.length > 0) {
+        // Không auto-retry addSheet để tránh trùng thao tác tạo cấu trúc
         await sheets.spreadsheets.batchUpdate({
           spreadsheetId: SPREADSHEET_ID,
           requestBody: {
@@ -338,14 +522,17 @@ export async function ensureSheetsAndHeaders(force = false): Promise<void> {
             })),
           },
         });
+        invalidateSheetsCache();
       }
 
       // Đọc hàng Header (row 1) của tất cả 17 sheets trong 1 request
       const headerRanges = SHEET_NAMES.map((name) => `${name}!A1:Z1`);
-      const headerRes = await sheets.spreadsheets.values.batchGet({
-        spreadsheetId: SPREADSHEET_ID,
-        ranges: headerRanges,
-      });
+      const headerRes = await withRetry(() =>
+        sheets.spreadsheets.values.batchGet({
+          spreadsheetId: SPREADSHEET_ID,
+          ranges: headerRanges,
+        })
+      );
 
       const headerUpdates: { range: string; values: CellValue[][] }[] = [];
       let systemConfigHasData = false;
@@ -377,13 +564,16 @@ export async function ensureSheetsAndHeaders(force = false): Promise<void> {
 
       if (headerUpdates.length > 0) {
         await batchUpdateValues(headerUpdates);
+        invalidateSheetsCache();
       }
 
       // Seed SYSTEM_CONFIG mặc định nếu bảng mới tạo hoặc chưa có dữ liệu dòng 2
-      const sysCheck = await sheets.spreadsheets.values.get({
-        spreadsheetId: SPREADSHEET_ID,
-        range: 'SYSTEM_CONFIG!A1:A5',
-      });
+      const sysCheck = await withRetry(() =>
+        sheets.spreadsheets.values.get({
+          spreadsheetId: SPREADSHEET_ID,
+          range: 'SYSTEM_CONFIG!A1:A5',
+        })
+      );
       const sysRowsCount = sysCheck.data.values?.length || 0;
       if (!systemConfigHasData || sysRowsCount < 2) {
         const nowStr = new Date().toLocaleString('vi-VN', {
@@ -398,12 +588,19 @@ export async function ensureSheetsAndHeaders(force = false): Promise<void> {
           nowStr,
           'SYSTEM',
         ]);
-        await sheets.spreadsheets.values.update({
-          spreadsheetId: SPREADSHEET_ID,
-          range: 'SYSTEM_CONFIG!A2',
-          valueInputOption: 'USER_ENTERED',
-          requestBody: { values: seeded },
-        });
+        invalidateSheetsCache();
+        try {
+          await withRetry(() =>
+            sheets.spreadsheets.values.update({
+              spreadsheetId: SPREADSHEET_ID,
+              range: 'SYSTEM_CONFIG!A2',
+              valueInputOption: 'USER_ENTERED',
+              requestBody: { values: seeded },
+            })
+          );
+        } finally {
+          invalidateSheetsCache();
+        }
       }
 
       bootstrapLastCheckedAt = Date.now();
@@ -417,73 +614,114 @@ export async function ensureSheetsAndHeaders(force = false): Promise<void> {
 
 export async function getAllSheetsData(): Promise<Record<SheetName, CellValue[][]>> {
   await ensureSheetsAndHeaders();
-  const ranges = SHEET_NAMES.map((name) => `${name}!A:Z`);
-  const res = await sheets.spreadsheets.values.batchGet({
-    spreadsheetId: SPREADSHEET_ID,
-    ranges,
-  });
+  return readWithCacheAndSingleflight<Record<SheetName, CellValue[][]>>(
+    'ALL_SHEETS',
+    async () => {
+      const ranges = SHEET_NAMES.map((name) => `${name}!A:Z`);
+      const res = await sheets.spreadsheets.values.batchGet({
+        spreadsheetId: SPREADSHEET_ID,
+        ranges,
+      });
 
-  const result = {} as Record<SheetName, CellValue[][]>;
-  res.data.valueRanges?.forEach((vr, idx) => {
-    result[SHEET_NAMES[idx]] = (vr.values as CellValue[][]) || [];
-  });
-  return result;
+      const result = {} as Record<SheetName, CellValue[][]>;
+      res.data.valueRanges?.forEach((vr, idx) => {
+        result[SHEET_NAMES[idx]] = (vr.values as CellValue[][]) || [];
+      });
+      return result;
+    },
+    cloneAllSheetsData
+  );
 }
 
 export async function appendSheetRow(sheetName: SheetName, rowArray: CellValue[]): Promise<void> {
-  await sheets.spreadsheets.values.append({
-    spreadsheetId: SPREADSHEET_ID,
-    range: `${sheetName}!A:Z`,
-    valueInputOption: 'USER_ENTERED',
-    requestBody: { values: [rowArray] },
-  });
+  // Không auto-retry append để tránh nhân đôi dòng nếu request trước đã ghi thành công
+  invalidateSheetsCache();
+  try {
+    await sheets.spreadsheets.values.append({
+      spreadsheetId: SPREADSHEET_ID,
+      range: `${sheetName}!A:Z`,
+      valueInputOption: 'USER_ENTERED',
+      requestBody: { values: [rowArray] },
+    });
+  } finally {
+    invalidateSheetsCache();
+  }
 }
 
 export async function appendSheetRows(sheetName: SheetName, rows2D: CellValue[][]): Promise<void> {
   if (!rows2D || rows2D.length === 0) return;
-  await sheets.spreadsheets.values.append({
-    spreadsheetId: SPREADSHEET_ID,
-    range: `${sheetName}!A:Z`,
-    valueInputOption: 'USER_ENTERED',
-    requestBody: { values: rows2D },
-  });
+  // Không auto-retry append để tránh nhân đôi dòng nếu request trước đã ghi thành công
+  invalidateSheetsCache();
+  try {
+    await sheets.spreadsheets.values.append({
+      spreadsheetId: SPREADSHEET_ID,
+      range: `${sheetName}!A:Z`,
+      valueInputOption: 'USER_ENTERED',
+      requestBody: { values: rows2D },
+    });
+  } finally {
+    invalidateSheetsCache();
+  }
 }
 
 export async function updateSheetRange(rangeA1: string, values2D: CellValue[][]): Promise<void> {
-  await sheets.spreadsheets.values.update({
-    spreadsheetId: SPREADSHEET_ID,
-    range: rangeA1,
-    valueInputOption: 'USER_ENTERED',
-    requestBody: { values: values2D },
-  });
+  invalidateSheetsCache();
+  try {
+    await withRetry(() =>
+      sheets.spreadsheets.values.update({
+        spreadsheetId: SPREADSHEET_ID,
+        range: rangeA1,
+        valueInputOption: 'USER_ENTERED',
+        requestBody: { values: values2D },
+      })
+    );
+  } finally {
+    invalidateSheetsCache();
+  }
 }
 
 export async function batchUpdateValues(
   updates: { range: string; values: CellValue[][] }[]
 ): Promise<void> {
   if (!updates || updates.length === 0) return;
-  await sheets.spreadsheets.values.batchUpdate({
-    spreadsheetId: SPREADSHEET_ID,
-    requestBody: {
-      valueInputOption: 'USER_ENTERED',
-      data: updates,
-    },
-  });
+  invalidateSheetsCache();
+  try {
+    await withRetry(() =>
+      sheets.spreadsheets.values.batchUpdate({
+        spreadsheetId: SPREADSHEET_ID,
+        requestBody: {
+          valueInputOption: 'USER_ENTERED',
+          data: updates,
+        },
+      })
+    );
+  } finally {
+    invalidateSheetsCache();
+  }
 }
 
 export async function overwriteSheetBody(sheetName: SheetName, rows2D: CellValue[][]): Promise<void> {
-  await sheets.spreadsheets.values.clear({
-    spreadsheetId: SPREADSHEET_ID,
-    range: `${sheetName}!A2:Z`,
-  });
+  invalidateSheetsCache();
+  try {
+    await withRetry(() =>
+      sheets.spreadsheets.values.clear({
+        spreadsheetId: SPREADSHEET_ID,
+        range: `${sheetName}!A2:Z`,
+      })
+    );
 
-  if (rows2D.length > 0) {
-    await sheets.spreadsheets.values.update({
-      spreadsheetId: SPREADSHEET_ID,
-      range: `${sheetName}!A2`,
-      valueInputOption: 'USER_ENTERED',
-      requestBody: { values: rows2D },
-    });
+    if (rows2D.length > 0) {
+      await withRetry(() =>
+        sheets.spreadsheets.values.update({
+          spreadsheetId: SPREADSHEET_ID,
+          range: `${sheetName}!A2`,
+          valueInputOption: 'USER_ENTERED',
+          requestBody: { values: rows2D },
+        })
+      );
+    }
+  } finally {
+    invalidateSheetsCache();
   }
 }
 
@@ -500,32 +738,35 @@ export async function deleteSheetRows(
   );
   if (uniqueSortedDesc.length === 0) return;
 
-  const meta = await sheets.spreadsheets.get({
-    spreadsheetId: SPREADSHEET_ID,
-    fields: 'sheets(properties(sheetId,title))',
-  });
-  const sheetObj = meta.data.sheets?.find((s) => s.properties?.title === sheetName);
+  const meta = await getSpreadsheetMeta();
+  const sheetObj = meta.sheets.find((s) => s.properties?.title === sheetName);
   const sheetId = sheetObj?.properties?.sheetId;
 
-  if (sheetId === undefined) {
+  if (sheetId === undefined || sheetId === null) {
     throw new Error(`Không tìm thấy sheet ${sheetName}`);
   }
 
-  await sheets.spreadsheets.batchUpdate({
-    spreadsheetId: SPREADSHEET_ID,
-    requestBody: {
-      requests: uniqueSortedDesc.map((rowIndex1Based) => ({
-        deleteDimension: {
-          range: {
-            sheetId,
-            dimension: 'ROWS',
-            startIndex: rowIndex1Based - 1,
-            endIndex: rowIndex1Based,
+  // Không auto-retry deleteDimension vì chỉ số dòng thay đổi sau khi xóa
+  invalidateSheetsCache();
+  try {
+    await sheets.spreadsheets.batchUpdate({
+      spreadsheetId: SPREADSHEET_ID,
+      requestBody: {
+        requests: uniqueSortedDesc.map((rowIndex1Based) => ({
+          deleteDimension: {
+            range: {
+              sheetId,
+              dimension: 'ROWS',
+              startIndex: rowIndex1Based - 1,
+              endIndex: rowIndex1Based,
+            },
           },
-        },
-      })),
-    },
-  });
+        })),
+      },
+    });
+  } finally {
+    invalidateSheetsCache();
+  }
 }
 
 export async function createDriveBackupCopy(): Promise<{
