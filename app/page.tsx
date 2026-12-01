@@ -166,11 +166,61 @@ export default function BmbsAppPage() {
     };
   }, []);
 
-  // Effect 2: Chỉ nạp script bmbs-app.js đúng 1 lần sau khi htmlContent đã commit vào DOM
+  // Effect 2: Chỉ nạp lớp phủ giao diện TNTT/Giáng Sinh + bmbs-app.js đúng 1 lần sau khi htmlContent commit vào DOM
   useEffect(() => {
     if (!htmlContent) return;
 
     const win = window as any;
+    const versionSuffix = `?v=${encodeURIComponent(ASSET_VERSION)}`;
+
+    // 2A. Nạp CSS Giáng Sinh & cấu hình chữ/engine idempotent
+    if (!document.getElementById('tntt-christmas-css')) {
+      const link = document.createElement('link');
+      link.id = 'tntt-christmas-css';
+      link.dataset.tnttAsset = '1';
+      link.rel = 'stylesheet';
+      link.href = `/christmas-theme.css${versionSuffix}`;
+      (document.head || document.documentElement).appendChild(link);
+    }
+
+    const injectEngineScript = () => {
+      if (
+        win.__tnttUiEngineScriptInjected ||
+        document.getElementById('tntt-ui-engine-script')
+      ) {
+        return;
+      }
+      win.__tnttUiEngineScriptInjected = true;
+      const engineScript = document.createElement('script');
+      engineScript.id = 'tntt-ui-engine-script';
+      engineScript.dataset.tnttAsset = '1';
+      engineScript.src = `/tntt-ui-engine.js${versionSuffix}`;
+      engineScript.onerror = (err) => {
+        console.error('Failed to load TNTT UI engine script:', err);
+      };
+      document.body.appendChild(engineScript);
+    };
+
+    if (
+      !win.__tnttUiTextsScriptInjected &&
+      !document.getElementById('tntt-ui-texts-script')
+    ) {
+      win.__tnttUiTextsScriptInjected = true;
+      const textsScript = document.createElement('script');
+      textsScript.id = 'tntt-ui-texts-script';
+      textsScript.dataset.tnttAsset = '1';
+      textsScript.src = `/tntt-ui-texts.js${versionSuffix}`;
+      textsScript.onload = injectEngineScript;
+      textsScript.onerror = (err) => {
+        console.error('Failed to load TNTT UI texts script:', err);
+        injectEngineScript();
+      };
+      document.body.appendChild(textsScript);
+    } else if (win.TNTT_UI_CONFIG) {
+      injectEngineScript();
+    }
+
+    // 2B. Nạp script lõi bmbs-app.js đúng 1 lần
     const existingScript =
       document.getElementById(BMBS_SCRIPT_ID) ||
       document.querySelector('script[data-bmbs-app="1"]');
@@ -181,7 +231,6 @@ export default function BmbsAppPage() {
 
     win.__bmbsAppScriptInjected = true;
 
-    const versionSuffix = `?v=${encodeURIComponent(ASSET_VERSION)}`;
     const script = document.createElement('script');
     script.id = BMBS_SCRIPT_ID;
     script.dataset.bmbsApp = '1';
@@ -191,6 +240,9 @@ export default function BmbsAppPage() {
       if (typeof win.onload === 'function' && !win.__bmbsOnloadRan) {
         win.__bmbsOnloadRan = true;
         win.onload();
+      }
+      if (win.TNTT_UI_ENGINE && typeof win.TNTT_UI_ENGINE.reapply === 'function') {
+        win.TNTT_UI_ENGINE.reapply();
       }
     };
     script.onerror = (err) => {

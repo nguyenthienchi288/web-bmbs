@@ -6,7 +6,13 @@ import type { NextConfig } from "next";
 function computeBmbsAssetVersion(): string {
   try {
     const hash = crypto.createHash("sha256");
-    for (const relPath of ["public/bmbs-body.html", "public/bmbs-app.js"]) {
+    for (const relPath of [
+      "public/bmbs-body.html",
+      "public/bmbs-app.js",
+      "public/tntt-ui-texts.js",
+      "public/tntt-ui-engine.js",
+      "public/christmas-theme.css",
+    ]) {
       const fullPath = path.join(process.cwd(), relPath);
       if (fs.existsSync(fullPath)) {
         hash.update(fs.readFileSync(fullPath));
