@@ -7,6 +7,7 @@ function computeBmbsAssetVersion(): string {
   try {
     const hash = crypto.createHash("sha256");
     for (const relPath of [
+      "package.json",
       "public/bmbs-body.html",
       "public/bmbs-app.js",
       "public/tntt-ui-texts.js",

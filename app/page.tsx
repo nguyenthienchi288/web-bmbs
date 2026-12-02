@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import gsap from 'gsap';
 
 const ASSET_VERSION = process.env.NEXT_PUBLIC_BMBS_ASSET_VERSION || '1';
 const BMBS_SCRIPT_ID = 'bmbs-app-script';
@@ -15,6 +16,7 @@ export default function BmbsAppPage() {
   // Effect 1: Khởi tạo RPC proxy & nạp HTML giao diện có AbortController chống chạy trùng Strict Mode
   useEffect(() => {
     const win = window as any;
+    win.gsap = gsap;
 
     const createRpcProxy = () => {
       let onSuccess: ((res: any) => void) | null = null;
@@ -171,6 +173,7 @@ export default function BmbsAppPage() {
     if (!htmlContent) return;
 
     const win = window as any;
+    win.gsap = gsap;
     const versionSuffix = `?v=${encodeURIComponent(ASSET_VERSION)}`;
 
     // 2A. Nạp CSS Giáng Sinh & cấu hình chữ/engine idempotent
@@ -253,8 +256,8 @@ export default function BmbsAppPage() {
 
   if (!htmlContent) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="bg-white/75 backdrop-blur-2xl px-5 py-3.5 rounded-full shadow-lg flex items-center gap-3 border border-white/50">
+      <div className="min-h-[100dvh] bg-[#F5F6F8] flex items-center justify-center">
+        <div className="bg-white px-5 py-3.5 rounded-full shadow-[0_8px_24px_rgba(15,23,42,0.06)] flex items-center gap-3 border border-slate-900/5">
           <div className="spinner"></div>
           <span className="text-xs font-bold text-slate-800">Đang khởi động Hệ thống BMBS...</span>
         </div>
