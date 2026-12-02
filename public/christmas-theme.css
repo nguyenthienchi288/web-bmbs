@@ -142,7 +142,7 @@ html.tntt-christmas-enabled #mainApp > main::-webkit-scrollbar {
 }
 
 /* ============================================================================
-   3. CANVAS TUYẾT NHẸ NỀN SÁNG (60FPS)
+   3. CANVAS TUYẾT MÙA ĐÔNG ĐA TẦNG (NỔI RÕ TRÊN NỀN SÁNG, 60FPS)
    ============================================================================ */
 .tntt-xmas-canvas {
   position: fixed;
@@ -150,7 +150,102 @@ html.tntt-christmas-enabled #mainApp > main::-webkit-scrollbar {
   width: 100vw;
   height: 100dvh;
   pointer-events: none;
-  z-index: 41;
+  z-index: 9990;
+}
+
+/* ============================================================================
+   3B. DÂY ĐÈN CHỚP GIÁNG SINH MẢNH (TWINKLING FAIRY LIGHTS)
+   ============================================================================ */
+.tntt-fairy-lights {
+  position: absolute;
+  pointer-events: none;
+  z-index: 33;
+  height: 18px;
+  overflow: visible;
+}
+
+.tntt-fairy-lights.is-header {
+  left: 0;
+  right: 0;
+  top: calc(100% - 1px);
+}
+
+.tntt-fairy-lights.is-login {
+  left: 18px;
+  right: 18px;
+  top: 1px;
+  z-index: 5;
+}
+
+.tntt-fairy-cord {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 12px;
+  overflow: visible;
+}
+
+.tntt-fairy-bulb {
+  position: absolute;
+  width: 6px;
+  height: 8px;
+  border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+  transform: translateX(-50%);
+  will-change: opacity, transform;
+  animation: tnttBulbTwinkle 3.2s ease-in-out infinite;
+}
+
+.tntt-fairy-bulb::before {
+  content: '';
+  position: absolute;
+  top: -2.5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3.5px;
+  height: 2.5px;
+  border-radius: 1px;
+  background: #64748B;
+}
+
+.tntt-fairy-bulb.is-crimson {
+  background: #E11D48;
+  box-shadow: 0 2px 8px rgba(225, 29, 72, 0.48), 0 0 3px rgba(225, 29, 72, 0.35);
+  animation-delay: 0s;
+}
+
+.tntt-fairy-bulb.is-gold {
+  background: #F59E0B;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.52), 0 0 3px rgba(245, 158, 11, 0.38);
+  animation-delay: 0.8s;
+}
+
+.tntt-fairy-bulb.is-pine {
+  background: #10B981;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.45), 0 0 3px rgba(16, 185, 129, 0.32);
+  animation-delay: 1.6s;
+}
+
+.tntt-fairy-bulb.is-ice {
+  background: #38BDF8;
+  box-shadow: 0 2px 8px rgba(56, 189, 248, 0.48), 0 0 3px rgba(56, 189, 248, 0.35);
+  animation-delay: 2.4s;
+}
+
+@keyframes tnttBulbTwinkle {
+  0%, 100% {
+    opacity: 0.46;
+    transform: translateX(-50%) scale(0.92);
+  }
+  45%, 55% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.06);
+  }
+}
+
+html.tntt-snow-off .tntt-fairy-bulb {
+  animation: none !important;
+  opacity: 0.72 !important;
+  transform: translateX(-50%) scale(1) !important;
 }
 
 /* ============================================================================
@@ -318,6 +413,7 @@ html.tntt-christmas-enabled #mainApp > header {
   position: relative !important;
   top: auto !important;
   z-index: 32;
+  overflow: visible !important;
   background: rgba(255, 255, 255, 0.90) !important;
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
@@ -332,11 +428,27 @@ html.tntt-christmas-enabled #mainApp > header::after {
   display: none !important;
 }
 
+html.tntt-christmas-enabled #mainApp > header > div:first-child {
+  position: relative;
+}
+
 html.tntt-christmas-enabled #headerLogo {
   width: 36px !important;
   height: 36px !important;
-  border: 1.5px solid rgba(15, 23, 42, 0.08) !important;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+  border: 2px solid #FFFFFF !important;
+  box-shadow:
+    0 0 0 1.5px rgba(59, 122, 62, 0.36),
+    0 3px 10px rgba(56, 189, 248, 0.22) !important;
+}
+
+.tntt-avatar-frost-cap {
+  position: absolute;
+  left: -2px;
+  top: -5px;
+  width: 40px;
+  height: 15px;
+  pointer-events: none;
+  z-index: 3;
 }
 
 html.tntt-christmas-enabled #userFullName {
@@ -353,6 +465,7 @@ html.tntt-christmas-enabled #userRoleBadge {
 }
 
 .tntt-xmas-header-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -369,6 +482,37 @@ html.tntt-christmas-enabled #userRoleBadge {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.tntt-xmas-header-pill::after,
+html.tntt-christmas-enabled #lichContainer span.bg-rose-500::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 80%
+  );
+  transform: translateX(-140%);
+  pointer-events: none;
+  animation: tnttPeriodicShimmer 5.6s ease-in-out infinite;
+}
+
+@keyframes tnttPeriodicShimmer {
+  0%, 74% {
+    transform: translateX(-140%);
+  }
+  96%, 100% {
+    transform: translateX(220%);
+  }
+}
+
+html.tntt-snow-off .tntt-xmas-header-pill::after,
+html.tntt-snow-off #lichContainer span.bg-rose-500::after {
+  animation: none !important;
+  opacity: 0 !important;
 }
 
 html.tntt-christmas-enabled #mainApp > header > div:last-child {
@@ -723,7 +867,15 @@ html.tntt-christmas-enabled #btnAdminChotLich {
   box-shadow: 0 6px 16px rgba(22, 101, 52, 0.2) !important;
 }
 
-/* Khối Banner nổi bật (My Upcoming, Tuần trực, Cover Profile) */
+/* Khối Banner nổi bật (My Upcoming, Tuần trực, Cover Profile) + Họa tiết hoa tuyết chìm dịu */
+html.tntt-christmas-enabled #tabLich > div.rounded-3xl,
+html.tntt-christmas-enabled #myUpcomingBanner > div {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%2364748B' stroke-opacity='0.06' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M32 6v52M9.5 19l45 26M54.5 19l-45 26M26 12l6 6 6-6M26 52l6-6 6 6M14 27l7-2-2-7M50 37l-7 2 2 7M50 27l-7-2 2-7M14 37l7 2-2 7'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px top 6px !important;
+  background-size: 64px 64px !important;
+}
+
 html.tntt-christmas-enabled #weekSummaryBanner > div,
 html.tntt-christmas-enabled #myUpcomingBanner .bg-gradient-to-br,
 html.tntt-christmas-enabled #myProfileCoverBanner,
@@ -731,6 +883,21 @@ html.tntt-christmas-enabled #notificationCenterModal .bg-gradient-to-br {
   background: linear-gradient(135deg, #B4121B 0%, #960E16 100%) !important;
   color: #FFFFFF !important;
   box-shadow: 0 10px 26px rgba(180, 18, 27, 0.22) !important;
+}
+
+html.tntt-christmas-enabled #weekSummaryBanner > div,
+html.tntt-christmas-enabled #myProfileCoverBanner {
+  position: relative;
+  overflow: hidden;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23FFFFFF' stroke-opacity='0.12' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M32 6v52M9.5 19l45 26M54.5 19l-45 26M26 12l6 6 6-6M26 52l6-6 6 6'/%3E%3C/svg%3E"),
+    linear-gradient(135deg, #B4121B 0%, #960E16 100%) !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-position: right 10px center, 0 0 !important;
+  background-size: 62px 62px, 100% 100% !important;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    0 10px 26px rgba(180, 18, 27, 0.22) !important;
 }
 
 html.tntt-christmas-enabled #myProfileCoverBanner #myProfileStateBadge {
@@ -833,6 +1000,8 @@ html.tntt-christmas-enabled #lichContainer > div > div:first-child.from-blue-600
 /* Huy hiệu HÔM NAY & Ca của bạn */
 html.tntt-christmas-enabled #lichContainer span.bg-rose-500,
 html.tntt-christmas-enabled #lichContainer span.bg-blue-600 {
+  position: relative;
+  overflow: hidden;
   background-color: var(--xmas-crimson) !important;
   color: #FFFFFF !important;
 }
@@ -1188,39 +1357,57 @@ html.tntt-christmas-enabled #toastContainer > div.bg-slate-900\/90 {
   background: var(--xmas-crimson-soft);
 }
 
+/* Nhường toàn quyền animation modal/toast cho GSAP khi GSAP sẵn sàng */
+html.tntt-gsap-ready .sheet-enter,
+html.tntt-gsap-ready .toast-enter {
+  animation: none !important;
+}
+
 /* Sparkle micro-interactions */
 .tntt-sparkle-layer {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 90;
+  z-index: 9992;
   overflow: hidden;
 }
 
 .tntt-sparkle-particle {
   position: fixed;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1;
   pointer-events: none;
   will-change: transform, opacity;
 }
 
 .tntt-sparkle-particle.is-crimson {
-  color: #B4121B;
+  color: #E11D48;
+  text-shadow: 0 1px 4px rgba(225, 29, 72, 0.28);
 }
 
 .tntt-sparkle-particle.is-gold {
-  color: #D97706;
+  color: #F59E0B;
+  text-shadow: 0 1px 4px rgba(245, 158, 11, 0.35);
+}
+
+.tntt-sparkle-particle.is-ice {
+  color: #38BDF8;
+  text-shadow: 0 1px 4px rgba(56, 189, 248, 0.38);
 }
 
 .tntt-sparkle-particle.is-frost {
-  color: #94A3B8;
+  color: #60A5FA;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tntt-xmas-canvas,
   .tntt-sparkle-layer {
     display: none !important;
+  }
+  .tntt-fairy-bulb,
+  .tntt-xmas-header-pill::after,
+  #lichContainer span.bg-rose-500::after {
+    animation: none !important;
   }
 }
 
@@ -1240,7 +1427,9 @@ html.tntt-christmas-enabled #toastContainer > div.bg-slate-900\/90 {
   .tntt-xmas-fab,
   .tntt-sparkle-layer,
   .tntt-xmas-greeting-backdrop,
-  .tntt-xmas-header-pill {
+  .tntt-xmas-header-pill,
+  .tntt-fairy-lights,
+  .tntt-avatar-frost-cap {
     display: none !important;
   }
 }

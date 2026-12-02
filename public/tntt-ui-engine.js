@@ -46,11 +46,18 @@
   // State cho Giáng Sinh & GSAP Motion
   var snowCanvas = null;
   var snowCtx = null;
+  var snowSprites = null;
   var snowParticles = [];
   var snowRafId = 0;
   var snowUserDisabled = false;
   var snowModeRunning = false;
   var lastSnowMobile = null;
+  var windTargetX = 0;
+  var windTargetY = 0;
+  var windCurrentX = 0;
+  var windCurrentY = 0;
+  var scrollWindWired = false;
+  var lastScrollTopMap = new WeakMap();
   var sparkleLayer = null;
   var activeSparkleCount = 0;
   var greetingTimerId = 0;
@@ -60,6 +67,10 @@
   var lastMainAppHidden = true;
   var loginHeroAnimated = false;
   var interactionsWired = false;
+  var activePressBtn = null;
+  var bellSwingTimerId = 0;
+  var containerAnimStamp = new WeakMap();
+  var visibilityStateMap = new WeakMap();
 
   try {
     snowUserDisabled = localStorage.getItem('TNTT_XMAS_SNOW_OFF') === '1';
@@ -522,30 +533,133 @@
     stageEl._tnttAmbientTweens = ambient;
   }
 
-  function animateStaggeredCards(container, selector) {
+  var WRAPPER_IDS = {
+    scheduleCaptureArea: 1,
+    communionHubWidget: 1,
+    myUpcomingBanner: 1,
+    weekSummaryBanner: 1,
+    lichContainer: 1,
+    panelKhshMain: 1,
+    panelTrainingEvaluation: 1,
+    khshContainer: 1,
+    trainingRecordsContainer: 1,
+    periodicEvaluationContainer: 1,
+    panelDisciplineMain: 1,
+    panelLeaveRequests: 1,
+    kyLuatContainer: 1,
+    leaveRequestsContainer: 1,
+    treasuryHistoryContainer: 1,
+    mgmtPanelRoster: 1,
+    mgmtPanelSchedule: 1,
+    mgmtPanelReports: 1,
+    mgmtPanelSuperAdmin: 1,
+    thongKeContainer: 1,
+    unitReportsDashboard: 1,
+    superAdminConsoleContainer: 1,
+    phanHoiContainer: 1,
+    notificationStackContainer: 1,
+  };
+
+  function collectVisualCards(root) {
+    var out = [];
+    if (!root || root.nodeType !== 1) return out;
+    var winH = window.innerHeight || 844;
+
+    function visit(parent) {
+      if (out.length >= 10 || !parent || !parent.children) return;
+      var children = parent.children;
+      for (var i = 0; i < children.length && out.length < 10; i++) {
+        var child = children[i];
+        if (!child || child.nodeType !== 1) continue;
+        if (child.classList.contains('hidden') || child.offsetParent === null) continue;
+        if (child.getAttribute && child.getAttribute('data-tntt-xmas-node') === '1') continue;
+
+        if (child.id && WRAPPER_IDS[child.id]) {
+          visit(child);
+          continue;
+        }
+        var rect = child.getBoundingClientRect();
+        if (rect.height <= 0) continue;
+        if (rect.bottom > -40 && rect.top < winH + 120) {
+          out.push(child);
+        }
+      }
+    }
+
+    visit(root);
+    return out;
+  }
+
+  function animateStaggeredCards(container) {
     var g = getGsap();
     if (!g || !container || prefersReducedMotion()) return;
 
-    var rawNodes = container.querySelectorAll(selector);
-    var targets = [];
-    for (var i = 0; i < rawNodes.length && targets.length < 10; i++) {
-      var node = rawNodes[i];
-      if (!node || node.classList.contains('hidden')) continue;
-      if (node.offsetParent === null) continue;
-      targets.push(node);
-    }
+    var now = Date.now();
+    var lastRun = containerAnimStamp.get(container) || 0;
+    if (now - lastRun < 120) return;
+
+    var targets = collectVisualCards(container);
     if (targets.length === 0) return;
+    containerAnimStamp.set(container, now);
 
     g.killTweensOf(targets);
     g.fromTo(
       targets,
-      { y: 10, opacity: 0 },
+      { y: 16, scale: 0.985, opacity: 0 },
       {
         y: 0,
+        scale: 1,
         opacity: 1,
-        duration: 0.26,
-        stagger: 0.025,
-        ease: 'power2.out',
+        duration: 0.34,
+        stagger: 0.035,
+        ease: 'back.out(1.4)',
+        overwrite: 'auto',
+        clearProps: 'transform,opacity',
+      }
+    );
+  }
+
+  function animateModalPopIn(modalEl) {
+    var g = getGsap();
+    if (!g || !modalEl || prefersReducedMotion()) return;
+    var panel = modalEl.querySelector(':scope > div');
+    if (!panel) return;
+
+    g.killTweensOf(modalEl);
+    g.killTweensOf(panel);
+    g.fromTo(
+      modalEl,
+      { opacity: 0 },
+      { opacity: 1, duration: 0.2, ease: 'power2.out', overwrite: 'auto', clearProps: 'opacity' }
+    );
+    g.fromTo(
+      panel,
+      { scale: 0.92, y: 14, opacity: 0 },
+      {
+        scale: 1,
+        y: 0,
+        opacity: 1,
+        duration: 0.28,
+        ease: 'back.out(1.7)',
+        overwrite: 'auto',
+        clearProps: 'transform,opacity',
+      }
+    );
+  }
+
+  function animateToastIn(toastEl) {
+    var g = getGsap();
+    if (!g || !toastEl || toastEl.nodeType !== 1 || prefersReducedMotion()) return;
+    g.killTweensOf(toastEl);
+    g.fromTo(
+      toastEl,
+      { y: -18, scale: 0.92, opacity: 0 },
+      {
+        y: 0,
+        scale: 1,
+        opacity: 1,
+        duration: 0.34,
+        ease: 'back.out(1.8)',
         overwrite: 'auto',
         clearProps: 'transform,opacity',
       }
@@ -553,8 +667,111 @@
   }
 
   // ==========================================================================
-  // 4. CHỦ ĐỀ GIÁNG SINH TRÊN ĐĂNG NHẬP, HEADER & THIỆP CHÀO MỪNG
+  // 4. DÂY ĐÈN GIÁNG SINH, KHUNG AVATAR MÙA ĐÔNG, ĐĂNG NHẬP & THIỆP CHÀO MỪNG
   // ==========================================================================
+  function buildFairyLightsEl(variant) {
+    var wrap = document.createElement('div');
+    wrap.setAttribute('data-tntt-xmas-node', '1');
+    wrap.setAttribute('data-tntt-fairy', variant);
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.className = 'tntt-fairy-lights is-' + variant + ' no-print';
+
+    var palette = ['is-crimson', 'is-gold', 'is-pine', 'is-ice'];
+    var bulbsHtml = '';
+    var count = 12;
+    for (var i = 0; i < count; i++) {
+      var ratio = i / (count - 1);
+      var leftPct = (4.5 + ratio * 91).toFixed(1);
+      // Độ võng tự nhiên khớp theo dây SVG 3 nhịp (0..420)
+      var segProgress = (ratio * 3) % 1;
+      var sag = Math.sin(segProgress * Math.PI);
+      var topPx = (3.5 + sag * 4.8).toFixed(1);
+      bulbsHtml +=
+        '<span class="tntt-fairy-bulb ' +
+        palette[i % palette.length] +
+        '" style="left:' +
+        leftPct +
+        '%;top:' +
+        topPx +
+        'px;"></span>';
+    }
+
+    wrap.innerHTML =
+      '<svg class="tntt-fairy-cord" viewBox="0 0 420 14" preserveAspectRatio="none" aria-hidden="true">' +
+      '  <path d="M0 2 Q70 11 140 2 Q210 11 280 2 Q350 11 420 2" fill="none" stroke="rgba(51, 65, 85, 0.24)" stroke-width="1.15" stroke-linecap="round"/>' +
+      '</svg>' +
+      bulbsHtml;
+    return wrap;
+  }
+
+  function injectFairyLights() {
+    var header = document.querySelector('#mainApp > header');
+    if (header && !header.querySelector('[data-tntt-fairy="header"]')) {
+      header.appendChild(buildFairyLightsEl('header'));
+    }
+    var loginCard = document.querySelector('#loginScreen > div');
+    if (loginCard && !loginCard.querySelector('[data-tntt-fairy="login"]')) {
+      loginCard.appendChild(buildFairyLightsEl('login'));
+    }
+  }
+
+  function injectAvatarWinterAccent() {
+    var logo = document.getElementById('headerLogo');
+    if (!logo || !logo.parentElement) return;
+    var parent = logo.parentElement;
+    if (parent.querySelector('[data-tntt-avatar-frost="1"]')) return;
+    var cap = document.createElement('span');
+    cap.setAttribute('data-tntt-xmas-node', '1');
+    cap.setAttribute('data-tntt-avatar-frost', '1');
+    cap.setAttribute('aria-hidden', 'true');
+    cap.className = 'tntt-avatar-frost-cap no-print';
+    cap.innerHTML =
+      '<svg viewBox="0 0 40 16" width="40" height="16" aria-hidden="true">' +
+      '  <path d="M5 10 Q14 3 20 7 Q26 3 35 10" fill="none" stroke="#3B7A3E" stroke-width="2.2" stroke-linecap="round"/>' +
+      '  <circle cx="17.5" cy="5.8" r="1.8" fill="#E11D48"/>' +
+      '  <circle cx="22.5" cy="5.8" r="1.8" fill="#E11D48"/>' +
+      '  <circle cx="20" cy="3.8" r="1.4" fill="#F59E0B"/>' +
+      '</svg>';
+    parent.appendChild(cap);
+  }
+
+  function triggerBellSwingOnce() {
+    var g = getGsap();
+    if (!g || !isMainAppVisible() || document.hidden || prefersReducedMotion() || snowUserDisabled) {
+      return;
+    }
+    var badge = document.getElementById('badgeUnreadThongBao');
+    if (!badge || badge.classList.contains('hidden')) return;
+    var unreadCount = parseInt((badge.textContent || '0').trim(), 10);
+    if (!unreadCount || unreadCount <= 0) return;
+
+    var bellIcon = document.querySelector('#btnNotificationBell i');
+    if (!bellIcon) return;
+
+    g.killTweensOf(bellIcon);
+    g.timeline()
+      .to(bellIcon, {
+        rotation: -12,
+        duration: 0.1,
+        ease: 'power2.out',
+        transformOrigin: '50% 15%',
+      })
+      .to(bellIcon, { rotation: 12, duration: 0.14, ease: 'power2.inOut' })
+      .to(bellIcon, { rotation: -8, duration: 0.12, ease: 'power2.inOut' })
+      .to(bellIcon, { rotation: 8, duration: 0.12, ease: 'power2.inOut' })
+      .to(bellIcon, {
+        rotation: 0,
+        duration: 0.16,
+        ease: 'power2.out',
+        clearProps: 'transform',
+      });
+  }
+
+  function wireNotificationBellSwing() {
+    if (bellSwingTimerId) return;
+    bellSwingTimerId = window.setInterval(triggerBellSwingOnce, 6000);
+    window.setTimeout(triggerBellSwingOnce, 1800);
+  }
   function injectLoginChristmasDecor(xmasCfg) {
     var loginScreen = document.getElementById('loginScreen');
     if (!loginScreen) return;
@@ -886,8 +1103,105 @@
   }
 
   // ==========================================================================
-  // 5. TUYẾT RƠI SIÊU THANH TRÊN NỀN SÁNG (CANVAS 60FPS TIẾT KIỆM PIN iOS)
+  // 5. TUYẾT RƠI MÙA ĐÔNG 3 TẦNG + PHẢN ỨNG GIÓ CUỘN TRANG (CANVAS 60FPS)
   // ==========================================================================
+  function createCrystalSprite(color) {
+    var c = document.createElement('canvas');
+    c.width = 24;
+    c.height = 24;
+    var ctx = c.getContext('2d');
+    if (!ctx) return c;
+    ctx.translate(12, 12);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.35;
+    ctx.lineCap = 'round';
+    for (var a = 0; a < 3; a++) {
+      ctx.save();
+      ctx.rotate((Math.PI / 3) * a);
+      ctx.beginPath();
+      ctx.moveTo(0, -8.5);
+      ctx.lineTo(0, 8.5);
+      ctx.moveTo(-2.4, -5.2);
+      ctx.lineTo(0, -3.2);
+      ctx.lineTo(2.4, -5.2);
+      ctx.moveTo(-2.4, 5.2);
+      ctx.lineTo(0, 3.2);
+      ctx.lineTo(2.4, 5.2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    return c;
+  }
+
+  function createSoftDotSprite() {
+    var c = document.createElement('canvas');
+    c.width = 18;
+    c.height = 18;
+    var ctx = c.getContext('2d');
+    if (!ctx) return c;
+    ctx.shadowColor = 'rgba(100, 116, 139, 0.28)';
+    ctx.shadowBlur = 3;
+    ctx.fillStyle = 'rgba(226, 240, 254, 0.95)';
+    ctx.beginPath();
+    ctx.arc(9, 9, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.lineWidth = 0.7;
+    ctx.stroke();
+    return c;
+  }
+
+  function createGoldDustSprite() {
+    var c = document.createElement('canvas');
+    c.width = 14;
+    c.height = 14;
+    var ctx = c.getContext('2d');
+    if (!ctx) return c;
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.50)';
+    ctx.beginPath();
+    ctx.arc(7, 7, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    return c;
+  }
+
+  function ensureSnowSprites() {
+    if (snowSprites) return snowSprites;
+    snowSprites = {
+      crystalSilver: createCrystalSprite('rgba(148, 163, 184, 0.58)'),
+      crystalBlue: createCrystalSprite('rgba(96, 165, 250, 0.54)'),
+      softDot: createSoftDotSprite(),
+      goldDust: createGoldDustSprite(),
+    };
+    return snowSprites;
+  }
+
+  function wireScrollWind() {
+    if (scrollWindWired) return;
+    scrollWindWired = true;
+    document.addEventListener(
+      'scroll',
+      function (ev) {
+        if (!snowModeRunning || prefersReducedMotion()) return;
+        var target = ev.target;
+        var keyEl =
+          target && target.nodeType === 1 ? target : document.documentElement;
+        var currentTop =
+          keyEl === document.documentElement
+            ? window.scrollY || document.documentElement.scrollTop || 0
+            : keyEl.scrollTop || 0;
+        var prevTop = lastScrollTopMap.get(keyEl);
+        lastScrollTopMap.set(keyEl, currentTop);
+        if (prevTop === undefined) return;
+        var dy = currentTop - prevTop;
+        if (!dy) return;
+        windTargetX = Math.max(-3.0, Math.min(3.0, windTargetX + dy * 0.042));
+        windTargetY = Math.max(-1.2, Math.min(1.2, windTargetY - dy * 0.018));
+      },
+      { passive: true, capture: true }
+    );
+  }
+
   function shouldSnowRunNow() {
     var xmasCfg = getChristmasConfig();
     if (xmasCfg.enabled === false || snowUserDisabled || prefersReducedMotion()) return false;
@@ -902,9 +1216,9 @@
     var xmasCfg = getChristmasConfig();
     var density = String(xmasCfg.snowDensity || 'medium').toLowerCase();
     var isMobile = window.innerWidth < 768;
-    if (density === 'light') return isMobile ? 10 : 16;
-    if (density === 'heavy') return isMobile ? 24 : 40;
-    return isMobile ? 16 : 26;
+    if (density === 'light') return isMobile ? 22 : 30;
+    if (density === 'heavy') return isMobile ? 42 : 64;
+    return isMobile ? 32 : 46;
   }
 
   function initSnowParticles(width, height) {
@@ -912,26 +1226,32 @@
     lastSnowMobile = window.innerWidth < 768;
     snowParticles = [];
     for (var i = 0; i < count; i++) {
-      var mod = i % 10;
-      var kind = mod === 0 ? 'crimson' : mod === 4 || mod === 8 ? 'gold' : 'silver';
+      var roll = (i * 17 + 7) % 100;
+      // 20% tinh thể 6 cánh xoay chậm, 65% hạt tuyết băng mềm có bóng, 15% bụi sao vàng ấm
+      var kind = roll < 20 ? 'crystal' : roll < 85 ? 'soft' : 'gold';
+      var depth = 0.65 + Math.random() * 0.7;
       snowParticles.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        r:
-          kind === 'crimson'
-            ? 1.0 + Math.random() * 0.6
+        size:
+          kind === 'crystal'
+            ? 9.5 + Math.random() * 5.5
             : kind === 'gold'
-              ? 1.1 + Math.random() * 0.7
-              : 1.2 + Math.random() * 1.2,
-        vy: 0.35 + Math.random() * 0.65,
-        vx: (Math.random() - 0.5) * 0.28,
+              ? 4.2 + Math.random() * 3.0
+              : 5.5 + Math.random() * 4.5,
+        vy: (0.42 + Math.random() * 0.68) * depth,
+        vx: (Math.random() - 0.5) * 0.34,
         phase: Math.random() * Math.PI * 2,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() < 0.5 ? -1 : 1) * (0.004 + Math.random() * 0.008),
         alpha:
-          kind === 'crimson'
-            ? 0.22 + Math.random() * 0.18
+          kind === 'crystal'
+            ? 0.72 + Math.random() * 0.25
             : kind === 'gold'
-              ? 0.28 + Math.random() * 0.2
-              : 0.32 + Math.random() * 0.24,
+              ? 0.65 + Math.random() * 0.3
+              : 0.7 + Math.random() * 0.28,
+        depth: depth,
+        blueCrystal: i % 2 === 0,
         kind: kind,
       });
     }
@@ -969,6 +1289,8 @@
       stopSnow();
       return;
     }
+    ensureSnowSprites();
+    wireScrollWind();
     if (!snowCanvas) {
       snowCanvas = document.createElement('canvas');
       snowCanvas.id = 'tnttChristmasCanvas';
@@ -983,39 +1305,52 @@
     snowModeRunning = true;
 
     var tick = function () {
-      if (!snowModeRunning || !snowCtx) return;
+      if (!snowModeRunning || !snowCtx || !snowSprites) return;
       var w = window.innerWidth;
       var h = window.innerHeight;
       snowCtx.clearRect(0, 0, w, h);
 
+      // Làm mượt lực gió khi cuộn và trả về tự nhiên
+      windCurrentX += (windTargetX - windCurrentX) * 0.12;
+      windCurrentY += (windTargetY - windCurrentY) * 0.12;
+      windTargetX *= 0.9;
+      windTargetY *= 0.88;
+      if (Math.abs(windCurrentX) < 0.005) windCurrentX = 0;
+      if (Math.abs(windCurrentY) < 0.005) windCurrentY = 0;
+
       for (var i = 0; i < snowParticles.length; i++) {
         var p = snowParticles[i];
-        p.phase += p.kind === 'silver' ? 0.014 : 0.032;
-        p.y += p.vy;
-        p.x += p.vx + Math.sin(p.phase) * 0.22;
+        p.phase += p.kind === 'gold' ? 0.036 : 0.016;
+        p.y += p.vy + windCurrentY * p.depth;
+        p.x += p.vx + Math.sin(p.phase) * 0.28 + windCurrentX * p.depth;
 
-        if (p.y > h + 8) {
-          p.y = -6;
+        if (p.y > h + 14) {
+          p.y = -12;
           p.x = Math.random() * w;
+        } else if (p.y < -18) {
+          p.y = h + 10;
         }
-        if (p.x > w + 8) p.x = -6;
-        else if (p.x < -8) p.x = w + 6;
+        if (p.x > w + 14) p.x = -12;
+        else if (p.x < -14) p.x = w + 12;
 
-        var drawAlpha =
-          p.kind === 'silver'
-            ? p.alpha
-            : Math.max(0.16, p.alpha * (0.7 + 0.3 * Math.sin(p.phase * 2)));
-        snowCtx.beginPath();
-        snowCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        if (p.kind === 'crimson') {
-          snowCtx.fillStyle = 'rgba(180, 18, 27, ' + drawAlpha + ')';
+        if (p.kind === 'crystal') {
+          p.rot += p.rotSpeed;
+          snowCtx.save();
+          snowCtx.globalAlpha = p.alpha;
+          snowCtx.translate(p.x, p.y);
+          snowCtx.rotate(p.rot);
+          var sprite = p.blueCrystal ? snowSprites.crystalBlue : snowSprites.crystalSilver;
+          snowCtx.drawImage(sprite, -p.size / 2, -p.size / 2, p.size, p.size);
+          snowCtx.restore();
         } else if (p.kind === 'gold') {
-          snowCtx.fillStyle = 'rgba(217, 119, 6, ' + drawAlpha + ')';
+          snowCtx.globalAlpha = Math.max(0.28, p.alpha * (0.65 + 0.35 * Math.sin(p.phase * 2)));
+          snowCtx.drawImage(snowSprites.goldDust, p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
         } else {
-          snowCtx.fillStyle = 'rgba(148, 163, 184, ' + drawAlpha + ')';
+          snowCtx.globalAlpha = p.alpha;
+          snowCtx.drawImage(snowSprites.softDot, p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
         }
-        snowCtx.fill();
       }
+      snowCtx.globalAlpha = 1;
       snowRafId = requestAnimationFrame(tick);
     };
     snowRafId = requestAnimationFrame(tick);
@@ -1023,6 +1358,7 @@
 
   function toggleSnow() {
     snowUserDisabled = !snowUserDisabled;
+    document.documentElement.classList.toggle('tntt-snow-off', Boolean(snowUserDisabled));
     try {
       localStorage.setItem('TNTT_XMAS_SNOW_OFF', snowUserDisabled ? '1' : '0');
     } catch (e) {}
@@ -1038,16 +1374,13 @@
   }
 
   // ==========================================================================
-  // 6. GSAP TACTILE SPRING, STAGGERED REVEAL & SAFARI KEYBOARD FOCUS GUARD
+  // 6. GSAP TACTILE PRESS/RELEASE, BUNG HẠT MÙA ĐÔNG & STAGGER REVEAL
   // ==========================================================================
   function triggerTabCardsReveal() {
     requestAnimationFrame(function () {
       var sections = document.querySelectorAll('#mainApp > main > section:not(.hidden)');
       for (var i = 0; i < sections.length; i++) {
-        animateStaggeredCards(
-          sections[i],
-          ':scope > div:not(.hidden), #lichContainer > div, #khshContainer > div, #kyLuatContainer > div, #leaveRequestsContainer > div, #treasuryHistoryContainer > div, #thongKeContainer > div'
-        );
+        animateStaggeredCards(sections[i]);
       }
     });
   }
@@ -1056,13 +1389,13 @@
     if (!btn || typeof btn.closest !== 'function') return;
     if (btn.closest('#weekTabsContainer') || btn.id === 'btnMySchedule') {
       requestAnimationFrame(function () {
-        animateStaggeredCards(document.getElementById('lichContainer'), ':scope > div');
+        animateStaggeredCards(document.getElementById('lichContainer'));
       });
       return;
     }
     if (btn.classList && btn.classList.contains('khsh-chip')) {
       requestAnimationFrame(function () {
-        animateStaggeredCards(document.getElementById('khshContainer'), ':scope > div');
+        animateStaggeredCards(document.getElementById('khshContainer'));
       });
       return;
     }
@@ -1089,17 +1422,20 @@
       document.body.appendChild(sparkleLayer);
     }
 
-    if (activeSparkleCount >= 20) return;
+    if (activeSparkleCount >= 32) return;
     var g = getGsap();
     var specs = [
-      { glyph: '✦', cls: 'is-crimson' },
-      { glyph: '•', cls: 'is-gold' },
-      { glyph: '❄', cls: 'is-frost' },
-      { glyph: '•', cls: 'is-crimson' },
+      { glyph: '❄', cls: 'is-ice' },
       { glyph: '✦', cls: 'is-gold' },
+      { glyph: '•', cls: 'is-crimson' },
+      { glyph: '❄', cls: 'is-frost' },
+      { glyph: '✦', cls: 'is-gold' },
+      { glyph: '•', cls: 'is-crimson' },
+      { glyph: '❄', cls: 'is-ice' },
     ];
+    var burstCount = 7;
 
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < burstCount; i++) {
       var spec = specs[i % specs.length];
       var sp = document.createElement('span');
       sp.className = 'tntt-sparkle-particle ' + spec.cls;
@@ -1109,22 +1445,24 @@
       sparkleLayer.appendChild(sp);
       activeSparkleCount++;
 
-      var angle = (Math.PI * 2 * i) / 4 + (Math.random() - 0.5) * 0.5;
-      var dist = 14 + Math.random() * 14;
+      var angle = (Math.PI * 2 * i) / burstCount + (Math.random() - 0.5) * 0.48;
+      var dist = 24 + Math.random() * 21;
       var dx = Math.round(Math.cos(angle) * dist);
-      var dy = Math.round(Math.sin(angle) * dist - 5);
+      var dy = Math.round(Math.sin(angle) * dist - 6);
+      var rot = (Math.random() < 0.5 ? -1 : 1) * (55 + Math.random() * 85);
 
       if (g) {
-        (function (node, tx, ty) {
+        (function (node, tx, ty, tr) {
           g.fromTo(
             node,
-            { xPercent: -50, yPercent: -50, x: 0, y: 0, scale: 0.5, opacity: 0.95 },
+            { xPercent: -50, yPercent: -50, x: 0, y: 0, scale: 0.45, rotation: 0, opacity: 0.96 },
             {
               x: tx,
               y: ty,
-              scale: 1.1,
+              scale: 1.15,
+              rotation: tr,
               opacity: 0,
-              duration: 0.48,
+              duration: 0.55,
               ease: 'power2.out',
               onComplete: function () {
                 if (node.parentNode) node.parentNode.removeChild(node);
@@ -1132,15 +1470,52 @@
               },
             }
           );
-        })(sp, dx, dy);
+        })(sp, dx, dy, rot);
       } else {
         (function (node) {
           window.setTimeout(function () {
             if (node.parentNode) node.parentNode.removeChild(node);
             activeSparkleCount = Math.max(0, activeSparkleCount - 1);
-          }, 420);
+          }, 480);
         })(sp);
       }
+    }
+  }
+
+  function isPressAnimatable(btn) {
+    return Boolean(
+      btn &&
+        !btn.disabled &&
+        !btn.classList.contains('absolute') &&
+        !btn.closest('#tnttChristmasFab')
+    );
+  }
+
+  function releasePressedButton(cancelled) {
+    if (!activePressBtn) return;
+    var btn = activePressBtn;
+    activePressBtn = null;
+    var g = getGsap();
+    if (!g || prefersReducedMotion()) return;
+
+    g.killTweensOf(btn, 'scale');
+    if (cancelled) {
+      g.to(btn, {
+        scale: 1,
+        duration: 0.16,
+        ease: 'power2.out',
+        overwrite: 'auto',
+        clearProps: 'transform',
+      });
+    } else {
+      g.to(btn, {
+        keyframes: [
+          { scale: 1.04, duration: 0.13, ease: 'power2.out' },
+          { scale: 1, duration: 0.21, ease: 'back.out(2.6)' },
+        ],
+        overwrite: 'auto',
+        clearProps: 'transform',
+      });
     }
   }
 
@@ -1148,6 +1523,48 @@
     if (interactionsWired) return;
     interactionsWired = true;
 
+    // 1. Nhấn chạm tức thì: thu nhẹ 0.93 khi pointerdown -> bật nảy 1.04 -> 1 khi nhấc tay
+    document.addEventListener(
+      'pointerdown',
+      function (ev) {
+        var xmasCfg = getChristmasConfig();
+        if (xmasCfg.enabled === false || prefersReducedMotion()) return;
+        var g = getGsap();
+        if (!g) return;
+        var target = ev.target;
+        if (!target || typeof target.closest !== 'function') return;
+        var btn = target.closest('button, .nav-item, [role="button"]');
+        if (!isPressAnimatable(btn)) return;
+
+        activePressBtn = btn;
+        g.killTweensOf(btn, 'scale');
+        g.to(btn, {
+          scale: 0.93,
+          duration: 0.1,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        });
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      'pointerup',
+      function () {
+        releasePressedButton(false);
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      'pointercancel',
+      function () {
+        releasePressedButton(true);
+      },
+      { passive: true }
+    );
+
+    // 2. Chuyển tab / lọc danh sách / nảy icon Tab đáy / bung hạt mùa đông tại điểm chạm
     document.addEventListener(
       'click',
       function (ev) {
@@ -1159,40 +1576,32 @@
         var btn = target.closest('button, .nav-item, [role="button"]');
         if (!btn) return;
 
-        // Cuộn lên đầu mượt mà & stagger reveal khi chuyển Tab
+        var reduced = prefersReducedMotion();
+        var g = getGsap();
+
         if (btn.classList && btn.classList.contains('nav-item')) {
           var mainPane = document.querySelector('#mainApp > main');
           if (mainPane && typeof mainPane.scrollTo === 'function') {
             mainPane.scrollTo({ top: 0, behavior: 'smooth' });
           }
+          var icon = btn.querySelector('i');
+          if (icon && g && !reduced) {
+            g.killTweensOf(icon);
+            g.fromTo(
+              icon,
+              { y: -4, scale: 0.85 },
+              {
+                keyframes: [
+                  { y: -5, scale: 1.16, duration: 0.14, ease: 'power2.out' },
+                  { y: 0, scale: 1, duration: 0.42, ease: 'elastic.out(1, 0.5)' },
+                ],
+                clearProps: 'transform',
+              }
+            );
+          }
           triggerTabCardsReveal();
         } else {
           triggerListRevealFromButton(btn);
-        }
-
-        var reduced = prefersReducedMotion();
-        var g = getGsap();
-
-        // Phản hồi chạm xúc giác GSAP (bỏ qua nút position:absolute để không ghi đè translateY)
-        if (
-          g &&
-          !reduced &&
-          !btn.disabled &&
-          !btn.classList.contains('absolute') &&
-          !btn.closest('#tnttChristmasFab')
-        ) {
-          g.killTweensOf(btn, 'scale');
-          g.fromTo(
-            btn,
-            { scale: 0.96 },
-            {
-              scale: 1,
-              duration: 0.34,
-              ease: 'back.out(2)',
-              overwrite: 'auto',
-              clearProps: 'transform',
-            }
-          );
         }
 
         if (
@@ -1212,6 +1621,32 @@
           y = rect.top + rect.height / 2;
         }
         spawnMicroSparkles(x, y);
+      },
+      { passive: true }
+    );
+
+    // 3. Đổi select lọc dữ liệu -> Stagger reveal danh sách mới
+    document.addEventListener(
+      'change',
+      function (ev) {
+        var el = ev.target;
+        if (!el || el.tagName !== 'SELECT') return;
+        var xmasCfg = getChristmasConfig();
+        if (xmasCfg.enabled === false) return;
+        if (
+          el.id === 'filterKhshTuan' ||
+          el.id === 'filterKlLoai' ||
+          el.id === 'filterKlNganh' ||
+          el.id === 'filterLeaveStatus' ||
+          el.id === 'filterQuyStatus' ||
+          el.id === 'filterQuyBranch' ||
+          el.id === 'filterTkNganh' ||
+          el.id === 'filterTkCapBac' ||
+          el.id === 'sortTkBy' ||
+          el.id === 'filterPhStatus'
+        ) {
+          triggerTabCardsReveal();
+        }
       },
       { passive: true }
     );
@@ -1240,26 +1675,40 @@
     });
   }
 
+  function syncMotionStateClasses() {
+    var rootEl = document.documentElement;
+    rootEl.classList.toggle('tntt-gsap-ready', Boolean(getGsap() && !prefersReducedMotion()));
+    rootEl.classList.toggle('tntt-snow-off', Boolean(snowUserDisabled));
+  }
+
   function applyChristmasTheme() {
     var xmasCfg = getChristmasConfig();
     var enabled = xmasCfg.enabled !== false;
     var rootEl = document.documentElement;
     if (enabled) {
       rootEl.classList.add('tntt-christmas-enabled');
+      syncMotionStateClasses();
       // Dọn dẹp tàn dư viền lá thông tối nếu còn trên DOM
       var oldFrame = document.getElementById('tnttChristmasPineFrame');
       if (oldFrame && oldFrame.parentNode) oldFrame.parentNode.removeChild(oldFrame);
 
       injectLoginChristmasDecor(xmasCfg);
       injectHeaderChristmasBadge(xmasCfg);
+      injectAvatarWinterAccent();
+      injectFairyLights();
       ensureFloatingControl();
       wireInteractions();
+      wireNotificationBellSwing();
       startOrSyncSnow();
       checkAndTriggerPostLoginGreeting();
     } else {
-      rootEl.classList.remove('tntt-christmas-enabled');
+      rootEl.classList.remove('tntt-christmas-enabled', 'tntt-gsap-ready', 'tntt-snow-off');
       stopSnow();
       closeGreetingCard();
+      if (bellSwingTimerId) {
+        clearInterval(bellSwingTimerId);
+        bellSwingTimerId = 0;
+      }
       var xmasNodes = document.querySelectorAll('[data-tntt-xmas-node="1"]');
       for (var i = 0; i < xmasNodes.length; i++) {
         if (xmasNodes[i].parentNode) xmasNodes[i].parentNode.removeChild(xmasNodes[i]);
@@ -1299,8 +1748,11 @@
         applyTextsToTree(document.body);
         var xmasCfg = getChristmasConfig();
         if (xmasCfg.enabled !== false) {
+          syncMotionStateClasses();
           injectLoginChristmasDecor(xmasCfg);
           injectHeaderChristmasBadge(xmasCfg);
+          injectAvatarWinterAccent();
+          injectFairyLights();
           checkAndTriggerPostLoginGreeting();
           startOrSyncSnow();
         }
@@ -1310,11 +1762,51 @@
     });
   }
 
+  var ANIMATED_PANEL_IDS = {
+    panelKhshMain: 1,
+    panelTrainingEvaluation: 1,
+    panelDisciplineMain: 1,
+    panelLeaveRequests: 1,
+    mgmtPanelRoster: 1,
+    mgmtPanelSchedule: 1,
+    mgmtPanelReports: 1,
+    mgmtPanelSuperAdmin: 1,
+    profileCustomizerBox: 1,
+    formKHSHBox: 1,
+  };
+
+  var DYNAMIC_LIST_IDS = {
+    lichContainer: 1,
+    khshContainer: 1,
+    trainingRecordsContainer: 1,
+    kyLuatContainer: 1,
+    leaveRequestsContainer: 1,
+    treasuryHistoryContainer: 1,
+    thongKeContainer: 1,
+    unitReportsDashboard: 1,
+    superAdminConsoleContainer: 1,
+    phanHoiContainer: 1,
+    notificationStackContainer: 1,
+  };
+
+  function isElementHiddenNow(el) {
+    if (!el || el.nodeType !== 1) return true;
+    if (el.classList.contains('hidden')) return true;
+    if (el.style && el.style.display === 'none') return true;
+    return false;
+  }
+
   function startObserver() {
     if (observerStarted || !document.body) return;
     observerStarted = true;
     var observer = new MutationObserver(function (mutations) {
       if (isApplying) return;
+      var needSync = false;
+      var listsToReveal = [];
+      var panelsToReveal = [];
+      var modalsToPop = [];
+      var toastsToBounce = [];
+
       for (var i = 0; i < mutations.length; i++) {
         var m = mutations[i];
         var t = m.target;
@@ -1324,8 +1816,52 @@
         if (t && t.id && (t.id === 'tnttSparkleLayer' || t.id === 'tnttChristmasCanvas')) {
           continue;
         }
+        needSync = true;
+
+        if (m.type === 'attributes' && t && t.nodeType === 1) {
+          var isHiddenNow = isElementHiddenNow(t);
+          var wasHidden = visibilityStateMap.has(t) ? visibilityStateMap.get(t) : true;
+          visibilityStateMap.set(t, isHiddenNow);
+
+          if (wasHidden && !isHiddenNow) {
+            if (t.id && /Modal$/.test(t.id) && t.id !== 'tnttChristmasGreetingModal') {
+              modalsToPop.push(t);
+            } else if (
+              (t.tagName === 'SECTION' && t.id && t.id.indexOf('tab') === 0) ||
+              (t.id && ANIMATED_PANEL_IDS[t.id])
+            ) {
+              panelsToReveal.push(t);
+            }
+          }
+        } else if (m.type === 'childList' && t && t.nodeType === 1) {
+          if (t.id === 'toastContainer' && m.addedNodes && m.addedNodes.length > 0) {
+            for (var j = 0; j < m.addedNodes.length; j++) {
+              if (m.addedNodes[j].nodeType === 1) toastsToBounce.push(m.addedNodes[j]);
+            }
+          } else if (t.id && DYNAMIC_LIST_IDS[t.id]) {
+            if (listsToReveal.indexOf(t) === -1) listsToReveal.push(t);
+          }
+        }
+      }
+
+      if (needSync) {
         scheduleSync();
-        break;
+      }
+      for (var k = 0; k < toastsToBounce.length; k++) {
+        animateToastIn(toastsToBounce[k]);
+      }
+      for (var p = 0; p < modalsToPop.length; p++) {
+        animateModalPopIn(modalsToPop[p]);
+      }
+      if (panelsToReveal.length > 0 || listsToReveal.length > 0) {
+        requestAnimationFrame(function () {
+          for (var a = 0; a < panelsToReveal.length; a++) {
+            animateStaggeredCards(panelsToReveal[a]);
+          }
+          for (var b = 0; b < listsToReveal.length; b++) {
+            animateStaggeredCards(listsToReveal[b]);
+          }
+        });
       }
     });
     observer.observe(document.body, {
@@ -1333,7 +1869,7 @@
       subtree: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ['class'],
+      attributeFilter: ['class', 'style'],
     });
 
     document.addEventListener('visibilitychange', function () {
