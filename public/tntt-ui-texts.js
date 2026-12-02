@@ -65,8 +65,8 @@ window.TNTT_UI_CONFIG = {
       'Hệ thống BMBS • TNTT': 'Hệ thống BMBS ',
       'XỨ ĐOÀN LÒNG CHÚA THƯƠNG XÓT - GX BẾN SIÊU':
         'XỨ ĐOÀN LÒNG CHÚA THƯƠNG XÓT - GX BẾN SIÊU',
-      'Mã Tài khoản / Tên Thánh + Họ tên': 'Mã Tài khoản / Tên Thánh + Họ tên',
-      'Mật khẩu (PIN)': 'Mật khẩu (PIN)',
+      'Mã Tài khoản / Tên Thánh + Họ tên': 'Mã Tài khoản',
+      'Mật khẩu (PIN)': 'Mật khẩu',
       'Duy trì đăng nhập': 'Duy trì đăng nhập',
       'Châm ngôn: Phụng Sự': '',
       'Đăng nhập Ban Huynh Trưởng': 'Đăng nhập ',
@@ -103,8 +103,8 @@ window.TNTT_UI_CONFIG = {
       'Đồng ý': 'Đồng ý',
     },
     TITLES: {
-      'Mở Trang cá nhân của Trưởng': 'Mở Trang cá nhân của Trưởng',
-      'Trung tâm Thông báo Hiệp thông': 'Trung tâm Thông báo Hiệp thông',
+      'Mở Trang cá nhân của Trưởng': 'Trang cá nhân',
+      'Trung tâm Thông báo Hiệp thông': 'Trung tâm Thông báo',
       'Đơn xin phép & Đổi trực': 'Đơn xin phép & Đổi trực',
       'Đổi mật khẩu (PIN)': 'Đổi mật khẩu (PIN)',
       'Làm mới dữ liệu': 'Làm mới dữ liệu',
@@ -117,19 +117,19 @@ window.TNTT_UI_CONFIG = {
   // ==========================================================================
   '3_TAB_LICH_TRUC': {
     TEXTS: {
-      'Lịch Trực & Phụng Vụ Tuần (T2 ➔ CN)': 'Lịch Trực & Phụng Vụ Tuần (T2 ➔ CN)',
+      'Lịch Trực & Phụng Vụ Tuần (T2 ➔ CN)': 'Lịch Trực Tuần (T2 ➔ CN)',
       'Copy Zalo': 'Copy Zalo',
       'Tải Ảnh': 'Tải Ảnh',
       'Ca của tôi': 'Ca của tôi',
       'Ca của bạn': 'Ca của bạn',
       'Điểm danh': 'Điểm danh',
       '✓ Đúng giờ': '✓ Đúng giờ',
-      '⏰ Đi trễ (-5đ)': '⏰ Đi trễ (-5đ)',
-      '✗ Vắng (-10đ)': '✗ Vắng (-10đ)',
+      '⏰ Đi trễ (-5đ)': 'Đi trễ (-5đ)',
+      '✗ Vắng (-10đ)': 'Vắng (-10đ)',
       'Hôm nay': 'Hôm nay',
       'Gần nhất:': 'Gần nhất:',
       'Đăng bởi:': 'Đăng bởi:',
-      '✓ Đã đọc': '✓ Đã đọc',
+      '✓ Đã đọc': 'Đã đọc',
       'Đổi': 'Đổi',
       'Không tìm thấy ca trực nào phù hợp bộ lọc.':
         'Không tìm thấy ca trực nào phù hợp bộ lọc.',
@@ -152,14 +152,14 @@ window.TNTT_UI_CONFIG = {
     TEXTS: {
       // Sub-tab
       'Giáo án & KHSH': 'Giáo án & KHSH',
-      'Sa mạc & Lượng giá': 'Sa mạc & Lượng giá',
+      'Sa mạc & Lượng giá': 'Lượng giá',
 
       // Panel 2A: Giáo án & KHSH
-      'Chương Trình Sinh Hoạt & Giáo Án Tuần': 'Chương Trình Sinh Hoạt & Giáo Án Tuần',
+      'Chương Trình Sinh Hoạt & Giáo Án Tuần': 'Chương Trình Sinh Hoạt',
       'Phong trào - Giáo lý - Kỹ năng - Bầu khí - Phân công Trưởng':
-        'Phong trào - Giáo lý - Kỹ năng - Bầu khí - Phân công Trưởng',
+        '',
       'Soạn KHSH': 'Soạn KHSH',
-      'Soạn Kế Hoạch Sinh Hoạt / Giáo Án': 'Soạn Kế Hoạch Sinh Hoạt / Giáo Án',
+      'Soạn Kế Hoạch Sinh Hoạt / Giáo Án': 'Soạn Kế Hoạch Sinh Hoạt',
       'Tuần': 'Tuần',
       'Phân đoàn / Ngành': 'Phân đoàn / Ngành',
       'Chiên Con (Chiên 1)': 'Chiên Con (Chiên 1)',
@@ -173,7 +173,7 @@ window.TNTT_UI_CONFIG = {
       'Đúng hạn': 'Đúng hạn',
       'Nộp trễ': 'Nộp trễ',
       '1. Nội dung (Phong trào, Giáo lý, Kỹ năng, Sinh hoạt, Vị trí)':
-        '1. Nội dung (Phong trào, Giáo lý, Kỹ năng, Sinh hoạt, Vị trí)',
+        '1. Nội dung (Phong trào, Kỹ năng, Sinh hoạt, Vị trí)',
       '+ Khung mẫu': '+ Khung mẫu',
       '2. Kế hoạch chi tiết (Thời lượng & Các bước)':
         '2. Kế hoạch chi tiết (Thời lượng & Các bước)',
@@ -183,7 +183,7 @@ window.TNTT_UI_CONFIG = {
         'Chạm vào tên Trưởng bên dưới để chèn nhanh vào ô phân công:',
       '4. Vật dụng - Thiết bị': '4. Vật dụng - Thiết bị',
       'Đóng': 'Đóng',
-      'Lưu & Gửi Giáo Án KHSH': 'Lưu & Gửi Giáo Án KHSH',
+      'Lưu & Gửi Giáo Án KHSH': 'Lưu & Gửi KHSH',
       'Tất cả các Tuần': 'Tất cả các Tuần',
       'Tất cả': 'Tất cả',
       'Chiên': 'Chiên',
@@ -195,25 +195,25 @@ window.TNTT_UI_CONFIG = {
       // Card KHSH render từ JS
       'Copy': 'Copy',
       'Hạn nộp:': 'Hạn nộp:',
-      '• Tiến độ:': '• Tiến độ:',
+      '• Tiến độ:': 'Tiến độ:',
       'I. Nội dung & Vị trí': 'I. Nội dung & Vị trí',
       'II. Kế hoạch chi tiết & Thời lượng': 'II. Kế hoạch chi tiết & Thời lượng',
       'III. Phân công Trưởng phụ trách': 'III. Phân công Trưởng phụ trách',
       'Góp ý Ban Nghiên Huấn / BĐH:': 'Góp ý Ban Nghiên Huấn / BĐH:',
       'Soạn:': 'Soạn:',
-      '✓ Duyệt': '✓ Duyệt',
+      '✓ Duyệt': 'Duyệt',
       'Sửa': 'Sửa',
       'Xóa': 'Xóa',
       'Chưa có Giáo án / KHSH nào cho bộ lọc này.':
-        'Chưa có Giáo án / KHSH nào cho bộ lọc này.',
+        'Chưa có KHSH nào cho bộ lọc này.',
 
       // Panel 2B: Sa mạc Huấn luyện & Tĩnh tâm
-      'Lộ Trình Huấn Luyện Sa Mạc & Tĩnh Tâm': 'Lộ Trình Huấn Luyện Sa Mạc & Tĩnh Tâm',
+      'Lộ Trình Huấn Luyện Sa Mạc & Tĩnh Tâm': 'Lộ Trình Huấn Luyện ',
       'Dự Trưởng • Vươn Lên • Đất Hứa • Xuất Hành • Tibêria • Tĩnh Tâm Năm':
-        'Dự Trưởng • Vươn Lên • Đất Hứa • Xuất Hành • Tibêria • Tĩnh Tâm Năm',
-      '+ Ghi Sa Mạc': '+ Ghi Sa Mạc',
+        '',
+      '+ Ghi Sa Mạc': '',
       'Chưa có dữ liệu Sa mạc Huấn luyện / Tĩnh tâm nào được ghi nhận.':
-        'Chưa có dữ liệu Sa mạc Huấn luyện / Tĩnh tâm nào được ghi nhận.',
+        'Chưa có dữ liệu  nào được ghi nhận.',
       '• KQ:': '• KQ:',
     },
     PLACEHOLDERS: {
@@ -231,17 +231,17 @@ window.TNTT_UI_CONFIG = {
   '5_TAB_CHUYEN_CAN': {
     TEXTS: {
       // Sub-tab
-      'Chuyên cần & Phụng sự': 'Chuyên cần & Phụng sự',
+      'Chuyên cần & Phụng sự': 'Chuyên cần ',
       'Đơn Phép & Đổi Trực': 'Đơn Phép & Đổi Trực',
 
       // 4 Thẻ thống kê đầu tab
       'Đi trễ / Ca': 'Đi trễ / Ca',
-      'Khăn quàng': 'Khăn quàng',
+      'Khăn quàng': '',
       'Nghỉ phép': 'Nghỉ phép',
-      'Tông đồ (+)': 'Tông đồ (+)',
+      'Tông đồ (+)': 'Hy sinh(+)',
 
       // Form Chấm điểm Chuyên cần
-      'Chấm Điểm Chuyên Cần & Phụng Sự': 'Chấm Điểm Chuyên Cần & Phụng Sự',
+      'Chấm Điểm Chuyên Cần & Phụng Sự': 'Chấm Điểm Chuyên Cần',
       'Chọn nhiều Trưởng': 'Chọn nhiều Trưởng',
       'Ngành / Khối': 'Ngành / Khối',
       'Tất cả Ban HT (Gồm BĐH & Admin)': 'Tất cả Ban HT (Gồm BĐH & Admin)',
@@ -262,27 +262,27 @@ window.TNTT_UI_CONFIG = {
       'Đi trễ / Trễ ca (-5đ)': 'Đi trễ / Trễ ca (-5đ)',
       'Khăn quàng / ĐP (-5đ)': 'Khăn quàng / ĐP (-5đ)',
       'Nghỉ phép (0đ)': 'Nghỉ phép (0đ)',
-      'Thành tích Tông đồ (+5đ)': 'Thành tích Tông đồ (+5đ)',
+      'Thành tích Tông đồ (+5đ)': 'Thành tích (+5đ)',
       'Danh mục chi tiết chuẩn TNTT': 'Danh mục chi tiết chuẩn TNTT',
       'Trễ/Bỏ ca trực (-5đ)': 'Trễ/Bỏ ca trực (-5đ)',
-      'Thiếu khăn quàng / Đồng phục (-5đ)': 'Thiếu khăn quàng / Đồng phục (-5đ)',
+      'Thiếu khăn quàng / Đồng phục (-5đ)': 'Không Đồng phục (-5đ)',
       'Vắng Thánh Lễ Thiếu Nhi không phép (-10đ)': 'Vắng Thánh Lễ Thiếu Nhi không phép (-10đ)',
       'Vắng dạy Giáo lý / Sinh hoạt không phép (-10đ)':
-        'Vắng dạy Giáo lý / Sinh hoạt không phép (-10đ)',
+        'Vắng Sinh hoạt không phép (-10đ)',
       'Vắng họp Ban Huynh Trưởng (-8đ)': 'Vắng họp (-8đ)',
-      'Nộp trễ KHSH / Giáo án (-5đ)': 'Nộp trễ KHSH / Giáo án (-5đ)',
+      'Nộp trễ KHSH / Giáo án (-5đ)': 'Nộp trễ KHSH (-5đ)',
       'Nghỉ phép có lý do (0đ)': 'Nghỉ phép có lý do (0đ)',
-      'Dạy thay / Trực thay nhiệt thành (+5đ)': 'Dạy thay / Trực thay nhiệt thành (+5đ)',
-      'Hỗ trợ trại / Chiến dịch xuất sắc (+5đ)': 'Hỗ trợ trại / Chiến dịch xuất sắc (+5đ)',
-      'Ghi nhận đặc biệt / Tuyên dương (+10đ)': 'Ghi nhận đặc biệt / Tuyên dương (+10đ)',
+      'Dạy thay / Trực thay nhiệt thành (+5đ)': 'Trực thay  (+5đ)',
+      'Hỗ trợ trại / Chiến dịch xuất sắc (+5đ)': 'Hỗ trợ  (+5đ)',
+      'Ghi nhận đặc biệt / Tuyên dương (+10đ)': 'Ghi nhận đặc biệt (+10đ)',
       'Điểm (+/-)': 'Điểm (+/-)',
       'Ghi nhận Điểm Chuyên Cần & Gửi Thông Báo': 'Ghi nhận Điểm Chuyên Cần & Gửi Thông Báo',
-      'Lọc mọi hạng mục': 'Lọc mọi hạng mục',
-      'Đi trễ / Trễ ca': 'Đi trễ / Trễ ca',
-      'Vắng Lễ / Giáo lý': 'Vắng Lễ / Giáo lý',
-      'Thiếu khăn quàng / ĐP': 'Thiếu khăn quàng / ĐP',
+      'Lọc mọi hạng mục': 'Lọc  hạng mục',
+      'Đi trễ / Trễ ca': 'Đi trễ ',
+      'Vắng Lễ / Giáo lý': 'Vắng Lễ ',
+      'Thiếu khăn quàng / ĐP': 'Không ĐP',
       'Nghỉ phép có lý do': 'Nghỉ phép có lý do',
-      'Khen thưởng / Tông đồ': 'Khen thưởng / Tông đồ',
+      'Khen thưởng / Tông đồ': 'Khen thưởng',
       'Mọi ngành': 'Mọi ngành',
       'Chưa có ghi nhận chuyên cần nào phù hợp.':
         'Chưa có ghi nhận chuyên cần nào phù hợp.',
@@ -297,11 +297,11 @@ window.TNTT_UI_CONFIG = {
       'Xin phép vắng dạy Giáo lý / Sinh hoạt': 'Xin phép vắng dạy Giáo lý / Sinh hoạt',
       'Xin phép vắng họp BHT': 'Xin phép vắng họp BHT',
       'Xin đi trễ có lý do': 'Xin đi trễ có lý do',
-      'Đổi ca trực / Nhờ Trưởng dạy thay': 'Đổi ca trực / Nhờ Trưởng dạy thay',
+      'Đổi ca trực / Nhờ Trưởng dạy thay': 'Đổi ca trực',
       'Ngày dự kiến': 'Ngày dự kiến',
       'Ca trực tháng này (nếu có)': 'Ca trực tháng này (nếu có)',
       '-- Không gắn ca trực --': '-- Không gắn ca trực --',
-      'Nhờ Trưởng trực/dạy thay': 'Nhờ Trưởng trực/dạy thay',
+      'Nhờ Trưởng trực/dạy thay': 'Nhờ Trưởng trực thay',
       '-- Không cần người thay --': '-- Không cần người thay --',
       'Buổi / Tiết sinh hoạt': 'Buổi / Tiết sinh hoạt',
       'Gửi Đơn Xin Phép / Nhờ Thay': 'Gửi Đơn Xin Phép / Nhờ Thay',
@@ -313,18 +313,18 @@ window.TNTT_UI_CONFIG = {
       'Chưa có đơn xin phép hoặc đổi ca trực nào.':
         'Chưa có đơn xin phép hoặc đổi ca trực nào.',
       'Chưa thể nhận': 'Chưa thể nhận',
-      '✓ Đồng ý nhận thay': '✓ Đồng ý nhận thay',
+      '✓ Đồng ý nhận thay': 'Đồng ý nhận thay',
       'Không duyệt': 'Không duyệt',
-      '✓ Phê duyệt đơn': '✓ Phê duyệt đơn',
+      '✓ Phê duyệt đơn': 'Phê duyệt đơn',
     },
     PLACEHOLDERS: {
       'Ghi chú huynh đệ (VD: Vắng Lễ 7h30 không phép, trực thay Chúa Nhật...)':
-        'Ghi chú huynh đệ (VD: Vắng Lễ 7h30 không phép, trực thay Chúa Nhật...)',
+        'Ghi chú',
       'Tìm tên Trưởng...': 'Tìm tên Trưởng...',
       'VD: Thánh Lễ 7h30 & Lớp Giáo lý Rước Lễ 1...':
-        'VD: Thánh Lễ 7h30 & Lớp Giáo lý Rước Lễ 1...',
+        '',
       'Trình bày lý do xin phép (VD: Bận lịch thi Đại học, việc gia đình chính đáng...)':
-        'Trình bày lý do xin phép (VD: Bận lịch thi Đại học, việc gia đình chính đáng...)',
+        '',
     },
   },
 
@@ -334,14 +334,14 @@ window.TNTT_UI_CONFIG = {
   '6_TAB_QUY_5K': {
     TEXTS: {
       'Sổ Thu Quỹ 5k (1 Trưởng = 1 Suất Duy Nhất)':
-        'Sổ Thu Quỹ 5k (1 Trưởng = 1 Suất Duy Nhất)',
-      'Đã khử trùng lặp theo Master Person ID': 'Đã khử trùng lặp theo Master Person ID',
+        'Sổ Thu Quỹ 5k ',
+      'Đã khử trùng lặp theo Master Person ID': 'Đã khử trùng lặp theo ID',
       'Nhắc Quỹ': 'Nhắc Quỹ',
       'Copy': 'Copy',
       'CSV': 'CSV',
-      'Công cụ Hợp nhất Quỹ 5k Trùng Lặp': 'Công cụ Hợp nhất Quỹ 5k Trùng Lặp',
+      'Công cụ Hợp nhất Quỹ 5k Trùng Lặp': 'Công cụ Hợp nhất Trùng Lặp',
       'Rà soát và gộp các dòng dữ liệu cũ giữa 2 tài khoản cùng 1 Trưởng (VD: dt.ngoclinh & admin)':
-        'Rà soát và gộp các dòng dữ liệu cũ giữa 2 tài khoản cùng 1 Trưởng (VD: dt.ngoclinh & admin)',
+        'Rà soát và gộp các dòng dữ liệu cũ giữa 2 tài khoản cùng 1 Trưởng',
       'Rà soát & Gộp': 'Rà soát & Gộp',
       'Kỳ thu quỹ': 'Kỳ thu quỹ',
       'Ngành': 'Ngành',
@@ -355,10 +355,10 @@ window.TNTT_UI_CONFIG = {
       'Chuyển khoản': 'Chuyển khoản',
       'Ví MoMo': 'Ví MoMo',
       'Ghi chú': 'Ghi chú',
-      '✓ Tất cả Đã đóng': '✓ Tất cả Đã đóng',
+      'Tất cả Đã đóng': 'Tất cả Đã đóng',
       'Chưa đóng': 'Chưa đóng',
       'Chốt Sổ Thu Quỹ Ngành (Đồng bộ Person_ID)':
-        'Chốt Sổ Thu Quỹ Ngành (Đồng bộ Person_ID)',
+        'Chốt Sổ Thu Quỹ Ngành',
       'Lịch Sử Giao Dịch Sổ Quỹ 5k': 'Lịch Sử Giao Dịch Sổ Quỹ 5k',
       'Mọi trạng thái': 'Mọi trạng thái',
       'Đã đóng': 'Đã đóng',
@@ -370,9 +370,9 @@ window.TNTT_UI_CONFIG = {
       'Tổng thu thực tế & tỷ lệ hoàn thành (đã khử trùng lặp)':
         'Tổng thu thực tế & tỷ lệ hoàn thành (đã khử trùng lặp)',
       'Đã lưu': 'Đã lưu',
-      'PAID (Đã đóng)': 'PAID (Đã đóng)',
-      'UNPAID (Chưa đóng)': 'UNPAID (Chưa đóng)',
-      'OVERDUE (Quá hạn)': 'OVERDUE (Quá hạn)',
+      'PAID (Đã đóng)': 'Đã đóng',
+      'UNPAID (Chưa đóng)': 'Chưa đóng',
+      'OVERDUE (Quá hạn)': 'Quá hạn',
       '5.000đ (1 tuần)': '5.000đ (1 tuần)',
       '10.000đ (2 tuần)': '10.000đ (2 tuần)',
       '15.000đ (3 tuần)': '15.000đ (3 tuần)',
@@ -388,8 +388,8 @@ window.TNTT_UI_CONFIG = {
       'Tìm tên Trưởng hoặc kỳ thu...': 'Tìm tên Trưởng hoặc kỳ thu...',
     },
     TITLES: {
-      'Gửi lời nhắc nhẹ qua Chuông & Email': 'Gửi lời nhắc nhẹ qua Chuông & Email',
-      'Copy báo cáo quỹ gửi nhóm Chúa Nhật': 'Copy báo cáo quỹ gửi nhóm Chúa Nhật',
+      'Gửi lời nhắc nhẹ qua Chuông & Email': 'Gửi lời nhắc  Chuông & Email',
+      'Copy báo cáo quỹ gửi nhóm Chúa Nhật': 'Copy báo cáo quỹ',
       'Xuất file CSV Sổ Quỹ': 'Xuất file CSV Sổ Quỹ',
     },
   },
@@ -407,9 +407,9 @@ window.TNTT_UI_CONFIG = {
 
       // Sub-tab 5A: Hồ sơ & Cơ cấu
       'Danh Sách Ban Huynh Trưởng (Đã gộp Master Person ID)':
-        'Danh Sách Huynh Trưởng (Đã gộp Master Person ID)',
+        'Danh Sách Huynh Trưởng ',
       'Theo dõi Khăn quàng, Lớp Giáo lý, Điểm Chuyên cần & Quỹ 5k':
-        'Theo dõi Khăn quàng, Lớp Giáo lý, Điểm Chuyên cần & Quỹ 5k',
+        'Theo dõi đồng phục, KHSH, Điểm Chuyên cần & Quỹ 5k',
       'Tất cả ngành': 'Tất cả ngành',
       'Trưởng đang phục vụ': 'Trưởng đang phục vụ',
       'Dự trưởng': 'Dự trưởng',
@@ -451,7 +451,7 @@ window.TNTT_UI_CONFIG = {
       'Chỉ Ngành Nghĩa': 'Chỉ Ngành Nghĩa',
       'Chia Lịch Tự Động': 'Chia Lịch Tự Động',
       'Chốt & Báo': 'Chốt & Báo',
-      'Đồng Bộ Master Person & Zero-Loss Backup': 'Đồng Bộ Master Person & Zero-Loss Backup',
+      'Đồng Bộ Master Person & Zero-Loss Backup': 'Đồng Bộ ',
       'Schema DB': 'Schema DB',
       '- Đối soát Person_ID & Tài khoản': '- Đối soát Person_ID & Tài khoản',
       'Backup Drive': 'Backup Drive',
@@ -468,7 +468,7 @@ window.TNTT_UI_CONFIG = {
 
       // Sub-tab 5D: Super Admin Console
       '1. Quản Trị Master Person ID (Liên Kết / Tách Tài Khoản)':
-        '1. Quản Trị Master Person ID (Liên Kết / Tách Tài Khoản)',
+        '1. Quản Trị Master Person ID',
       'Chưa có hồ sơ đa tài khoản.': 'Chưa có hồ sơ đa tài khoản.',
       'Gộp tài khoản vào Master Person ID hoặc Tách riêng:':
         'Gộp tài khoản vào Master Person ID hoặc Tách riêng:',
@@ -478,8 +478,8 @@ window.TNTT_UI_CONFIG = {
       'Học kỳ Giáo lý hiện hành': 'Học kỳ Giáo lý hiện hành',
       'Điểm CC khởi đầu': 'Điểm CC khởi đầu',
       'Định mức Quỹ 5k (VNĐ)': 'Định mức Quỹ 5k (VNĐ)',
-      'Trừ Vắng Lễ / GL': 'Trừ Vắng Lễ / GL',
-      'Trừ Trễ / Khăn quàng': 'Trừ Trễ / Khăn quàng',
+      'Trừ Vắng Lễ / GL': 'Trừ Vắng Lễ ',
+      'Trừ Trễ / Khăn quàng': 'Trừ Trễ / Đồng phục',
       'Bật Auto Email (Gmail)': 'Bật Auto Email (Gmail)',
       'Email Chuyên cần': 'Email Chuyên cần',
       'Email Quỹ 5k': 'Email Quỹ 5k',
@@ -530,7 +530,7 @@ window.TNTT_UI_CONFIG = {
       'Link Ảnh đại diện trực tiếp (URL):': 'Link Ảnh đại diện trực tiếp (URL):',
       'Tên Thánh Bổn Mạng': 'Tên Thánh Bổn Mạng',
       'Chạm tên bên dưới để điền nhanh': 'Chạm tên bên dưới để điền nhanh',
-      'Lễ Quan Thầy / Bổn Mạng': 'Lễ Quan Thầy / Bổn Mạng',
+      'Lễ Quan Thầy / Bổn Mạng': 'Bổn Mạng',
       'Ngày sinh': 'Ngày sinh',
       'Ngày Tuyên Hứa': 'Ngày Tuyên Hứa',
       'Lớp Giáo Lý đang đứng lớp': 'Lớp Giáo Lý đang đứng lớp',
@@ -556,9 +556,9 @@ window.TNTT_UI_CONFIG = {
       'Lớp Giáo Lý phụ trách': 'Lớp Giáo Lý phụ trách',
       'SĐT & Ngày Tuyên Hứa': 'SĐT & Ngày Tuyên Hứa',
       'Chế độ trực': 'Chế độ trực',
-      'Lượng Giá Tinh Thần Phụng Sự': 'Lượng Giá Tinh Thần Phụng Sự',
+      'Lượng Giá Tinh Thần Phụng Sự': 'Lượng Giá ',
       'Đồng bộ Điểm Chuyên Cần & Quỹ 5k theo Master Person ID':
-        'Đồng bộ Điểm Chuyên Cần & Quỹ 5k theo Master Person ID',
+        'Đồng bộ Điểm Chuyên Cần & Quỹ 5k ',
       'Điểm Chuyên Cần': 'Điểm Chuyên Cần',
       'Ca trực tích lũy': 'Ca trực tích lũy',
       'Quỹ 5k đã đóng': 'Quỹ 5k đã đóng',
@@ -576,7 +576,7 @@ window.TNTT_UI_CONFIG = {
       'Chưa có lịch sử ca trực đã chốt.': 'Chưa có lịch sử ca trực đã chốt.',
       '+2đ CC': '+2đ CC',
       '🎉 Tuyệt vời! Không có ghi nhận trừ điểm nào.':
-        '🎉 Tuyệt vời! Không có ghi nhận trừ điểm nào.',
+        'Tuyệt vời! Không có ghi nhận trừ điểm nào.',
       'Chưa có lịch sử giao dịch Quỹ 5k.': 'Chưa có lịch sử giao dịch Quỹ 5k.',
       'Chưa có lịch sử Sa mạc Huấn luyện / Tĩnh tâm.':
         'Chưa có lịch sử Sa mạc Huấn luyện / Tĩnh tâm.',
@@ -600,14 +600,14 @@ window.TNTT_UI_CONFIG = {
     },
     PLACEHOLDERS: {
       'Dán link ảnh hoặc chọn tải ảnh ở trên...': 'Dán link ảnh hoặc chọn tải ảnh ở trên...',
-      'VD: Phêrô, Maria, Têrêsa...': 'VD: Phêrô, Maria, Têrêsa...',
-      'VD: 29/06 hoặc 15/08': 'VD: 29/06 hoặc 15/08',
-      'VD: Rước Lễ 2A, Bao Đồng 1...': 'VD: Rước Lễ 2A, Bao Đồng 1...',
-      'VD: 0901234567': 'VD: 0901234567',
+      'VD: Phêrô, Maria, Têrêsa...': '',
+      'VD: 29/06 hoặc 15/08': '',
+      'VD: Rước Lễ 2A, Bao Đồng 1...': '',
+      'VD: 0901234567': '',
       'Hoặc nhập các ngày cách nhau dấu phẩy (VD: 12/11, 20/11)':
-        'Hoặc nhập các ngày cách nhau dấu phẩy (VD: 12/11, 20/11)',
+        'H',
       'Họ tên': 'Họ tên',
-      'Ngày bận (VD: 17/11/2026)': 'Ngày bận (VD: 17/11/2026)',
+      'Ngày bận (VD: 17/11/2026)': '',
       'Ca trực (nếu có)': 'Ca trực (nếu có)',
       'Lý do bận hoặc tên Trưởng muốn nhờ trực thay...':
         'Lý do bận hoặc tên Trưởng muốn nhờ trực thay...',
@@ -627,7 +627,7 @@ window.TNTT_UI_CONFIG = {
       // 1. Trung tâm thông báo
       'Trung Tâm Thông Báo': 'Trung Tâm Thông Báo',
       'Đồng bộ thời gian thực theo Master Person ID':
-        'Đồng bộ thời gian thực theo Master Person ID',
+        'Đồng bộ thời gian thực ',
       'Chưa đọc': 'Chưa đọc',
       'Đọc tất cả': 'Đọc tất cả',
 
@@ -676,14 +676,14 @@ window.TNTT_UI_CONFIG = {
       'Tài khoản hệ thống kỹ thuật - Không tính chuyên cần & Quỹ 5k':
         'Tài khoản hệ thống kỹ thuật - Không tính chuyên cần & Quỹ 5k',
       'Nhận xét & Lượng giá Xét Tuyên hứa (Đạo đức - Phụng sự - Đời sống đạo):':
-        'Nhận xét & Lượng giá Xét Tuyên hứa (Đạo đức - Phụng sự - Đời sống đạo):',
+        'Nhận xét & Lượng giá Xét Tuyên hứa:',
       'Lưu Hồ Sơ & Lượng Giá': 'Lưu Hồ Sơ & Lượng Giá',
 
       // 4. Cấp phát tài khoản mới
       'Cấp Phát Tài Khoản Trưởng Mới': 'Cấp Phát Tài Khoản Trưởng Mới',
       'Họ tên đầy đủ': 'Họ tên đầy đủ',
-      'Nhóm Tài khoản / Vai trò': 'Nhóm Tài khoản / Vai trò',
-      'Thư ký - Thủ quỹ (Quỹ 5k)': 'Thư ký - Thủ quỹ (Quỹ 5k)',
+      'Nhóm Tài khoản / Vai trò': 'Nhóm Tài khoản ',
+      'Thư ký - Thủ quỹ (Quỹ 5k)': 'Thư ký - Thủ quỹ ',
       'Ban Điều Hành Xứ Đoàn': 'Ban Điều Hành Xứ Đoàn',
       'Cha Tuyên Úy / Trợ Úy': 'Cha Tuyên Úy / Trợ Úy',
       'HT Đồng hành': 'HT Đồng hành',
@@ -711,7 +711,7 @@ window.TNTT_UI_CONFIG = {
         '• Tổng số dòng cần gắn/chuẩn hóa Person_ID:',
 
       // 7. Ghi nhận Sa mạc Huấn luyện
-      'Ghi Nhận Sa Mạc Huấn Luyện / Tĩnh Tâm': 'Ghi Nhận Sa Mạc Huấn Luyện / Tĩnh Tâm',
+      'Ghi Nhận Sa Mạc Huấn Luyện / Tĩnh Tâm': 'Ghi Nhận',
       'Trưởng tham dự': 'Trưởng tham dự',
       'Loại hình': 'Loại hình',
       'Sa mạc Huấn luyện': 'Sa mạc Huấn luyện',
@@ -719,9 +719,9 @@ window.TNTT_UI_CONFIG = {
       'Nâng cấp khăn / Tuyên hứa': 'Nâng cấp khăn / Tuyên hứa',
       'Khóa / Tên kỳ': 'Khóa / Tên kỳ',
       'Sa mạc Dự Trưởng': 'Sa mạc Dự Trưởng',
-      'Sa mạc Vươn Lên (Cấp I)': 'Sa mạc Vươn Lên (Cấp I)',
-      'Sa mạc Đất Hứa (Cấp II)': 'Sa mạc Đất Hứa (Cấp II)',
-      'Sa mạc Xuất Hành (Cấp III)': 'Sa mạc Xuất Hành (Cấp III)',
+      'Sa mạc Vươn Lên (Cấp I)': 'Sa mạc Horeb (Cấp I)',
+      'Sa mạc Đất Hứa (Cấp II)': 'Sa mạc Tabor (Cấp II)',
+      'Sa mạc Xuất Hành (Cấp III)': 'Sa mạc Golgotha (Cấp III)',
       'Sa mạc Tibêria': 'Sa mạc Tibêria',
       'Tĩnh tâm Mùa Vọng / Mùa Chay': 'Tĩnh tâm Mùa Vọng / Mùa Chay',
       'Tĩnh tâm Năm': 'Tĩnh tâm Năm',
@@ -735,7 +735,7 @@ window.TNTT_UI_CONFIG = {
       // 8. Đăng Thông báo Hiệp thông
       'Đăng Thông Báo Hiệp Thông Xứ Đoàn': 'Đăng Thông Báo Hiệp Thông Xứ Đoàn',
       'Thông báo chung': 'Thông báo chung',
-      'Họp Ban Huynh Trưởng': 'Họp Ban Huynh Trưởng',
+      'Họp Ban Huynh Trưởng': 'Họp Huynh Trưởng',
       'Chiến dịch Hoa Thiêng': 'Chiến dịch Hoa Thiêng',
       'Sự kiện Lễ Hội / Trại': 'Sự kiện Lễ Hội / Trại',
       'Ghim thông báo lên đầu Bảng tin': 'Ghim thông báo lên đầu Bảng tin',
@@ -762,29 +762,29 @@ window.TNTT_UI_CONFIG = {
       'Cập nhật': 'Cập nhật',
     },
     PLACEHOLDERS: {
-      'VD: Phêrô': 'VD: Phêrô',
-      'VD: Ngành trưởng, Thủ quỹ...': 'VD: Ngành trưởng, Thủ quỹ...',
+      'VD: Phêrô': '',
+      'VD: Ngành trưởng, Thủ quỹ...': '.',
       'VD: 29/06': 'VD: 29/06',
-      'VD: 09/09/2005': 'VD: 09/09/2005',
-      'VD: 15/08/2025': 'VD: 15/08/2025',
-      'VD: Rước Lễ 1A': 'VD: Rước Lễ 1A',
-      'Số điện thoại...': 'Số điện thoại...',
-      'Nhập email...': 'Nhập email...',
+      'VD: 09/09/2005': '',
+      'VD: 15/08/2025': '',
+      'VD: Rước Lễ 1A': '',
+      'Số điện thoại...': '',
+      'Nhập email...': '',
       'Nhận xét về đời sống đạo đức, tinh thần phục vụ và dấn thân trước khi nâng cấp khăn...':
         'Nhận xét về đời sống đạo đức, tinh thần phục vụ và dấn thân trước khi nâng cấp khăn...',
-      'Phêrô': 'Phêrô',
-      'Phêrô Nguyễn Văn A': 'Phêrô Nguyễn Văn A',
-      'VD: dt.vana': 'VD: dt.vana',
-      'Dự trưởng / Đoàn phó...': 'Dự trưởng / Đoàn phó...',
-      'email@gmail.com': 'email@gmail.com',
-      'VD: 15/07/2026': 'VD: 15/07/2026',
-      'Địa điểm (VD: Giáo phận)': 'Địa điểm (VD: Giáo phận)',
-      'Số chứng chỉ (nếu có)': 'Số chứng chỉ (nếu có)',
-      'Ghi chú thêm...': 'Ghi chú thêm...',
+      'Phêrô': '',
+      'Phêrô Nguyễn Văn A': '',
+      'VD: dt.vana': '',
+      'Dự trưởng / Đoàn phó...': '',
+      'email@gmail.com': '',
+      'VD: 15/07/2026': '',
+      'Địa điểm (VD: Giáo phận)': '',
+      'Số chứng chỉ (nếu có)': '',
+      'Ghi chú thêm...': '',
       'Tiêu đề thông báo (VD: Họp Ban Huynh Trưởng tháng 12)...':
-        'Tiêu đề thông báo (VD: Họp tháng 12)...',
+        'Tiêu đề thông báo ',
       'Nội dung chi tiết thông báo...': 'Nội dung chi tiết thông báo...',
-      'VD: 12/11, 20/11/2026': 'VD: 12/11, 20/11/2026',
+      'VD: 12/11, 20/11/2026': '',
       'Mật khẩu (PIN) hiện tại': 'Mật khẩu (PIN) hiện tại',
       'Mật khẩu mới (tối thiểu 4 ký tự)': 'Mật khẩu mới (tối thiểu 4 ký tự)',
       'Nhập lại mật khẩu mới': 'Nhập lại mật khẩu mới',
@@ -801,23 +801,23 @@ window.TNTT_UI_CONFIG = {
     // Từ điển cụm từ động xuất hiện trong Toast, Loading, Huy hiệu & Popup Xác nhận
     TOAST_VA_THONG_BAO: {
       // Vai trò hiển thị trên Header
-      'System Admin • Ban Điều Hành': 'System Admin • Ban Điều Hành',
+      'System Admin • Ban Điều Hành': 'System Admin ',
       'Tuyên Úy / Trợ Úy Xứ Đoàn': 'Tuyên Úy / Trợ Úy Xứ Đoàn',
       'Ban Điều Hành Xứ Đoàn': 'Ban Điều Hành Xứ Đoàn',
-      'Ban Chuyên Cần & Kỷ Luật': 'Ban Chuyên Cần & Kỷ Luật',
+      'Ban Chuyên Cần & Kỷ Luật': 'Đặc trách ban',
 
       // Loading Overlay
-      'Đang xác thực tài khoản Ban Huynh Trưởng...':
+      'Đang xác thực tài khoản Huynh Trưởng...':
         'Đang xác thực tài khoản',
       'Đang đồng bộ dữ liệu Xứ Đoàn...': 'Đang đồng bộ dữ liệu Xứ Đoàn...',
-      'Đang đăng Bảng tin Hiệp thông...': 'Đang đăng Bảng tin Hiệp thông...',
+      'Đang đăng Bảng tin Hiệp thông...': 'Đang đăng Bảng tin',
       'Đang điểm danh ca trực & đồng bộ Chuyên Cần...':
         'Đang điểm danh ca trực & đồng bộ Chuyên Cần...',
       'Đang tạo hình ảnh lịch trực...': 'Đang tạo hình ảnh lịch trực...',
       'Đang lưu cấu hình lịch bận...': 'Đang lưu cấu hình lịch bận...',
-      'Đang lưu Giáo án / KHSH...': 'Đang lưu Giáo án / KHSH...',
+      'Đang lưu Giáo án / KHSH...': 'Đang lưu KHSH...',
       'Đang xử lý KHSH...': 'Đang xử lý KHSH...',
-      'Đang lưu hồ sơ Sa mạc Huấn luyện...': 'Đang lưu hồ sơ Sa mạc Huấn luyện...',
+      'Đang lưu hồ sơ Sa mạc Huấn luyện...': 'Đang lưu hồ sơ ',
       'Đang xóa...': 'Đang xóa...',
       'Đang ghi nhận Điểm Chuyên Cần & đồng bộ hồ sơ...':
         'Đang ghi nhận Điểm Chuyên Cần & đồng bộ hồ sơ...',
@@ -908,11 +908,11 @@ window.TNTT_UI_CONFIG = {
       'Xóa giao dịch Quỹ 5k': 'Xóa giao dịch Quỹ 5k',
       'Chia lịch tự động theo Tuần': 'Chia lịch tự động theo Tuần',
       'Chốt lịch vào LOG_TRUC & Gửi thông báo': 'Chốt lịch vào LOG_TRUC & Gửi thông báo',
-      'Gửi Email & Chuông lịch trực': 'Gửi Email & Chuông lịch trực',
-      'Sao lưu Zero-Loss lên Google Drive': 'Sao lưu Zero-Loss lên Google Drive',
-      'Liên kết tài khoản về chung Person_ID': 'Liên kết tài khoản về chung Person_ID',
+      'Gửi Email & Chuông lịch trực': 'Gửi Email',
+      'Sao lưu Zero-Loss lên Google Drive': 'Sao lưu ',
+      'Liên kết tài khoản về chung Person_ID': 'Liên kết tài khoản ',
       'Khóa sổ Học kỳ Giáo lý': 'Khóa sổ Học kỳ Giáo lý',
-      'Đồng bộ Zero-Loss & Master Person ID': 'Đồng bộ Zero-Loss & Master Person ID',
+      'Đồng bộ Zero-Loss & Master Person ID': 'Đồng bộ ',
     },
 
     /**
