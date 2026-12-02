@@ -675,7 +675,7 @@
 
       for (var i = 0; i < snowParticles.length; i++) {
         var p = snowParticles[i];
-        p.phase += 0.015;
+        p.phase += p.gold ? 0.045 : 0.015;
         p.y += p.vy;
         p.x += p.vx + Math.sin(p.phase) * 0.25;
 
@@ -686,11 +686,14 @@
         if (p.x > w + 8) p.x = -6;
         else if (p.x < -8) p.x = w + 6;
 
+        var drawAlpha = p.gold
+          ? Math.max(0.2, p.alpha * (0.65 + 0.35 * Math.sin(p.phase * 2)))
+          : p.alpha;
         snowCtx.beginPath();
         snowCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         snowCtx.fillStyle = p.gold
-          ? 'rgba(251, 191, 36, ' + p.alpha + ')'
-          : 'rgba(255, 255, 255, ' + p.alpha + ')';
+          ? 'rgba(251, 191, 36, ' + drawAlpha + ')'
+          : 'rgba(255, 255, 255, ' + drawAlpha + ')';
         snowCtx.fill();
       }
       snowRafId = requestAnimationFrame(tick);
@@ -737,6 +740,12 @@
         if (!target || typeof target.closest !== 'function') return;
         var btn = target.closest('button, .nav-item, [role="button"]');
         if (!btn) return;
+        if (btn.classList && btn.classList.contains('nav-item')) {
+          var mainPane = document.querySelector('#mainApp > main');
+          if (mainPane && typeof mainPane.scrollTo === 'function') {
+            mainPane.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }
         if (btn.closest('#tnttChristmasFab')) return;
 
         var x = ev.clientX;
@@ -781,12 +790,40 @@
     );
   }
 
+  function ensurePineCornerFrame() {
+    var frame = document.getElementById('tnttChristmasPineFrame');
+    if (frame) return;
+    frame = document.createElement('div');
+    frame.id = 'tnttChristmasPineFrame';
+    frame.setAttribute('data-tntt-xmas-node', '1');
+    frame.className = 'tntt-xmas-pine-frame no-print';
+    var sprigSvg =
+      '<svg viewBox="0 0 150 110" width="150" height="110" aria-hidden="true">' +
+      '<path d="M0 0 C32 8 62 24 88 46" fill="none" stroke="#14532d" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M8 18 C34 14 54 18 74 28" fill="none" stroke="#166534" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<path d="M18 4 C20 24 28 40 42 54" fill="none" stroke="#15803d" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<path d="M52 20 C68 14 82 14 96 20" fill="none" stroke="#065f46" stroke-width="2.8" stroke-linecap="round"/>' +
+      '<circle cx="28" cy="18" r="4" fill="#dc2626"/><circle cx="35" cy="24" r="3.4" fill="#b91c1c"/>' +
+      '<circle cx="23" cy="26" r="3.2" fill="#ef4444"/>' +
+      '<circle cx="64" cy="28" r="3.4" fill="#dc2626"/><circle cx="70" cy="23" r="2.8" fill="#fbbf24"/>' +
+      '<circle cx="46" cy="12" r="2.5" fill="#fbbf24"/>' +
+      '</svg>';
+    frame.innerHTML =
+      '<div class="tntt-xmas-pine-corner is-tl">' +
+      sprigSvg +
+      '</div><div class="tntt-xmas-pine-corner is-tr">' +
+      sprigSvg +
+      '</div>';
+    document.body.appendChild(frame);
+  }
+
   function applyChristmasTheme() {
     var xmasCfg = getChristmasConfig();
     var enabled = xmasCfg.enabled !== false;
     var rootEl = document.documentElement;
     if (enabled) {
       rootEl.classList.add('tntt-christmas-enabled');
+      ensurePineCornerFrame();
       injectLoginChristmasDecor(xmasCfg);
       injectHeaderChristmasBadge(xmasCfg);
       ensureFloatingControl();

@@ -1,62 +1,248 @@
 /* ============================================================================
-   CHỦ ĐỀ MÙA VỌNG & MỪNG CHÚA GIÁNG SINH - XỨ ĐOÀN TNTT BMBS
-   Mọi quy tắc CSS được bọc trong html.tntt-christmas-enabled nên khi đặt
-   enabled: false trong tntt-ui-texts.js sẽ trả về giao diện gốc 100%.
+   CHỦ ĐỀ MÙA VỌNG & GIÁNG SINH CỔ KÍNH (MIDNIGHT HERITAGE EDITION)
+   Tông màu: Deep Midnight Navy (#0B132B), Crimson Velvet (#7F1D1D / #991B1B),
+             Forest Pine (#064E3B), Warm Gold (#D97706 / #F59E0B)
+   + Vá triệt để lỗi tràn viewport & đè thanh điều hướng trên iPhone 11 / Safari iOS
+   (Bọc toàn bộ trong html.tntt-christmas-enabled; không thay đổi bất kỳ câu chữ nào)
    ============================================================================ */
 
-html.tntt-christmas-enabled body {
-  background-color: #fbf7f0;
-  background-image:
-    radial-gradient(at 10% 8%, rgba(220, 38, 38, 0.14) 0px, transparent 44%),
-    radial-gradient(at 90% 10%, rgba(21, 128, 61, 0.14) 0px, transparent 46%),
-    radial-gradient(at 50% 48%, rgba(251, 191, 36, 0.16) 0px, transparent 54%),
-    radial-gradient(at 18% 92%, rgba(22, 163, 74, 0.12) 0px, transparent 48%),
-    radial-gradient(at 86% 88%, rgba(245, 158, 11, 0.16) 0px, transparent 48%);
+/* ============================================================================
+   PHẦN 1: SỬA LỖI RESPONSIVE IPHONE 11 / SAFARI DI ĐỘNG (ZERO CUTOFF)
+   ============================================================================ */
+html.tntt-christmas-enabled {
+  height: 100dvh;
+  height: -webkit-fill-available;
+  overflow: hidden;
+  background-color: #0b132b;
+  color-scheme: dark;
 }
 
-/* Canvas tuyết rơi & bụi sao vàng nền */
+html.tntt-christmas-enabled body {
+  height: 100dvh;
+  height: -webkit-fill-available;
+  overflow: hidden;
+  margin: 0;
+  color: #f8fafc;
+  background-color: #0b132b !important;
+  background-image:
+    radial-gradient(circle at 14% 12%, rgba(245, 158, 11, 0.16) 0px, transparent 38%),
+    radial-gradient(circle at 86% 10%, rgba(153, 27, 27, 0.24) 0px, transparent 42%),
+    radial-gradient(circle at 20% 55%, rgba(6, 78, 59, 0.22) 0px, transparent 45%),
+    radial-gradient(circle at 82% 62%, rgba(217, 119, 6, 0.14) 0px, transparent 44%),
+    radial-gradient(circle at 50% 92%, rgba(127, 29, 29, 0.28) 0px, transparent 48%),
+    linear-gradient(180deg, #0b132b 0%, #0b1e36 52%, #091124 100%) !important;
+  background-attachment: fixed !important;
+}
+
+html.tntt-christmas-enabled #loginScreen {
+  height: 100dvh;
+  min-height: 100dvh;
+  min-height: -webkit-fill-available;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+  padding-top: calc(env(safe-area-inset-top, 12px) + 18px) !important;
+  padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 24px) !important;
+}
+
+html.tntt-christmas-enabled #mainApp:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  height: -webkit-fill-available;
+  min-height: 0 !important;
+  max-height: 100dvh;
+  overflow: hidden;
+  padding-bottom: 0 !important;
+  position: relative;
+}
+
+html.tntt-christmas-enabled #mainApp > header {
+  flex: 0 0 auto;
+  position: relative !important;
+  top: auto !important;
+  z-index: 32;
+  box-sizing: border-box;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+  padding-bottom: 10px !important;
+}
+
+html.tntt-christmas-enabled #mainApp > main {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  box-sizing: border-box;
+  padding-bottom: calc(108px + env(safe-area-inset-bottom, 20px)) !important;
+}
+
+/* Thanh 6 Tab Bottom cố định an toàn phía trên Home Indicator iPhone 11 */
+html.tntt-christmas-enabled #mainApp > nav {
+  position: fixed !important;
+  left: 50% !important;
+  bottom: 0 !important;
+  transform: translateX(-50%) !important;
+  width: 100% !important;
+  max-width: 32rem !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  border-radius: 22px 22px 0 0 !important;
+  padding: 10px 6px calc(env(safe-area-inset-bottom, 16px) + 8px) 6px !important;
+  min-height: calc(74px + env(safe-area-inset-bottom, 16px)) !important;
+  z-index: 44 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-around !important;
+  gap: 2px;
+  background:
+    linear-gradient(180deg, rgba(105, 19, 28, 0.96) 0%, rgba(69, 12, 20, 0.98) 60%, rgba(36, 7, 13, 0.99) 100%) !important;
+  border-top: 2px solid rgba(251, 191, 36, 0.72) !important;
+  border-left: 1px solid rgba(251, 191, 36, 0.28) !important;
+  border-right: 1px solid rgba(251, 191, 36, 0.28) !important;
+  border-bottom: none !important;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.88),
+    inset 0 6px 12px rgba(245, 158, 11, 0.22),
+    0 -10px 32px rgba(0, 0, 0, 0.55) !important;
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+}
+
+html.tntt-christmas-enabled #mainApp > nav .nav-item {
+  box-sizing: border-box !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  padding: 6px 2px !important;
+  border-radius: 14px !important;
+  color: #fef3c7 !important;
+  position: relative !important;
+  overflow: visible !important;
+  border: 1px solid transparent;
+}
+
+html.tntt-christmas-enabled #mainApp > nav .nav-item:hover {
+  color: #ffffff !important;
+  background: rgba(251, 191, 36, 0.12) !important;
+}
+
+html.tntt-christmas-enabled #mainApp > nav .nav-item i {
+  font-size: 13px !important;
+  margin-bottom: 2px !important;
+}
+
+html.tntt-christmas-enabled #mainApp > nav .nav-item span {
+  font-size: 9px !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* Tab đang chọn: Nền đỏ cam rực rỡ + viền vàng + mũ Noel nhỏ trên icon */
+html.tntt-christmas-enabled #mainApp > nav .nav-item.text-blue-600 {
+  background: linear-gradient(135deg, #dc2626 0%, #ea580c 100%) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  border: 1px solid #fbbf24 !important;
+  box-shadow:
+    0 6px 18px rgba(220, 38, 38, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+
+html.tntt-christmas-enabled #mainApp > nav .nav-item.text-blue-600::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-12deg);
+  width: 18px;
+  height: 15px;
+  pointer-events: none;
+  z-index: 3;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M4 14 C5 6, 13 3, 19 8 L17 14 Z' fill='%23dc2626' stroke='%23fbbf24' stroke-width='0.9'/%3E%3Crect x='2.5' y='13' width='16' height='3.4' rx='1.7' fill='%23ffffff'/%3E%3Ccircle cx='19.5' cy='8.5' r='2.3' fill='%23ffffff'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+}
+
+/* ============================================================================
+   PHẦN 2: BẦU KHÔNG KHÍ ĐÊM GIÁNG SINH, VIỀN LÁ THÔNG HOLLY & QUẢ MỌNG
+   ============================================================================ */
 .tntt-xmas-canvas {
   position: fixed;
   inset: 0;
   width: 100vw;
-  height: 100vh;
+  height: 100dvh;
   pointer-events: none;
   z-index: 45;
 }
 
-/* MÀN HÌNH ĐĂNG NHẬP GIÁNG SINH */
+.tntt-xmas-pine-frame {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+  overflow: hidden;
+}
+
+.tntt-xmas-pine-corner {
+  position: fixed;
+  width: 150px;
+  height: 110px;
+  opacity: 0.72;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+}
+
+.tntt-xmas-pine-corner.is-tl {
+  top: -4px;
+  left: -6px;
+}
+
+.tntt-xmas-pine-corner.is-tr {
+  top: -4px;
+  right: -6px;
+  transform: scaleX(-1);
+}
+
+/* ============================================================================
+   PHẦN 3: MÀN HÌNH ĐĂNG NHẬP & THIỆP CHÀO MỪNG CỔ KÍNH
+   ============================================================================ */
 html.tntt-christmas-enabled #loginScreen > div {
   position: relative;
-  border: 1.5px solid rgba(245, 158, 11, 0.48) !important;
+  border: 1.5px solid rgba(245, 158, 11, 0.65) !important;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(153, 27, 27, 0.42), transparent 58%),
+    linear-gradient(165deg, rgba(15, 25, 52, 0.94) 0%, rgba(11, 19, 43, 0.96) 100%) !important;
   box-shadow:
-    0 24px 64px rgba(153, 27, 27, 0.14),
-    0 8px 24px rgba(21, 128, 61, 0.10),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.84), rgba(255, 249, 238, 0.78)) !important;
+    0 26px 70px rgba(0, 0, 0, 0.62),
+    0 0 28px rgba(217, 119, 6, 0.16),
+    inset 0 1px 0 rgba(254, 243, 199, 0.25) !important;
 }
 
 html.tntt-christmas-enabled #loginScreen h1 {
-  color: #7f1d1d !important;
+  color: #fde68a !important;
+  text-shadow: 0 2px 10px rgba(217, 119, 6, 0.35);
 }
 
 html.tntt-christmas-enabled #loginScreen h1 + p {
-  color: #166534 !important;
+  color: #fca5a5 !important;
 }
 
 html.tntt-christmas-enabled .tntt-xmas-login-halo {
   border-color: #f59e0b !important;
   box-shadow:
-    0 0 0 4px rgba(22, 163, 74, 0.25),
-    0 0 0 7px rgba(220, 38, 38, 0.18),
-    0 10px 26px rgba(217, 119, 6, 0.28) !important;
+    0 0 0 4px rgba(6, 78, 59, 0.85),
+    0 0 0 7px rgba(185, 28, 28, 0.72),
+    0 0 22px rgba(251, 191, 36, 0.48) !important;
 }
 
 .tntt-xmas-bethlehem-crown {
   position: absolute;
-  top: -10px;
+  top: -11px;
   left: 50%;
   transform: translateX(-50%);
-  filter: drop-shadow(0 2px 6px rgba(245, 158, 11, 0.55));
+  filter: drop-shadow(0 2px 8px rgba(251, 191, 36, 0.8));
   pointer-events: none;
   animation: tnttStarFloat 3.2s ease-in-out infinite;
 }
@@ -68,15 +254,16 @@ html.tntt-christmas-enabled .tntt-xmas-login-halo {
   gap: 6px;
   width: 100%;
   margin-bottom: 14px;
-  padding: 6px 12px;
+  padding: 7px 14px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, rgba(185, 28, 28, 0.12), rgba(245, 158, 11, 0.18), rgba(21, 128, 61, 0.12));
-  border: 1px solid rgba(217, 119, 6, 0.35);
-  color: #991b1b;
+  background: linear-gradient(90deg, rgba(127, 29, 29, 0.92), rgba(180, 83, 9, 0.88), rgba(127, 29, 29, 0.92));
+  border: 1.5px solid rgba(251, 191, 36, 0.78);
+  color: #fef08a;
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
   text-align: center;
+  box-shadow: 0 6px 18px rgba(127, 29, 29, 0.45);
 }
 
 .tntt-xmas-login-wish {
@@ -84,20 +271,44 @@ html.tntt-christmas-enabled .tntt-xmas-login-halo {
   text-align: center;
   font-size: 11px;
   line-height: 1.5;
-  color: #166534;
+  color: #fde68a;
   font-weight: 600;
 }
 
-/* HEADER GIÁNG SINH KÈM DÂY LÁ THÔNG & ĐÈN SAO */
-html.tntt-christmas-enabled #mainApp header {
-  background: linear-gradient(135deg, rgba(255, 251, 245, 0.88), rgba(254, 242, 242, 0.82)) !important;
-  border-bottom: 2px solid rgba(22, 163, 74, 0.28) !important;
-  box-shadow:
-    0 10px 30px rgba(153, 27, 27, 0.08),
-    inset 0 3px 0 rgba(220, 38, 38, 0.72) !important;
+html.tntt-christmas-enabled #loginScreen button[onclick*="handleLogin"] {
+  background: linear-gradient(135deg, #991b1b 0%, #b91c1c 50%, #7f1d1d 100%) !important;
+  border: 1.5px solid #fbbf24 !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 28px rgba(153, 27, 27, 0.55) !important;
 }
 
-html.tntt-christmas-enabled #mainApp header::after {
+/* ============================================================================
+   PHẦN 4: HEADER CỔ KÍNH VIỀN LÁ THÔNG, DẢI ĐỎ & HUY HIỆU VÀNG
+   ============================================================================ */
+html.tntt-christmas-enabled #mainApp > header {
+  background:
+    linear-gradient(135deg, rgba(105, 19, 28, 0.96) 0%, rgba(16, 46, 38, 0.94) 55%, rgba(15, 23, 42, 0.97) 100%) !important;
+  border-bottom: 2px solid rgba(251, 191, 36, 0.65) !important;
+  box-shadow:
+    inset 0 3px 0 rgba(6, 95, 70, 0.85),
+    0 10px 28px rgba(0, 0, 0, 0.45) !important;
+}
+
+html.tntt-christmas-enabled #mainApp > header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 12px;
+  opacity: 0.82;
+  pointer-events: none;
+  background-repeat: repeat-x;
+  background-size: 120px 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12'%3E%3Cpath d='M0 2 Q15 10 30 2 Q45 10 60 2 Q75 10 90 2 Q105 10 120 2' fill='none' stroke='%2315803d' stroke-width='2.5'/%3E%3Ccircle cx='15' cy='6' r='2' fill='%23dc2626'/%3E%3Ccircle cx='45' cy='6' r='1.8' fill='%23fbbf24'/%3E%3Ccircle cx='75' cy='6' r='2' fill='%23dc2626'/%3E%3Ccircle cx='105' cy='6' r='1.8' fill='%23fbbf24'/%3E%3C/svg%3E");
+}
+
+html.tntt-christmas-enabled #mainApp > header::after {
   content: '';
   position: absolute;
   left: 0;
@@ -106,67 +317,383 @@ html.tntt-christmas-enabled #mainApp header::after {
   height: 2px;
   background: repeating-linear-gradient(
     90deg,
-    #dc2626 0 14px,
-    #fbbf24 14px 28px,
-    #15803d 28px 42px
+    #dc2626 0 12px,
+    #fbbf24 12px 24px,
+    #15803d 24px 36px
   );
-  opacity: 0.78;
+  opacity: 0.9;
   pointer-events: none;
 }
 
 html.tntt-christmas-enabled #headerLogo {
-  border-color: #f59e0b !important;
-  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.24) !important;
+  border: 2px solid #fbbf24 !important;
+  box-shadow:
+    0 0 0 2px rgba(153, 27, 27, 0.8),
+    0 0 14px rgba(251, 191, 36, 0.55) !important;
+}
+
+html.tntt-christmas-enabled #userFullName {
+  color: #fffbeb !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
 }
 
 html.tntt-christmas-enabled #userRoleBadge {
-  color: #15803d !important;
+  color: #fde68a !important;
 }
 
 .tntt-xmas-header-pill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-top: 2px;
-  padding: 1px 7px;
+  margin-top: 3px;
+  padding: 2px 9px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, rgba(185, 28, 28, 0.11), rgba(245, 158, 11, 0.16));
-  border: 1px solid rgba(217, 119, 6, 0.30);
-  color: #991b1b;
+  background: linear-gradient(90deg, #7f1d1d 0%, #991b1b 55%, #7f1d1d 100%);
+  border: 1px solid #fbbf24;
+  color: #fef3c7;
   font-size: 9.5px;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0.02em;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.28);
 }
 
-/* THANH ĐIỀU HƯỚNG DƯỚI ĐÁY & NÚT CHÍNH (ĐỘ TƯƠNG PHẢN CAO) */
-html.tntt-christmas-enabled #mainApp nav {
-  background: rgba(255, 252, 247, 0.86) !important;
-  border: 1.5px solid rgba(245, 158, 11, 0.36) !important;
+/* Các nút tròn chức năng trên Header: Crimson & Gold, nút Đăng xuất Đỏ rực */
+html.tntt-christmas-enabled #mainApp > header button {
+  background: linear-gradient(145deg, rgba(127, 29, 29, 0.92), rgba(69, 10, 10, 0.95)) !important;
+  border: 1px solid rgba(251, 191, 36, 0.65) !important;
+  color: #fde68a !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35) !important;
+}
+
+html.tntt-christmas-enabled #mainApp > header button[onclick*="handleLogout"] {
+  background: linear-gradient(145deg, #dc2626, #991b1b) !important;
+  border: 1px solid #fbbf24 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 14px rgba(220, 38, 38, 0.55) !important;
+}
+
+/* ============================================================================
+   PHẦN 5: GIAO DIỆN TOÀN BỘ 6 TAB TRONG NỀN MIDNIGHT NAVY & VÀNG ẤM
+   ============================================================================ */
+html.tntt-christmas-enabled #mainApp [class*="bg-white"],
+html.tntt-christmas-enabled #mainApp .bg-white,
+html.tntt-christmas-enabled [id$="Modal"] > div,
+html.tntt-christmas-enabled #confirmModal > div {
+  background-color: rgba(13, 23, 48, 0.9) !important;
+  border-color: rgba(245, 158, 11, 0.38) !important;
+  color: #f8fafc !important;
   box-shadow:
-    0 16px 40px rgba(127, 29, 29, 0.14),
-    0 4px 14px rgba(21, 128, 61, 0.10) !important;
+    0 12px 32px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(254, 243, 199, 0.12) !important;
 }
 
-html.tntt-christmas-enabled #mainApp nav .nav-item.text-blue-600 {
-  background: linear-gradient(135deg, rgba(185, 28, 28, 0.14), rgba(245, 158, 11, 0.18)) !important;
-  color: #991b1b !important;
-  border: 1px solid rgba(220, 38, 38, 0.22);
+/* Chữ tối mặc định chuyển sang trắng ngà / vàng nhạt để đọc nét vào ban đêm */
+html.tntt-christmas-enabled #mainApp .text-slate-900,
+html.tntt-christmas-enabled #mainApp .text-slate-800,
+html.tntt-christmas-enabled #loginScreen .text-slate-900,
+html.tntt-christmas-enabled #loginScreen .text-slate-800,
+html.tntt-christmas-enabled [id$="Modal"] .text-slate-900,
+html.tntt-christmas-enabled [id$="Modal"] .text-slate-800,
+html.tntt-christmas-enabled #confirmModal .text-slate-900 {
+  color: #fffbeb !important;
 }
 
-html.tntt-christmas-enabled #loginScreen button[onclick*="handleLogin"] {
-  background: linear-gradient(135deg, #b91c1c, #991b1b 55%, #15803d) !important;
-  box-shadow: 0 10px 26px rgba(185, 28, 28, 0.30) !important;
+html.tntt-christmas-enabled #mainApp .text-slate-700,
+html.tntt-christmas-enabled #mainApp .text-slate-600,
+html.tntt-christmas-enabled #loginScreen .text-slate-700,
+html.tntt-christmas-enabled #loginScreen .text-slate-600,
+html.tntt-christmas-enabled [id$="Modal"] .text-slate-700,
+html.tntt-christmas-enabled [id$="Modal"] .text-slate-600,
+html.tntt-christmas-enabled #confirmModal .text-slate-600 {
+  color: #e2e8f0 !important;
 }
 
+html.tntt-christmas-enabled #mainApp .text-slate-500,
+html.tntt-christmas-enabled #mainApp .text-slate-400,
+html.tntt-christmas-enabled #loginScreen .text-slate-500,
+html.tntt-christmas-enabled [id$="Modal"] .text-slate-500 {
+  color: #cbd5e1 !important;
+}
+
+html.tntt-christmas-enabled #mainApp .text-blue-600,
+html.tntt-christmas-enabled #mainApp .text-blue-700,
+html.tntt-christmas-enabled #mainApp .text-blue-800,
+html.tntt-christmas-enabled #mainApp .text-indigo-800,
+html.tntt-christmas-enabled #mainApp .text-indigo-700 {
+  color: #fde68a !important;
+}
+
+/* Inputs, Textareas, Dropdowns viền vàng cổ kính trên nền tối */
+html.tntt-christmas-enabled #mainApp input:not([type="checkbox"]):not([type="radio"]),
+html.tntt-christmas-enabled #mainApp select,
+html.tntt-christmas-enabled #mainApp textarea,
+html.tntt-christmas-enabled #loginScreen input:not([type="checkbox"]),
+html.tntt-christmas-enabled [id$="Modal"] input:not([type="checkbox"]),
+html.tntt-christmas-enabled [id$="Modal"] select,
+html.tntt-christmas-enabled [id$="Modal"] textarea {
+  background-color: rgba(11, 19, 43, 0.92) !important;
+  border: 1px solid rgba(245, 158, 11, 0.56) !important;
+  color: #fffbeb !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45) !important;
+}
+
+html.tntt-christmas-enabled #mainApp select,
+html.tntt-christmas-enabled [id$="Modal"] select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 28px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23fbbf24'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 8px center !important;
+  background-size: 16px 16px !important;
+}
+
+html.tntt-christmas-enabled option {
+  background-color: #0b132b;
+  color: #fffbeb;
+}
+
+html.tntt-christmas-enabled input::placeholder,
+html.tntt-christmas-enabled textarea::placeholder {
+  color: rgba(253, 230, 138, 0.58) !important;
+}
+
+/* Badges màu nhạt chuyển sang nền đá quý tối để chữ nổi rõ */
+html.tntt-christmas-enabled #mainApp .bg-blue-50,
+html.tntt-christmas-enabled #mainApp .bg-indigo-50 {
+  background-color: rgba(30, 58, 138, 0.55) !important;
+  color: #fde68a !important;
+  border-color: rgba(245, 158, 11, 0.4) !important;
+}
+
+html.tntt-christmas-enabled #mainApp .bg-emerald-50 {
+  background-color: rgba(6, 78, 59, 0.72) !important;
+  color: #6ee7b7 !important;
+}
+
+html.tntt-christmas-enabled #mainApp .bg-amber-50 {
+  background-color: rgba(146, 64, 14, 0.65) !important;
+  color: #fde68a !important;
+}
+
+html.tntt-christmas-enabled #mainApp .bg-rose-50 {
+  background-color: rgba(136, 19, 55, 0.68) !important;
+  color: #fecdd3 !important;
+}
+
+/* Nút hành động chính chung across tabs */
+html.tntt-christmas-enabled #mainApp button.bg-slate-900,
+html.tntt-christmas-enabled #mainApp button.bg-blue-600 {
+  background: linear-gradient(135deg, #991b1b, #b91c1c) !important;
+  border: 1px solid #fbbf24 !important;
+  color: #ffffff !important;
+}
+
+/* ============================================================================
+   PHẦN 6: CHI TIẾT TAB CHUYÊN CẦN (#tabKyLuat) THEO MẪU CỔ KÍNH
+   ============================================================================ */
+
+/* 1. Hai nút lớn "Chuyên cần & Phụng sự" & "Đơn Phép & Đổi Trực" */
+html.tntt-christmas-enabled #tabKyLuat > .grid.grid-cols-2 {
+  background: rgba(11, 19, 43, 0.9) !important;
+  border: 1.5px solid rgba(251, 191, 36, 0.62) !important;
+  padding: 5px !important;
+  gap: 6px !important;
+}
+
+html.tntt-christmas-enabled #btnSubTabDiscipline,
+html.tntt-christmas-enabled #btnSubTabLeave {
+  background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%) !important;
+  border: 1px solid rgba(251, 191, 36, 0.72) !important;
+  color: #fffbeb !important;
+  font-weight: 700 !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32) !important;
+}
+
+html.tntt-christmas-enabled #btnSubTabDiscipline.bg-slate-900,
+html.tntt-christmas-enabled #btnSubTabLeave.bg-blue-600 {
+  background: linear-gradient(135deg, #b91c1c 0%, #dc2626 55%, #991b1b 100%) !important;
+  border: 1.5px solid #fbbf24 !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  box-shadow:
+    0 0 16px rgba(245, 158, 11, 0.35),
+    0 6px 16px rgba(153, 27, 27, 0.5) !important;
+}
+
+/* 2. 4 ô số nhỏ (#statDiTre, #statDongPhuc, #statNghiPhep, #statKhenThuong) */
+html.tntt-christmas-enabled #panelDisciplineMain > .grid.grid-cols-4 > div {
+  position: relative;
+  background: linear-gradient(170deg, rgba(16, 30, 62, 0.96) 0%, rgba(10, 18, 40, 0.98) 100%) !important;
+  border: 1.5px solid rgba(245, 158, 11, 0.78) !important;
+  border-radius: 18px !important;
+  padding-top: 16px !important;
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(254, 243, 199, 0.25) !important;
+}
+
+html.tntt-christmas-enabled #panelDisciplineMain > .grid.grid-cols-4 > div::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34px;
+  height: 11px;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 12'%3E%3Cpath d='M4 8 Q12 2 18 6 Q24 2 32 8' fill='none' stroke='%2315803d' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='18' cy='5.5' r='2' fill='%23dc2626'/%3E%3Ccircle cx='15' cy='4' r='1.3' fill='%23fbbf24'/%3E%3Ccircle cx='21' cy='4' r='1.3' fill='%23fbbf24'/%3E%3C/svg%3E");
+}
+
+html.tntt-christmas-enabled #panelDisciplineMain > .grid.grid-cols-4 p:first-child {
+  color: #fef3c7 !important;
+}
+
+html.tntt-christmas-enabled #statDiTre {
+  color: #fbbf24 !important;
+  text-shadow: 0 2px 10px rgba(245, 158, 11, 0.4);
+}
+
+html.tntt-christmas-enabled #statDongPhuc {
+  color: #fb7185 !important;
+  text-shadow: 0 2px 10px rgba(244, 63, 94, 0.4);
+}
+
+html.tntt-christmas-enabled #statNghiPhep {
+  color: #fde68a !important;
+}
+
+html.tntt-christmas-enabled #statKhenThuong {
+  color: #34d399 !important;
+  text-shadow: 0 2px 10px rgba(16, 185, 129, 0.4);
+}
+
+/* 3. Card "Chấm Điểm Chuyên Cần & Phụng Sự" (#formKyLuatBox) */
+html.tntt-christmas-enabled #formKyLuatBox {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(153, 27, 27, 0.25), transparent 46%),
+    linear-gradient(165deg, rgba(6, 78, 59, 0.94) 0%, rgba(11, 35, 44, 0.96) 55%, rgba(11, 19, 43, 0.98) 100%) !important;
+  border: 1.5px solid #f59e0b !important;
+  box-shadow:
+    0 0 0 1px rgba(185, 28, 28, 0.72),
+    0 16px 38px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(254, 243, 199, 0.28) !important;
+}
+
+html.tntt-christmas-enabled #formKyLuatBox h3 {
+  color: #fbbf24 !important;
+  text-shadow: 0 1px 8px rgba(245, 158, 11, 0.35);
+}
+
+html.tntt-christmas-enabled #formKyLuatBox h3 i {
+  color: #fbbf24 !important;
+}
+
+html.tntt-christmas-enabled #btnToggleKlBatchMode {
+  background: linear-gradient(135deg, rgba(127, 29, 29, 0.9), rgba(153, 27, 27, 0.95)) !important;
+  border: 1px solid #fbbf24 !important;
+  color: #fef3c7 !important;
+}
+
+/* 4. Nút chấm điểm nhanh (Trừ điểm đỏ đô / Cộng điểm xanh holly vàng) */
+html.tntt-christmas-enabled #klLoaiGroup .kl-loai-btn {
+  position: relative;
+  background: linear-gradient(145deg, rgba(95, 18, 28, 0.88), rgba(55, 10, 18, 0.94)) !important;
+  border: 1.5px solid #b91c1c !important;
+  color: #ffe4e6 !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 10px rgba(0, 0, 0, 0.28);
+}
+
+html.tntt-christmas-enabled #klLoaiGroup .kl-loai-btn::after {
+  content: '•';
+  position: absolute;
+  top: 3px;
+  right: 7px;
+  color: #ef4444;
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* Nút được chọn ở nhóm trừ/nghỉ */
+html.tntt-christmas-enabled #klLoaiGroup .kl-loai-btn.font-bold {
+  background: linear-gradient(135deg, #991b1b, #dc2626) !important;
+  border: 1.5px solid #fbbf24 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.35) !important;
+}
+
+/* Nút cộng điểm "Thành tích Tông đồ (+5đ)" */
+html.tntt-christmas-enabled #klLoaiGroup .kl-loai-btn[data-loai*="Hỗ trợ"] {
+  background: linear-gradient(145deg, rgba(6, 78, 59, 0.92), rgba(15, 81, 50, 0.96)) !important;
+  border: 1.5px solid #10b981 !important;
+  color: #fde68a !important;
+}
+
+html.tntt-christmas-enabled #klLoaiGroup .kl-loai-btn[data-loai*="Hỗ trợ"]::after {
+  content: '❄';
+  color: #fde68a;
+  font-size: 10px;
+}
+
+html.tntt-christmas-enabled #klLoaiGroup .kl-loai-btn[data-loai*="Hỗ trợ"].font-bold {
+  border-color: #fbbf24 !important;
+  background: linear-gradient(135deg, #065f46, #047857) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.45) !important;
+}
+
+/* 5. Nút Lưu lớn "Lưu Nhật Ký Chuyên Cần & Gửi Thông Báo" viền vàng + điểm tuyết hai đầu */
+html.tntt-christmas-enabled #formKyLuatBox button[onclick*="handleThemKyLuat"] {
+  position: relative;
+  overflow: visible;
+  background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 48%, #b91c1c 100%) !important;
+  border: 1.5px solid #fbbf24 !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  padding-top: 11px !important;
+  padding-bottom: 11px !important;
+  box-shadow:
+    0 10px 26px rgba(127, 29, 29, 0.62),
+    0 0 16px rgba(245, 158, 11, 0.28),
+    inset 0 1px 0 rgba(254, 243, 199, 0.4) !important;
+}
+
+html.tntt-christmas-enabled #formKyLuatBox button[onclick*="handleThemKyLuat"]::before,
+html.tntt-christmas-enabled #formKyLuatBox button[onclick*="handleThemKyLuat"]::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  width: 32px;
+  height: 9px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+html.tntt-christmas-enabled #formKyLuatBox button[onclick*="handleThemKyLuat"]::before {
+  left: 12px;
+}
+
+html.tntt-christmas-enabled #formKyLuatBox button[onclick*="handleThemKyLuat"]::after {
+  right: 12px;
+}
+
+/* ============================================================================
+   PHẦN 7: TOAST, THIỆP CHÀO MỪNG, FAB NOEL & SPARKLES
+   ============================================================================ */
 html.tntt-christmas-enabled #toastContainer > div {
-  border: 1px solid rgba(245, 158, 11, 0.45) !important;
-  box-shadow: 0 14px 34px rgba(127, 29, 29, 0.16) !important;
+  border: 1.5px solid rgba(251, 191, 36, 0.72) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52) !important;
 }
 
-/* THIỆP CHÀO MỪNG GIÁNG SINH SAU ĐĂNG NHẬP */
 .tntt-xmas-greeting-backdrop {
   position: fixed;
   inset: 0;
@@ -175,9 +702,9 @@ html.tntt-christmas-enabled #toastContainer > div {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(15, 23, 42, 0.42);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(5, 10, 24, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   animation: tnttFadeIn 0.25s ease forwards;
 }
 
@@ -194,11 +721,13 @@ html.tntt-christmas-enabled #toastContainer > div {
   padding: 26px 22px 22px;
   text-align: center;
   color: #fffbeb;
-  background: linear-gradient(155deg, #7f1d1d 0%, #991b1b 42%, #14532d 100%);
-  border: 1.5px solid rgba(251, 191, 36, 0.72);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.2), transparent 55%),
+    linear-gradient(155deg, #7f1d1d 0%, #68121b 45%, #064e3b 100%);
+  border: 1.5px solid rgba(251, 191, 36, 0.85);
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.36),
-    inset 0 1px 0 rgba(254, 243, 199, 0.35);
+    0 28px 70px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(254, 243, 199, 0.42);
   overflow: hidden;
   animation: sheetSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
@@ -215,61 +744,53 @@ html.tntt-christmas-enabled #toastContainer > div {
   align-items: center;
   justify-content: center;
   margin-bottom: 10px;
-  filter: drop-shadow(0 4px 12px rgba(251, 191, 36, 0.45));
+  filter: drop-shadow(0 4px 14px rgba(251, 191, 36, 0.6));
 }
 
 .tntt-xmas-greeting-badge {
   display: inline-block;
-  padding: 4px 11px;
+  padding: 4px 12px;
   border-radius: 9999px;
-  background: rgba(254, 243, 199, 0.16);
-  border: 1px solid rgba(251, 191, 36, 0.48);
-  color: #fef3c7;
+  background: rgba(11, 19, 43, 0.45);
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  color: #fde68a;
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   margin-bottom: 10px;
 }
 
 .tntt-xmas-greeting-title {
-  margin: 0 0 8px;
-  font-size: 18px;
+  margin: 0 0 10px;
+  font-size: 19px;
   line-height: 1.35;
   font-weight: 800;
   color: #ffffff;
 }
 
-.tntt-xmas-greeting-sub {
-  margin: 0 0 10px;
-  font-size: 12px;
-  font-weight: 600;
-  font-style: italic;
-  color: #fde68a;
-}
-
 .tntt-xmas-greeting-body {
   margin: 0 0 16px;
-  font-size: 12px;
-  line-height: 1.55;
-  color: #fef9c3;
-  background: rgba(255, 255, 255, 0.09);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #fef3c7;
+  background: rgba(11, 19, 43, 0.42);
   border-radius: 16px;
-  padding: 11px 13px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 12px 14px;
+  border: 1px solid rgba(251, 191, 36, 0.25);
 }
 
 .tntt-xmas-greeting-btn {
   width: 100%;
-  padding: 10px 16px;
+  padding: 11px 16px;
   border-radius: 16px;
   border: 1px solid #fde68a;
-  background: linear-gradient(135deg, #f59e0b, #d97706);
+  background: linear-gradient(135deg, #d97706, #b45309);
   color: #ffffff;
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(217, 119, 6, 0.4);
+  box-shadow: 0 8px 22px rgba(217, 119, 6, 0.48);
 }
 
 .tntt-xmas-greeting-progress {
@@ -290,35 +811,38 @@ html.tntt-christmas-enabled #toastContainer > div {
   animation-fill-mode: forwards;
 }
 
-/* NÚT NHỎ XEM LẠI THIỆP & BẬT/TẮT TUYẾT */
+/* Cặp nút tròn nhỏ Noel góc dưới phải: phát sáng vàng ấm & nằm trên dải nav iPhone 11 */
 .tntt-xmas-fab {
   position: fixed;
   right: 12px;
-  bottom: 84px;
-  z-index: 42;
+  bottom: calc(86px + env(safe-area-inset-bottom, 16px)) !important;
+  z-index: 43;
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 6px;
+  gap: 6px;
+  padding: 5px 7px;
   border-radius: 9999px;
-  background: rgba(255, 252, 247, 0.86);
+  background: rgba(15, 23, 42, 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(245, 158, 11, 0.45);
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+  border: 1.5px solid rgba(251, 191, 36, 0.72);
+  box-shadow:
+    0 0 18px rgba(251, 191, 36, 0.35),
+    0 8px 22px rgba(0, 0, 0, 0.5);
 }
 
 .tntt-xmas-fab-btn {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 9999px;
-  border: none;
-  background: rgba(254, 243, 199, 0.65);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: radial-gradient(circle, rgba(217, 119, 6, 0.38), rgba(127, 29, 29, 0.65));
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.32);
   transition: transform 0.15s ease;
 }
 
@@ -326,7 +850,7 @@ html.tntt-christmas-enabled #toastContainer > div {
   transform: scale(0.9);
 }
 
-/* HIỆU ỨNG BUNG HẠT TUYẾT & SAO VÀNG KHI CHẠM NÚT */
+/* Hiệu ứng chạm nút bung bông tuyết & sao vàng */
 .tntt-sparkle-layer {
   position: fixed;
   inset: 0;
@@ -345,13 +869,13 @@ html.tntt-christmas-enabled #toastContainer > div {
 }
 
 .tntt-sparkle-particle.is-gold {
-  color: #f59e0b;
-  text-shadow: 0 0 6px rgba(251, 191, 36, 0.7);
+  color: #fbbf24;
+  text-shadow: 0 0 8px rgba(251, 191, 36, 0.85);
 }
 
 .tntt-sparkle-particle.is-snow {
-  color: #38bdf8;
-  text-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+  color: #e0f2fe;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.95);
 }
 
 @keyframes tnttStarFloat {
@@ -394,11 +918,24 @@ html.tntt-christmas-enabled #toastContainer > div {
 }
 
 @media print {
+  html.tntt-christmas-enabled,
+  html.tntt-christmas-enabled body,
+  html.tntt-christmas-enabled #mainApp:not(.hidden),
+  html.tntt-christmas-enabled #mainApp > main {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+  }
   .tntt-xmas-canvas,
+  .tntt-xmas-pine-frame,
   .tntt-xmas-fab,
   .tntt-sparkle-layer,
   .tntt-xmas-greeting-backdrop,
   .tntt-xmas-header-pill,
+  #mainApp header::before,
   #mainApp header::after {
     display: none !important;
   }
