@@ -3,6 +3,8 @@ import {
   appendSheetRow,
   appendSheetRows,
   batchUpdateValues,
+  buildHeaderIndexMap,
+  colIndexToLetter,
   uploadImageToDrive,
   type CellValue,
 } from '@/src/lib/googleSheets';
@@ -11,7 +13,8 @@ import {
   resolveMasterPerson,
   resolvePersonId,
 } from '@/src/lib/identity';
-import { inferRoleFromTitle, RBAC } from '@/src/lib/rbac';
+import { inferRoleFromTitle, parseCustomPermissions, RBAC } from '@/src/lib/rbac';
+import { nowVNString } from '@/src/lib/mailer';
 import {
   buildAuditLogRow,
   recomputeStatsAndSyncSheets,
@@ -56,7 +59,7 @@ export async function handleApiCapNhatLichBanCaNhan(
 export async function handleApiCapNhatHoSoCaNhanSelfService(
   ctx: BmbsRequestContext
 ): Promise<NextResponse> {
-  const { args, directory, getActor } = ctx;
+  const { args, allData, directory, getActor } = ctx;
   const [callerName, payload] = args;
   const actor = getActor([]);
   if (!actor) {
@@ -65,7 +68,7 @@ export async function handleApiCapNhatHoSoCaNhanSelfService(
 
   const targetMaster = resolveMasterPerson(
     directory,
-    payload?.name || callerName || actor.fullName,
+    payload?.personId || payload?.name || callerName || actor.fullName,
     payload?.personId || actor.personId
   );
   if (!targetMaster) {
@@ -80,34 +83,152 @@ export async function handleApiCapNhatHoSoCaNhanSelfService(
   }
 
   const isSelf = Boolean(actor.personId && actor.personId === targetMaster.personId);
-  if (!isSelf && !RBAC.canManageProfiles(actor)) {
+  const canManageOthers = RBAC.canManageProfiles(actor);
+  if (!isSelf && !canManageOthers) {
     return jsonForbidden('Bạn không có quyền chỉnh sửa hồ sơ cá nhân của Trưởng khác!');
   }
 
+  // Khóa bảo vệ trường nhạy cảm với thành viên thường
+  if (!canManageOthers && !actor.isAdmin) {
+    if (
+      payload?.role !== undefined ||
+      payload?.nganh !== undefined ||
+      payload?.diligenceScore !== undefined ||
+      payload?.isExemptSystemAccount !== undefined
+    ) {
+      return jsonForbidden('Thành viên thường không được tự thay đổi Vai trò, Ngành hoặc Điểm chuyên cần!');
+    }
+  }
+
+  const dsHeaderMap = buildHeaderIndexMap(allData.DANH_SACH || []);
+  const dsRowsAll = allData.DANH_SACH || [];
+  const colLetter = (name: string, fallback1Based: number) => {
+    const idx = dsHeaderMap.get(name.trim().toLowerCase());
+    return colIndexToLetter(idx !== undefined ? idx + 1 : fallback1Based);
+  };
+
+  const nextTalents = Array.isArray(payload?.talents)
+    ? payload.talents.map((t: unknown) => String(t || '').trim()).filter(Boolean).join(', ')
+    : payload?.talents;
+
+  const nextDisplayName =
+    payload?.fullName !== undefined && String(payload.fullName).trim()
+      ? String(payload.fullName).trim()
+      : undefined;
+
   const updates: { range: string; values: CellValue[][] }[] = [];
   targetMaster.linkedDsRowIndices.forEach((rIdx) => {
-    if (payload.email !== undefined)
-      updates.push({ range: `DANH_SACH!D${rIdx}`, values: [[payload.email]] });
-    if (payload.baptismalName !== undefined)
-      updates.push({ range: `DANH_SACH!J${rIdx}`, values: [[payload.baptismalName]] });
-    if (payload.avatarUrl !== undefined)
-      updates.push({ range: `DANH_SACH!O${rIdx}`, values: [[payload.avatarUrl]] });
-    if (payload.phone !== undefined)
-      updates.push({ range: `DANH_SACH!P${rIdx}`, values: [[payload.phone]] });
-    if (payload.feastDay !== undefined)
-      updates.push({ range: `DANH_SACH!T${rIdx}`, values: [[payload.feastDay]] });
-    if (payload.birthDate !== undefined)
-      updates.push({ range: `DANH_SACH!U${rIdx}`, values: [[payload.birthDate]] });
-    if (payload.promiseDate !== undefined)
-      updates.push({ range: `DANH_SACH!V${rIdx}`, values: [[payload.promiseDate]] });
-    if (payload.catechismClass !== undefined)
-      updates.push({ range: `DANH_SACH!W${rIdx}`, values: [[payload.catechismClass]] });
+    const existingRow = dsRowsAll[rIdx - 1] || [];
+    // Luôn ghim Person_ID bất biến để không làm đứt lịch sử trực/quỹ/kỷ luật
+    updates.push({
+      range: `DANH_SACH!${colLetter('Person_ID', 19)}${rIdx}`,
+      values: [[targetMaster.personId]],
+    });
+
+    if (nextDisplayName && String(existingRow[0] || '').trim() === targetMaster.canonicalName) {
+      updates.push({ range: `DANH_SACH!A${rIdx}`, values: [[nextDisplayName]] });
+    }
+    if (payload?.email !== undefined)
+      updates.push({ range: `DANH_SACH!D${rIdx}`, values: [[String(payload.email).trim()]] });
+    if (payload?.baptismalName !== undefined)
+      updates.push({ range: `DANH_SACH!J${rIdx}`, values: [[String(payload.baptismalName).trim()]] });
+    if (payload?.avatarUrl !== undefined)
+      updates.push({ range: `DANH_SACH!O${rIdx}`, values: [[String(payload.avatarUrl).trim()]] });
+    if (payload?.phone !== undefined)
+      updates.push({ range: `DANH_SACH!P${rIdx}`, values: [[String(payload.phone).trim()]] });
+    if (payload?.feastDay !== undefined)
+      updates.push({ range: `DANH_SACH!T${rIdx}`, values: [[String(payload.feastDay).trim()]] });
+    if (payload?.birthDate !== undefined)
+      updates.push({ range: `DANH_SACH!U${rIdx}`, values: [[String(payload.birthDate).trim()]] });
+    if (payload?.promiseDate !== undefined)
+      updates.push({ range: `DANH_SACH!V${rIdx}`, values: [[String(payload.promiseDate).trim()]] });
+    if (payload?.catechismClass !== undefined)
+      updates.push({ range: `DANH_SACH!W${rIdx}`, values: [[String(payload.catechismClass).trim()]] });
+
+    // 7 cột mở rộng ở cuối DANH_SACH (AA..AG)
+    if (payload?.gender !== undefined) {
+      updates.push({
+        range: `DANH_SACH!${colLetter('Gioi_Tinh', 27)}${rIdx}`,
+        values: [[String(payload.gender).trim()]],
+      });
+    }
+    if (payload?.address !== undefined) {
+      updates.push({
+        range: `DANH_SACH!${colLetter('Dia_Chi', 28)}${rIdx}`,
+        values: [[String(payload.address).trim()]],
+      });
+    }
+    if (payload?.emergencyPhone !== undefined) {
+      updates.push({
+        range: `DANH_SACH!${colLetter('SDT_Phu_Huynh_Khan_Cap', 29)}${rIdx}`,
+        values: [[String(payload.emergencyPhone).trim()]],
+      });
+    }
+    if (payload?.emergencyContactName !== undefined) {
+      updates.push({
+        range: `DANH_SACH!${colLetter('Ten_Lien_He_Khan_Cap', 30)}${rIdx}`,
+        values: [[String(payload.emergencyContactName).trim()]],
+      });
+    }
+    if (payload?.trainingLevel !== undefined) {
+      updates.push({
+        range: `DANH_SACH!${colLetter('Cap_Bac_Huan_Luyen', 31)}${rIdx}`,
+        values: [[String(payload.trainingLevel).trim()]],
+      });
+    }
+    if (nextTalents !== undefined) {
+      updates.push({
+        range: `DANH_SACH!${colLetter('Nang_Khieu_Phung_Vu', 32)}${rIdx}`,
+        values: [[String(nextTalents).trim()]],
+      });
+    }
+    if (payload?.personalBio !== undefined) {
+      updates.push({
+        range: `DANH_SACH!${colLetter('Ghi_Chu_Ca_Nhan', 33)}${rIdx}`,
+        values: [[String(payload.personalBio).trim()]],
+      });
+    }
   });
 
+  if (nextDisplayName) {
+    targetMaster.linkedTkRowIndices.forEach((tkIdx) => {
+      updates.push({
+        range: `TAI_KHOAN!H${tkIdx}`,
+        values: [[targetMaster.personId]],
+      });
+      const tkRow = (allData.TAI_KHOAN || [])[tkIdx - 1];
+      if (tkRow && normalizeCompare(tkRow[2]) === normalizeCompare(targetMaster.canonicalName)) {
+        updates.push({ range: `TAI_KHOAN!C${tkIdx}`, values: [[nextDisplayName]] });
+      }
+    });
+  }
+
   if (updates.length > 0) await batchUpdateValues(updates);
+
+  const updatedProfile = {
+    personId: targetMaster.personId,
+    canonicalName: nextDisplayName || targetMaster.canonicalName,
+    baptismalName: payload?.baptismalName ?? targetMaster.baptismalName,
+    email: payload?.email ?? targetMaster.email,
+    phone: payload?.phone ?? targetMaster.phone,
+    avatarUrl: payload?.avatarUrl ?? targetMaster.avatarUrl,
+    feastDay: payload?.feastDay ?? targetMaster.feastDay,
+    birthDate: payload?.birthDate ?? targetMaster.birthDate,
+    promiseDate: payload?.promiseDate ?? targetMaster.promiseDate,
+    catechismClass: payload?.catechismClass ?? targetMaster.catechismClass,
+    gender: payload?.gender ?? targetMaster.gender,
+    address: payload?.address ?? targetMaster.address,
+    emergencyPhone: payload?.emergencyPhone ?? targetMaster.emergencyPhone,
+    emergencyContactName: payload?.emergencyContactName ?? targetMaster.emergencyContactName,
+    trainingLevel: payload?.trainingLevel ?? targetMaster.trainingLevel,
+    talents: nextTalents !== undefined ? String(nextTalents).trim() : targetMaster.talents,
+    personalBio: payload?.personalBio ?? targetMaster.personalBio,
+  };
+
   return jsonOk({
     success: true,
-    message: 'Đã cập nhật thông tin Trang cá nhân đồng bộ trên mọi tài khoản liên kết!',
+    message: 'Đã cập nhật Trang cá nhân đồng bộ trên mọi tài khoản liên kết!',
+    updatedProfile,
   });
 }
 
@@ -277,6 +398,7 @@ export async function handleApiCapPhatTaiKhoanTuApp(
       const nganh = String(r[1] || 'Chiên').trim();
       const sysRole = inferRoleFromTitle('', roleTitle, capBac);
       const pid = resolvePersonId(directory, name, r[18]);
+      const nowStr = nowVNString();
       newTkRows.push([
         uname,
         pin,
@@ -287,6 +409,11 @@ export async function handleApiCapPhatTaiKhoanTuApp(
         `${capBac} • ${roleTitle}`,
         pid,
         String(r[24] || 'FALSE'),
+        nganh || 'Chiên',
+        '',
+        'ACTIVE',
+        actor!.fullName,
+        nowStr,
       ]);
     });
     if (newTkRows.length > 0) await appendSheetRows('TAI_KHOAN', newTkRows);
@@ -347,6 +474,13 @@ export async function handleApiCapPhatTaiKhoanTuApp(
     'Đang phục vụ',
     isExempt ? 'TRUE' : 'FALSE',
     '',
+    payload?.gender || '',
+    payload?.address || '',
+    payload?.emergencyPhone || '',
+    payload?.emergencyContactName || '',
+    payload?.trainingLevel || capBac,
+    payload?.talents || '',
+    payload?.personalBio || '',
   ]);
   await appendSheetRow('TAI_KHOAN', [
     username,
@@ -358,6 +492,11 @@ export async function handleApiCapPhatTaiKhoanTuApp(
     `${capBac} • ${roleTitle}`,
     pid,
     isExempt ? 'TRUE' : 'FALSE',
+    String(payload?.phamViNganh || nganh || 'Chiên'),
+    parseCustomPermissions(payload?.quyenBoSung).join(','),
+    'ACTIVE',
+    actor!.fullName,
+    nowVNString(),
   ]);
   await appendSheetRow(
     'AUDIT_LOGS',

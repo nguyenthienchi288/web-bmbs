@@ -38,6 +38,8 @@ export const SHEET_NAMES = [
   'AUDIT_LOGS',
   'ANNOUNCEMENTS',
   'TERM_ARCHIVES',
+  'VAN_BAN_HANH_CHINH',
+  'SO_THU_CHI',
 ] as const;
 
 export type SheetName = (typeof SHEET_NAMES)[number];
@@ -70,6 +72,13 @@ export const SHEET_HEADERS: Record<SheetName, string[]> = {
     'Activity_Status',
     'Exempt_System_Account',
     'Manual_Split_Key',
+    'Gioi_Tinh',
+    'Dia_Chi',
+    'SDT_Phu_Huynh_Khan_Cap',
+    'Ten_Lien_He_Khan_Cap',
+    'Cap_Bac_Huan_Luyen',
+    'Nang_Khieu_Phung_Vu',
+    'Ghi_Chu_Ca_Nhan',
   ],
   CAU_HINH: [
     'Thứ',
@@ -125,6 +134,11 @@ export const SHEET_HEADERS: Record<SheetName, string[]> = {
     'Ghi chú',
     'Person_ID',
     'Exempt_System_Account',
+    'Pham_Vi_Nganh',
+    'Quyen_Bo_Sung',
+    'Trang_Thai_TK',
+    'Cap_Nhat_Boi',
+    'Cap_Nhat_Luc',
   ],
   PHAN_HOI: [
     'Mã PH',
@@ -267,6 +281,38 @@ export const SHEET_HEADERS: Record<SheetName, string[]> = {
     'Total_Dues_Paid',
     'Evaluation_Rank',
     'Notes',
+  ],
+  VAN_BAN_HANH_CHINH: [
+    'Doc_ID',
+    'So_Hieu_VB',
+    'Loai_VB',
+    'Tieu_De',
+    'Ngay_Lap',
+    'Pham_Vi_Nganh',
+    'Trang_Thai',
+    'Du_Lieu_Form_JSON',
+    'Noi_Dung_HTML',
+    'Lien_Ket_Ref_ID',
+    'Nguoi_Lap',
+    'Nguoi_Duyet',
+    'Created_At',
+    'Updated_At',
+  ],
+  SO_THU_CHI: [
+    'Tx_ID',
+    'Ngay_GD',
+    'Loai_GD',
+    'Danh_Muc',
+    'So_Tien',
+    'Pham_Vi_Nganh',
+    'Nguoi_Nop_Nhan',
+    'Noi_Dung_Ly_Do',
+    'Chung_Tu_Ghi_Chu',
+    'Ma_Phieu_VB',
+    'Nguoi_Tao',
+    'Trang_Thai',
+    'Created_At',
+    'Updated_At',
   ],
 };
 
@@ -473,7 +519,7 @@ async function getSpreadsheetMeta(): Promise<SheetMetaInfo> {
   );
 }
 
-function colIndexToLetter(col1Based: number): string {
+export function colIndexToLetter(col1Based: number): string {
   let temp = col1Based;
   let letter = '';
   while (temp > 0) {
@@ -482,6 +528,77 @@ function colIndexToLetter(col1Based: number): string {
     temp = Math.floor((temp - 1) / 26);
   }
   return letter;
+}
+
+export function getSheetEndColLetter(sheetName: SheetName): string {
+  const len = SHEET_HEADERS[sheetName]?.length || 26;
+  return colIndexToLetter(Math.max(26, len));
+}
+
+export function sanitizeSheetText(value: unknown): string {
+  const str = String(value ?? '');
+  if (!str) return '';
+  if (/^[\s]*[=+\-@]|^[\t\r]/.test(str)) {
+    return `'${str}`;
+  }
+  return str;
+}
+
+export function sanitizeCellValue(value: CellValue): CellValue {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : 0;
+  }
+  if (typeof value === 'boolean' || value === null || value === undefined) {
+    return value;
+  }
+  return sanitizeSheetText(value);
+}
+
+export function sanitizeRowForSheets(row: CellValue[]): CellValue[] {
+  return (row || []).map(sanitizeCellValue);
+}
+
+export function parseStrictAmount(value: unknown): number {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : NaN;
+  }
+  const raw = String(value ?? '').trim();
+  if (!raw) return NaN;
+  const stripped = raw.replace(/[đd₫\s]/gi, '');
+  if (/^-?\d{1,3}(\.\d{3})+$/.test(stripped)) {
+    return Number(stripped.replace(/\./g, ''));
+  }
+  if (/^-?\d{1,3}(,\d{3})+$/.test(stripped)) {
+    return Number(stripped.replace(/,/g, ''));
+  }
+  const normalized = stripped.replace(/,/g, '');
+  if (!/^-?\d+(\.\d+)?$/.test(normalized)) return NaN;
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : NaN;
+}
+
+export function buildHeaderIndexMap(rowsWithHeader: CellValue[][]): Map<string, number> {
+  const map = new Map<string, number>();
+  const headerRow = (rowsWithHeader && rowsWithHeader[0]) || [];
+  headerRow.forEach((cell, idx) => {
+    const key = String(cell ?? '').trim().toLowerCase();
+    if (key && !map.has(key)) {
+      map.set(key, idx);
+    }
+  });
+  return map;
+}
+
+export function getCellByHeader(
+  row: CellValue[] | undefined,
+  headerMap: Map<string, number>,
+  headerName: string,
+  fallbackIndex: number
+): CellValue {
+  if (!row) return undefined;
+  const idx = headerMap.get(headerName.trim().toLowerCase());
+  const resolvedIdx = idx !== undefined ? idx : fallbackIndex;
+  return row[resolvedIdx];
 }
 
 let bootstrapLastCheckedAt = 0;
@@ -503,30 +620,71 @@ export async function ensureSheetsAndHeaders(force = false): Promise<void> {
       const meta = await withRetry(() =>
         sheets.spreadsheets.get({
           spreadsheetId: SPREADSHEET_ID,
-          fields: 'sheets(properties(sheetId,title))',
+          fields: 'sheets(properties(sheetId,title,gridProperties(columnCount)))',
         })
       );
 
-      const existingTitles = new Set(
-        (meta.data.sheets || []).map((s) => s.properties?.title || '').filter(Boolean)
-      );
+      const existingMap = new Map<string, { sheetId: number; columnCount: number }>();
+      (meta.data.sheets || []).forEach((s) => {
+        const title = s.properties?.title || '';
+        if (title) {
+          existingMap.set(title, {
+            sheetId: Number(s.properties?.sheetId ?? 0),
+            columnCount: Number(s.properties?.gridProperties?.columnCount ?? 26),
+          });
+        }
+      });
 
-      const missingSheets = SHEET_NAMES.filter((name) => !existingTitles.has(name));
+      const missingSheets = SHEET_NAMES.filter((name) => !existingMap.has(name));
       if (missingSheets.length > 0) {
         // Không auto-retry addSheet để tránh trùng thao tác tạo cấu trúc
         await sheets.spreadsheets.batchUpdate({
           spreadsheetId: SPREADSHEET_ID,
           requestBody: {
             requests: missingSheets.map((title) => ({
-              addSheet: { properties: { title } },
+              addSheet: {
+                properties: {
+                  title,
+                  gridProperties: {
+                    columnCount: Math.max(SHEET_HEADERS[title].length + 4, 26),
+                  },
+                },
+              },
             })),
           },
         });
         invalidateSheetsCache();
       }
 
-      // Đọc hàng Header (row 1) của tất cả 17 sheets trong 1 request
-      const headerRanges = SHEET_NAMES.map((name) => `${name}!A1:Z1`);
+      // Mở rộng columnCount nếu sheet cũ (vd: DANH_SACH có 26 cột A..Z) chưa đủ cột cho Header mới
+      const expandRequests: any[] = [];
+      SHEET_NAMES.forEach((name) => {
+        const info = existingMap.get(name);
+        const neededCols = SHEET_HEADERS[name].length;
+        if (info && info.columnCount < neededCols) {
+          expandRequests.push({
+            updateSheetProperties: {
+              properties: {
+                sheetId: info.sheetId,
+                gridProperties: { columnCount: Math.max(neededCols + 4, 36) },
+              },
+              fields: 'gridProperties.columnCount',
+            },
+          });
+        }
+      });
+      if (expandRequests.length > 0) {
+        await sheets.spreadsheets.batchUpdate({
+          spreadsheetId: SPREADSHEET_ID,
+          requestBody: { requests: expandRequests },
+        });
+        invalidateSheetsCache();
+      }
+
+      // Đọc hàng Header (row 1) của tất cả sheets trong 1 request
+      const headerRanges = SHEET_NAMES.map(
+        (name) => `${name}!A1:${getSheetEndColLetter(name)}1`
+      );
       const headerRes = await withRetry(() =>
         sheets.spreadsheets.values.batchGet({
           spreadsheetId: SPREADSHEET_ID,
@@ -617,7 +775,7 @@ export async function getAllSheetsData(): Promise<Record<SheetName, CellValue[][
   return readWithCacheAndSingleflight<Record<SheetName, CellValue[][]>>(
     'ALL_SHEETS',
     async () => {
-      const ranges = SHEET_NAMES.map((name) => `${name}!A:Z`);
+      const ranges = SHEET_NAMES.map((name) => `${name}!A:${getSheetEndColLetter(name)}`);
       const res = await sheets.spreadsheets.values.batchGet({
         spreadsheetId: SPREADSHEET_ID,
         ranges,
@@ -639,9 +797,9 @@ export async function appendSheetRow(sheetName: SheetName, rowArray: CellValue[]
   try {
     await sheets.spreadsheets.values.append({
       spreadsheetId: SPREADSHEET_ID,
-      range: `${sheetName}!A:Z`,
+      range: `${sheetName}!A:${getSheetEndColLetter(sheetName)}`,
       valueInputOption: 'USER_ENTERED',
-      requestBody: { values: [rowArray] },
+      requestBody: { values: [sanitizeRowForSheets(rowArray)] },
     });
   } finally {
     invalidateSheetsCache();
@@ -655,9 +813,9 @@ export async function appendSheetRows(sheetName: SheetName, rows2D: CellValue[][
   try {
     await sheets.spreadsheets.values.append({
       spreadsheetId: SPREADSHEET_ID,
-      range: `${sheetName}!A:Z`,
+      range: `${sheetName}!A:${getSheetEndColLetter(sheetName)}`,
       valueInputOption: 'USER_ENTERED',
-      requestBody: { values: rows2D },
+      requestBody: { values: rows2D.map(sanitizeRowForSheets) },
     });
   } finally {
     invalidateSheetsCache();
@@ -672,7 +830,7 @@ export async function updateSheetRange(rangeA1: string, values2D: CellValue[][])
         spreadsheetId: SPREADSHEET_ID,
         range: rangeA1,
         valueInputOption: 'USER_ENTERED',
-        requestBody: { values: values2D },
+        requestBody: { values: values2D.map(sanitizeRowForSheets) },
       })
     );
   } finally {
@@ -691,7 +849,10 @@ export async function batchUpdateValues(
         spreadsheetId: SPREADSHEET_ID,
         requestBody: {
           valueInputOption: 'USER_ENTERED',
-          data: updates,
+          data: updates.map((u) => ({
+            range: u.range,
+            values: (u.values || []).map(sanitizeRowForSheets),
+          })),
         },
       })
     );
@@ -702,11 +863,12 @@ export async function batchUpdateValues(
 
 export async function overwriteSheetBody(sheetName: SheetName, rows2D: CellValue[][]): Promise<void> {
   invalidateSheetsCache();
+  const endCol = getSheetEndColLetter(sheetName);
   try {
     await withRetry(() =>
       sheets.spreadsheets.values.clear({
         spreadsheetId: SPREADSHEET_ID,
-        range: `${sheetName}!A2:Z`,
+        range: `${sheetName}!A2:${endCol}`,
       })
     );
 
@@ -716,7 +878,7 @@ export async function overwriteSheetBody(sheetName: SheetName, rows2D: CellValue
           spreadsheetId: SPREADSHEET_ID,
           range: `${sheetName}!A2`,
           valueInputOption: 'USER_ENTERED',
-          requestBody: { values: rows2D },
+          requestBody: { values: rows2D.map(sanitizeRowForSheets) },
         })
       );
     }

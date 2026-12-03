@@ -3,11 +3,18 @@ import {
   appendSheetRow,
   appendSheetRows,
   batchUpdateValues,
+  buildHeaderIndexMap,
+  colIndexToLetter,
   deleteSheetRow,
+  getAllSheetsData,
+  getCellByHeader,
+  invalidateSheetsCache,
+  parseStrictAmount,
   updateSheetRange,
   type CellValue,
 } from '@/src/lib/googleSheets';
 import {
+  buildPersonDirectory,
   normalizeCompare,
   resolveMasterPerson,
   resolvePersonId,
@@ -17,10 +24,19 @@ import { RBAC } from '@/src/lib/rbac';
 import { buildNotificationRow, nowVNString } from '@/src/lib/mailer';
 import { buildAuditLogRow } from '@/src/lib/domainEngine';
 import {
+  computeActualTreasurySummary,
+  docSoTienTiengViet,
+  normalizeLedgerScope,
+  parseSoThuChiRows,
+  type LedgerTxType,
+} from '@/src/lib/treasuryEngine';
+import {
   refreshAndRecomputeStats,
   scheduleBackgroundEmail,
+  todayVN,
   type BmbsRequestContext,
 } from '../context';
+import { createLinkedVoucherDocument } from './documents';
 import { jsonError, jsonForbidden, jsonOk } from '../http';
 
 export async function handleApiGhiNhanThuQuy(ctx: BmbsRequestContext): Promise<NextResponse> {
@@ -327,5 +343,365 @@ export async function handleApiGuiNhacQuy5k(ctx: BmbsRequestContext): Promise<Ne
   return jsonOk({
     success: true,
     message: `Đã gửi lời nhắc bác ái tới ${unpaidMasters.length} Trưởng chưa hoàn tất Quỹ 5k kỳ [${billingCycle}]!`,
+  });
+}
+
+const ALLOWED_LEDGER_TYPES = new Set<LedgerTxType>(['TON_DAU_KY', 'THU', 'CHI', 'DIEU_CHINH']);
+
+function buildVoucherPreviewHtml(params: {
+  loaiVb: 'PHIEU_THU' | 'PHIEU_CHI';
+  ngayGd: string;
+  nguoiNopNhan: string;
+  phamViNganh: string;
+  noiDung: string;
+  soTien: number;
+  soTienChu: string;
+  nguoiLap: string;
+}): string {
+  const isThu = params.loaiVb === 'PHIEU_THU';
+  return `<div class="v4-a4-voucher">
+    <h2 style="text-align:center;margin:0 0 6px;">${isThu ? 'PHIẾU THU' : 'PHIẾU CHI'}</h2>
+    <p style="text-align:center;margin:0 0 12px;font-style:italic;">Ngày ${params.ngayGd}</p>
+    <p><strong>${isThu ? 'Họ và tên người nộp tiền' : 'Họ và tên người nhận tiền'}:</strong> ${params.nguoiNopNhan}</p>
+    <p><strong>Đơn vị / Phạm vi:</strong> ${params.phamViNganh === 'TOAN_DOAN' ? 'Toàn Xứ Đoàn' : `Ngành ${params.phamViNganh}`}</p>
+    <p><strong>Lý do ${isThu ? 'thu' : 'chi'}:</strong> ${params.noiDung}</p>
+    <p><strong>Số tiền:</strong> ${params.soTien.toLocaleString('vi-VN')} đ</p>
+    <p><strong>Bằng chữ:</strong> <em>${params.soTienChu}</em></p>
+  </div>`;
+}
+
+export async function handleApiLuuGiaoDichThuChi(
+  ctx: BmbsRequestContext
+): Promise<NextResponse> {
+  const { args, allData, getActor } = ctx;
+  const actor = getActor([]);
+  if (!RBAC.canManageTreasury(actor)) {
+    return jsonForbidden('Bạn không có quyền khai báo Sổ Thu - Chi!');
+  }
+
+  const [payload] = args;
+  const rawType = String(payload?.loaiGd || 'THU').trim().toUpperCase() as LedgerTxType;
+  if (!ALLOWED_LEDGER_TYPES.has(rawType)) {
+    return jsonError(`Loại giao dịch [${rawType}] không hợp lệ.`);
+  }
+
+  const parsedAmount = parseStrictAmount(payload?.soTien);
+  if (!Number.isFinite(parsedAmount) || (rawType !== 'DIEU_CHINH' && parsedAmount <= 0) || parsedAmount === 0) {
+    return jsonError('Số tiền giao dịch không hợp lệ (bắt buộc lớn hơn 0).');
+  }
+  const normalizedAmount =
+    rawType === 'DIEU_CHINH' ? Math.round(parsedAmount) : Math.round(Math.abs(parsedAmount));
+
+  const phamViNganh = normalizeLedgerScope(payload?.phamViNganh || (RBAC.canManageAllTreasuryBranches(actor) ? 'TOAN_DOAN' : actor!.nganh));
+  if (!RBAC.canManageAllTreasuryBranches(actor)) {
+    if (phamViNganh === 'TOAN_DOAN' || !RBAC.canAccessBranch(actor, phamViNganh)) {
+      return jsonForbidden(`Bạn chỉ được khai báo Thu - Chi cho phạm vi Ngành ${actor!.nganh}!`);
+    }
+  }
+
+  const ngayGd = String(payload?.ngayGd || todayVN()).trim();
+  const danhMuc = String(payload?.danhMuc || (rawType === 'CHI' ? 'Chi hoạt động' : 'Thu khác')).trim();
+  const nguoiNopNhan = String(payload?.nguoiNopNhan || actor!.fullName).trim();
+  const noiDungLyDo = String(payload?.noiDungLyDo || '').trim();
+  if (!noiDungLyDo) {
+    return jsonError('Vui lòng nhập Nội dung / Lý do giao dịch!');
+  }
+  const chungTuGhiChu = String(payload?.chungTuGhiChu || '').trim();
+  const rowIndex = Number(payload?.rowIndex || 0);
+  const nowStr = nowVNString();
+
+  const soThuChiRows = allData.SO_THU_CHI || [];
+  let txId = '';
+  let maPhieuVb = String(payload?.maPhieuVb || '').trim();
+  let linkedDoc: { docId: string; soHieuVb: string } | null = null;
+
+  if (rowIndex >= 2 && rowIndex <= soThuChiRows.length) {
+    const existing = soThuChiRows[rowIndex - 1];
+    const existingScope = normalizeLedgerScope(existing[5]);
+    if (!RBAC.canManageAllTreasuryBranches(actor) && !RBAC.canAccessBranch(actor, existingScope)) {
+      return jsonForbidden(`Bạn không có quyền sửa giao dịch của phạm vi ${existingScope}!`);
+    }
+    txId = String(existing[0] || `TC-${Date.now()}`).trim();
+    if (!maPhieuVb) maPhieuVb = String(existing[9] || '').trim();
+
+    const colEnd = colIndexToLetter(Math.max(14, soThuChiRows[0]?.length || 14));
+    await batchUpdateValues([
+      {
+        range: `SO_THU_CHI!B${rowIndex}:${colEnd}${rowIndex}`,
+        values: [
+          [
+            ngayGd,
+            rawType,
+            danhMuc,
+            normalizedAmount,
+            phamViNganh,
+            nguoiNopNhan,
+            noiDungLyDo,
+            chungTuGhiChu,
+            maPhieuVb,
+            String(existing[10] || actor!.fullName),
+            'HOP_LE',
+            String(existing[12] || nowStr),
+            nowStr,
+          ],
+        ],
+      },
+    ]);
+  } else {
+    txId = `TC-${Date.now()}-${Math.floor(10 + Math.random() * 89)}`;
+    if (payload?.autoCreateVoucher && (rawType === 'THU' || rawType === 'CHI')) {
+      const loaiVb = rawType === 'THU' ? 'PHIEU_THU' : 'PHIEU_CHI';
+      const soTienChu = docSoTienTiengViet(normalizedAmount);
+      linkedDoc = await createLinkedVoucherDocument({
+        existingDocRows: allData.VAN_BAN_HANH_CHINH || [],
+        loaiVb,
+        tieuDe: `${loaiVb === 'PHIEU_THU' ? 'Phiếu Thu' : 'Phiếu Chi'}: ${noiDungLyDo}`,
+        ngayLap: ngayGd,
+        phamViNganh,
+        formJson: {
+          templateType: loaiVb,
+          ngayLap: ngayGd,
+          phamViNganh,
+          nguoiNopNhan,
+          danhMuc,
+          noiDung: noiDungLyDo,
+          soTien: normalizedAmount,
+          soTienChu,
+          chungTuKemTheo: chungTuGhiChu,
+          nguoiLapPhieu: actor!.fullName,
+        },
+        noiDungHtml: buildVoucherPreviewHtml({
+          loaiVb,
+          ngayGd,
+          nguoiNopNhan,
+          phamViNganh,
+          noiDung: noiDungLyDo,
+          soTien: normalizedAmount,
+          soTienChu,
+          nguoiLap: actor!.fullName,
+        }),
+        lienKetRefId: txId,
+        actor: actor!,
+      });
+      maPhieuVb = linkedDoc.soHieuVb;
+    }
+
+    await appendSheetRow('SO_THU_CHI', [
+      txId,
+      ngayGd,
+      rawType,
+      danhMuc,
+      normalizedAmount,
+      phamViNganh,
+      nguoiNopNhan,
+      noiDungLyDo,
+      chungTuGhiChu,
+      maPhieuVb,
+      actor!.fullName,
+      'HOP_LE',
+      nowStr,
+      nowStr,
+    ]);
+  }
+
+  await appendSheetRow(
+    'AUDIT_LOGS',
+    buildAuditLogRow(
+      actor!,
+      'SAVE_TREASURY_LEDGER',
+      'SO_THU_CHI',
+      txId,
+      `Khai báo ${rawType} (${normalizedAmount.toLocaleString('vi-VN')}đ • ${phamViNganh}): ${noiDungLyDo}`,
+      { txId, rawType, normalizedAmount, phamViNganh, maPhieuVb }
+    )
+  );
+
+  invalidateSheetsCache();
+  const fresh = await getAllSheetsData();
+  const freshDir = buildPersonDirectory(fresh.DANH_SACH || [], fresh.TAI_KHOAN || []);
+  const tongHopQuyThucTe = computeActualTreasurySummary(
+    fresh.QUAN_LY_QUY || [],
+    fresh.SO_THU_CHI || [],
+    fresh.SYSTEM_CONFIG || [],
+    freshDir
+  );
+
+  return jsonOk({
+    success: true,
+    message: `Đã lưu khoản ${rawType} ${normalizedAmount.toLocaleString('vi-VN')}đ (${maPhieuVb ? `Kèm phiếu ${maPhieuVb}` : 'Sổ Thu-Chi'})!`,
+    txId,
+    maPhieuVb,
+    voucher: linkedDoc,
+    soThuChi: parseSoThuChiRows(fresh.SO_THU_CHI || []),
+    tongHopQuyThucTe,
+  });
+}
+
+export async function handleApiXoaGiaoDichThuChi(
+  ctx: BmbsRequestContext
+): Promise<NextResponse> {
+  const { args, allData, getActor } = ctx;
+  const actor = getActor([]);
+  if (!RBAC.canManageTreasury(actor)) {
+    return jsonForbidden('Bạn không có quyền hủy/xóa giao dịch Sổ Thu - Chi!');
+  }
+
+  const [payload] = args;
+  const rowIndex = Number(payload?.rowIndex || 0);
+  const mode = String(payload?.mode || 'SOFT').trim().toUpperCase();
+  const rows = allData.SO_THU_CHI || [];
+  if (!rowIndex || rowIndex < 2 || rowIndex > rows.length) {
+    return jsonError('Không tìm thấy giao dịch Thu - Chi cần xử lý.');
+  }
+
+  const row = rows[rowIndex - 1];
+  const scope = normalizeLedgerScope(row[5]);
+  if (!RBAC.canManageAllTreasuryBranches(actor) && !RBAC.canAccessBranch(actor, scope)) {
+    return jsonForbidden(`Bạn không có quyền hủy giao dịch của phạm vi ${scope}!`);
+  }
+
+  if (mode === 'HARD') {
+    if (!RBAC.canSuperAdmin(actor)) {
+      return jsonForbidden('Chỉ System Admin mới được xóa vĩnh viễn dòng Sổ Thu - Chi!');
+    }
+    await deleteSheetRow('SO_THU_CHI', rowIndex);
+  } else {
+    const hMap = buildHeaderIndexMap(rows);
+    const statusCol = colIndexToLetter((hMap.get('trang_thai') ?? 11) + 1);
+    const updCol = colIndexToLetter((hMap.get('updated_at') ?? 13) + 1);
+    await batchUpdateValues([
+      { range: `SO_THU_CHI!${statusCol}${rowIndex}`, values: [['DA_HUY']] },
+      { range: `SO_THU_CHI!${updCol}${rowIndex}`, values: [[nowVNString()]] },
+    ]);
+  }
+
+  await appendSheetRow(
+    'AUDIT_LOGS',
+    buildAuditLogRow(
+      actor!,
+      'DELETE_TREASURY_LEDGER',
+      'SO_THU_CHI',
+      String(row[0] || `Row ${rowIndex}`),
+      `${mode === 'HARD' ? 'Xóa vĩnh viễn' : 'Hủy'} giao dịch [${row[0]}] (${row[2]} • ${row[4]}đ)`
+    )
+  );
+
+  invalidateSheetsCache();
+  const fresh = await getAllSheetsData();
+  const freshDir = buildPersonDirectory(fresh.DANH_SACH || [], fresh.TAI_KHOAN || []);
+  const tongHopQuyThucTe = computeActualTreasurySummary(
+    fresh.QUAN_LY_QUY || [],
+    fresh.SO_THU_CHI || [],
+    fresh.SYSTEM_CONFIG || [],
+    freshDir
+  );
+
+  return jsonOk({
+    success: true,
+    message:
+      mode === 'HARD'
+        ? 'Đã xóa vĩnh viễn giao dịch & tính lại Quỹ thực tế!'
+        : `Đã hủy giao dịch [${row[0]}] và cập nhật lại Quỹ thực tế!`,
+    soThuChi: parseSoThuChiRows(fresh.SO_THU_CHI || []),
+    tongHopQuyThucTe,
+  });
+}
+
+export async function handleApiTinhLaiTongQuyThucTe(
+  ctx: BmbsRequestContext
+): Promise<NextResponse> {
+  const { args, getActor } = ctx;
+  const actor = getActor([]);
+  const [payload] = args;
+  const hasActualCashInput =
+    payload?.soTienThucDem !== undefined &&
+    payload?.soTienThucDem !== null &&
+    String(payload.soTienThucDem).trim() !== '';
+
+  if (hasActualCashInput) {
+    if (!RBAC.canManageTreasury(actor)) {
+      return jsonForbidden('Bạn không có quyền đối soát tiền mặt thực tế!');
+    }
+  } else if (!RBAC.canManageTreasury(actor) && !RBAC.canViewUnitReports(actor)) {
+    return jsonForbidden('Bạn không có quyền xem & tính lại số dư Quỹ!');
+  }
+
+  // Bắt buộc xóa cache đọc để quét trực tiếp số liệu mới nhất từ cả QUAN_LY_QUY & SO_THU_CHI
+  invalidateSheetsCache();
+  const fresh = await getAllSheetsData();
+  const freshDir = buildPersonDirectory(fresh.DANH_SACH || [], fresh.TAI_KHOAN || []);
+  const summary = computeActualTreasurySummary(
+    fresh.QUAN_LY_QUY || [],
+    fresh.SO_THU_CHI || [],
+    fresh.SYSTEM_CONFIG || [],
+    freshDir
+  );
+
+  const scope = normalizeLedgerScope(payload?.scope || 'TOAN_DOAN');
+  if (!RBAC.canManageAllTreasuryBranches(actor) && scope !== 'TOAN_DOAN' && !RBAC.canAccessBranch(actor, scope)) {
+    return jsonForbidden(`Bạn không có quyền đối soát cho phạm vi ${scope}!`);
+  }
+
+  let reconciliation = null;
+  if (hasActualCashInput) {
+    const actualCash = parseStrictAmount(payload.soTienThucDem);
+    if (!Number.isFinite(actualCash) || actualCash < 0) {
+      return jsonError('Số tiền thực đếm không hợp lệ!');
+    }
+    const targetBucket = summary.byBranch[scope] || summary.toanDoan;
+    const variance = actualCash - targetBucket.tongQuyThucTe;
+    const nowStr = nowVNString();
+    const note = String(payload?.ghiChuDoiSoat || '').trim();
+    reconciliation = {
+      reconciledAt: nowStr,
+      reconciledBy: actor!.fullName,
+      scope,
+      bookBalance: targetBucket.tongQuyThucTe,
+      actualCashCounted: actualCash,
+      variance,
+      note,
+    };
+
+    const sysRows = (fresh.SYSTEM_CONFIG || []).slice(1);
+    const existingIdx = sysRows.findIndex(
+      (r) => String(r[0] || '').trim().toUpperCase() === 'TREASURY_LAST_RECONCILE_JSON'
+    );
+    const jsonVal = JSON.stringify(reconciliation);
+    if (existingIdx >= 0) {
+      await updateSheetRange(`SYSTEM_CONFIG!B${existingIdx + 2}:F${existingIdx + 2}`, [
+        [jsonVal, 'TREASURY', 'Mốc đối soát quỹ thực tế gần nhất', nowStr, actor!.fullName],
+      ]);
+    } else {
+      await appendSheetRow('SYSTEM_CONFIG', [
+        'TREASURY_LAST_RECONCILE_JSON',
+        jsonVal,
+        'TREASURY',
+        'Mốc đối soát quỹ thực tế gần nhất',
+        nowStr,
+        actor!.fullName,
+      ]);
+    }
+
+    await appendSheetRow(
+      'AUDIT_LOGS',
+      buildAuditLogRow(
+        actor!,
+        'RECONCILE_TREASURY',
+        'SYSTEM_CONFIG',
+        scope,
+        `Đối soát quỹ [${scope}]: Sổ sách ${targetBucket.tongQuyThucTe.toLocaleString('vi-VN')}đ | Thực đếm ${actualCash.toLocaleString('vi-VN')}đ | Lệch ${variance.toLocaleString('vi-VN')}đ`,
+        reconciliation
+      )
+    );
+    summary.lastReconciliation = reconciliation;
+  }
+
+  return jsonOk({
+    success: true,
+    message: reconciliation
+      ? `Đã tính lại & đối soát Quỹ thực tế (${reconciliation.variance === 0 ? 'Khớp 100%!' : `Chênh lệch ${reconciliation.variance.toLocaleString('vi-VN')}đ`})!`
+      : `Đã đồng bộ & tính lại Tồn Quỹ thực tế: ${summary.toanDoan.tongQuyThucTe.toLocaleString('vi-VN')}đ!`,
+    tongHopQuyThucTe: summary,
+    reconciliation,
   });
 }

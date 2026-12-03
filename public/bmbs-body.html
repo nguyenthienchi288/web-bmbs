@@ -517,8 +517,18 @@
         </div>
       </section>
 
-      <!-- ================= TAB 4: QUẢN LÝ QUỸ 5K BAN HUYNH TRƯỞNG (ĐỒNG BỘ PERSON ID) ================= -->
+      <!-- ================= TAB 4: QUẢN LÝ QUỸ 5K & SỔ THU CHI ================= -->
       <section id="tabQuy" class="hidden space-y-3.5">
+        <div class="grid grid-cols-2 gap-1.5 p-1.5 bg-white/60 backdrop-blur-2xl rounded-full border border-white/50 shadow-2xs no-print">
+          <button type="button" id="btnQuySubTabDues" onclick="window.BMBS_V4 && window.BMBS_V4.switchQuySubTab('DUES')" class="py-2 px-3 rounded-full text-xs font-bold bg-blue-600 text-white shadow-2xs transition">
+            <i class="fa-solid fa-coins mr-1"></i>Đóng Quỹ 5k
+          </button>
+          <button type="button" id="btnQuySubTabLedger" onclick="window.BMBS_V4 && window.BMBS_V4.switchQuySubTab('LEDGER')" class="py-2 px-3 rounded-full text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+            <i class="fa-solid fa-scale-balanced mr-1"></i>Sổ Thu - Chi & Quỹ Thực Tế
+          </button>
+        </div>
+
+        <div id="panelQuyDues5k" class="space-y-3.5">
         <div id="myDuesSummaryCard" class="bg-white/65 backdrop-blur-2xl p-4 rounded-3xl border border-white/45 shadow-[0_8px_30px_rgba(15,23,42,0.05)] space-y-2.5"></div>
 
         <div id="treasuryHealthDashboard" class="bg-white/65 backdrop-blur-2xl p-4 rounded-3xl border border-white/45 shadow-[0_8px_30px_rgba(15,23,42,0.05)] space-y-2.5"></div>
@@ -629,11 +639,14 @@
         </div>
 
         <div id="treasuryHistoryContainer" class="space-y-2.5"></div>
+        </div>
+
+        <div id="panelQuyLedgerV4" class="hidden space-y-3.5"></div>
       </section>
 
       <!-- ================= TAB 5: QUẢN TRỊ XỨ ĐOÀN & SUPER ADMIN CONSOLE ================= -->
       <section id="tabThongKe" class="hidden space-y-3.5">
-        <!-- Sub-navigation 4 phân khu trong Quản lý -->
+        <!-- Sub-navigation các phân khu trong Quản lý -->
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar p-1.5 bg-white/60 backdrop-blur-2xl rounded-full border border-white/50 shadow-2xs no-print">
           <button type="button" id="btnMgmtTabRoster" onclick="switchMgmtSubTab('ROSTER')" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-blue-600 text-white shrink-0 transition">
             Hồ sơ & Cơ cấu
@@ -641,8 +654,14 @@
           <button type="button" id="btnMgmtTabSchedule" onclick="switchMgmtSubTab('SCHEDULE')" class="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-600 shrink-0 transition">
             Chia lịch & Backup
           </button>
+          <button type="button" id="btnMgmtTabDocuments" onclick="switchMgmtSubTab('DOCUMENTS')" class="hidden px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-600 shrink-0 transition">
+            Văn bản
+          </button>
           <button type="button" id="btnMgmtTabReports" onclick="switchMgmtSubTab('REPORTS')" class="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-600 shrink-0 transition">
             Báo cáo Đoàn
+          </button>
+          <button type="button" id="btnMgmtTabPermissions" onclick="switchMgmtSubTab('PERMISSIONS')" class="hidden px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-600 shrink-0 transition">
+            Phân quyền
           </button>
           <button type="button" id="btnMgmtTabSuperAdmin" onclick="switchMgmtSubTab('SUPER_ADMIN')" class="hidden px-3 py-1.5 rounded-full text-[11px] font-semibold text-purple-700 shrink-0 transition">
             Super Admin
@@ -784,6 +803,12 @@
         <div id="mgmtPanelSuperAdmin" class="hidden space-y-3.5">
           <div id="superAdminConsoleContainer" class="space-y-3.5"></div>
         </div>
+
+        <!-- SUB-PANEL 5E: KHO VĂN BẢN HÀNH CHÍNH TNTT -->
+        <div id="mgmtPanelDocuments" class="hidden space-y-3.5"></div>
+
+        <!-- SUB-PANEL 5F: QUẢN TRỊ PHÂN QUYỀN & TÀI KHOẢN -->
+        <div id="mgmtPanelPermissions" class="hidden space-y-3.5"></div>
       </section>
 
       <!-- ================= TAB 6: TRANG CÁ NHÂN TRƯỞNG (PROFILE & CUSTOMIZER) ================= -->
@@ -824,7 +849,9 @@
               <p id="myProfileLinkedBadge" class="hidden text-[10px] font-bold text-indigo-700 bg-indigo-500/10 inline-block px-2.5 py-0.5 rounded-full mt-1 border border-indigo-200/60"></p>
             </div>
 
+            <div id="v4ProfileCompletionHost" class="mt-3"></div>
             <div id="myProfileQuickInfoChips" class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-white/50"></div>
+            <div id="v4ProfileExtendedReadHost" class="space-y-2.5 mt-3"></div>
 
             <div class="grid grid-cols-2 gap-2 mt-3">
               <button type="button" onclick="openProfileCustomizer('IDENTITY')" class="py-2.5 px-3 rounded-2xl bg-white/70 hover:bg-white text-slate-700 hover:text-blue-700 border border-white/50 text-xs font-semibold transition flex items-center justify-center gap-1.5">
@@ -961,6 +988,8 @@
                 </div>
               </div>
             </div>
+
+            <div id="v4ProfileExtendedFormHost" class="space-y-3"></div>
 
             <div class="flex gap-2 pt-1">
               <button type="button" onclick="closeProfileCustomizer()" class="px-4 py-2.5 rounded-2xl bg-white/75 hover:bg-white text-slate-600 border border-white/60 text-xs font-semibold transition">
@@ -1608,3 +1637,7 @@
     </nav>
 
   </div>
+
+  <!-- CỔNG MODAL & VÙNG IN A4 ĐỘC LẬP CHO V4 (VĂN BẢN, PHÂN QUYỀN, THU CHI) -->
+  <div id="v4ModalsRoot" class="no-print"></div>
+  <div id="v4PrintA4Root" class="v4-print-a4-root"></div>

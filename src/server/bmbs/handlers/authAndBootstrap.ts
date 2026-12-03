@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server';
-import { getAllSheetsData } from '@/src/lib/googleSheets';
+import {
+  buildHeaderIndexMap,
+  getAllSheetsData,
+  getCellByHeader,
+} from '@/src/lib/googleSheets';
 import {
   buildPersonDirectory,
   normalizeCompare,
@@ -9,7 +13,9 @@ import {
 } from '@/src/lib/identity';
 import {
   buildActorFromMasterOrRows,
+  buildActorPermissionFlags,
   inferRoleFromTitle,
+  parseCustomPermissions,
   RBAC,
   signSessionToken,
 } from '@/src/lib/rbac';
@@ -17,6 +23,11 @@ import {
   computeUpcomingFeastsAndBirthdays,
   parseRowPointsDelta,
 } from '@/src/lib/domainEngine';
+import {
+  computeActualTreasurySummary,
+  parseSoThuChiRows,
+} from '@/src/lib/treasuryEngine';
+import { parseVanBanRows } from './documents';
 import type { BmbsRequestContext } from '../context';
 import { jsonError, jsonOk, jsonUnauthorized } from '../http';
 
@@ -26,7 +37,7 @@ export async function handleHealthCheck(): Promise<NextResponse> {
     const directory = buildPersonDirectory(data.DANH_SACH || [], data.TAI_KHOAN || []);
     return jsonOk({
       success: true,
-      dbVersion: '3.0.0',
+      dbVersion: '4.0.0',
       soNhanSu: (data.DANH_SACH?.length || 1) - 1,
       soTruongDuyNhat: directory.masters.length,
       soCaTruc: (data.LICH?.length || 1) - 1,
@@ -44,6 +55,7 @@ export async function handleApiLogin(ctx: BmbsRequestContext): Promise<NextRespo
   const uNorm = normalizeCompare(username);
   const pClean = String(password || '').trim();
 
+  const tkHeaderMap = buildHeaderIndexMap(allData.TAI_KHOAN || []);
   const tkRows = (allData.TAI_KHOAN || []).slice(1);
   const dsRows = (allData.DANH_SACH || []).slice(1);
 
@@ -65,15 +77,22 @@ export async function handleApiLogin(ctx: BmbsRequestContext): Promise<NextRespo
     const tkUser = String(r[0] || '').trim().toLowerCase();
     const tkPass = String(r[1] || '').trim();
     const tkName = String(r[2] || '').trim();
-    const active = String(r[5]).toUpperCase() === 'TRUE';
+    const statusTk = String(getCellByHeader(r, tkHeaderMap, 'Trang_Thai_TK', 11) || '')
+      .trim()
+      .toUpperCase();
+    const active = String(r[5]).toUpperCase() === 'TRUE' && statusTk !== 'LOCKED';
 
-    if (active && (tkUser === uClean || normalizeCompare(tkName) === uNorm) && tkPass === pClean) {
+    if ((tkUser === uClean || normalizeCompare(tkName) === uNorm) && tkPass === pClean) {
+      if (!active) {
+        return jsonError('Tài khoản của bạn hiện đang bị tạm khóa. Vui lòng liên hệ System Admin!');
+      }
       const actor = buildActorFromMasterOrRows(tkUser, tkName, allData.TAI_KHOAN || [], directory);
       const master =
         actor?.master ||
         resolveMasterPerson(directory, tkUser) ||
         resolveMasterPerson(directory, tkName);
       const personId = master?.personId || resolvePersonId(directory, tkName);
+      const permFlags = buildActorPermissionFlags(actor);
       const sessionToken = signSessionToken({
         username: tkUser,
         fullName: master?.canonicalName || tkName,
@@ -101,29 +120,17 @@ export async function handleApiLogin(ctx: BmbsRequestContext): Promise<NextRespo
           promiseDate: master?.promiseDate || '',
           catechismClass: master?.catechismClass || '',
           activityStatus: master?.activityStatus || 'Đang phục vụ',
+          gender: master?.gender || '',
+          address: master?.address || '',
+          emergencyPhone: master?.emergencyPhone || '',
+          emergencyContactName: master?.emergencyContactName || '',
+          trainingLevel: master?.trainingLevel || '',
+          talents: master?.talents || '',
+          personalBio: master?.personalBio || '',
           isExemptSystemAccount: Boolean(master?.isExemptSystemAccount),
-          role: actor?.role || String(r[3] || 'MEMBER'),
-          roles: actor?.roles || [String(r[3] || 'MEMBER')],
-          nganh: actor?.nganh || String(r[4] || 'Chiên').trim(),
           note: String(r[6] || '').trim(),
           sessionToken,
-          isAdmin: Boolean(actor?.isAdmin),
-          isClergy: Boolean(actor?.isClergy),
-          isBdh: Boolean(actor?.isBdh),
-          isSupervisor: Boolean(actor?.isSupervisor),
-          isTreasurer: Boolean(actor?.isTreasurer),
-          canManageDiscipline: RBAC.canManageDiscipline(actor),
-          canEditOrUndoDiscipline: RBAC.canEditOrUndoDiscipline(actor),
-          canManageKHSH: RBAC.canManageKHSH(actor),
-          canApproveKHSH: RBAC.canApproveKHSH(actor),
-          canManageSchedule: RBAC.canManageSchedule(actor),
-          canManageProfiles: RBAC.canManageProfiles(actor),
-          canManageTreasury: RBAC.canManageTreasury(actor),
-          canManageAllTreasuryBranches: RBAC.canManageAllTreasuryBranches(actor),
-          canManageTraining: RBAC.canManageTraining(actor),
-          canPostAnnouncement: RBAC.canPostAnnouncement(actor),
-          canViewUnitReports: RBAC.canViewUnitReports(actor),
-          canSubmitShiftSwap: !actor?.isAccompanyingLeader && !actor?.isClergy,
+          ...permFlags,
         },
       });
     }
@@ -143,6 +150,7 @@ export async function handleApiLogin(ctx: BmbsRequestContext): Promise<NextRespo
       const master = resolveMasterPerson(directory, mName);
       const personId = master?.personId || resolvePersonId(directory, mName, matchedMember[18]);
       const actor = buildActorFromMasterOrRows(mUsername, mName, allData.TAI_KHOAN || [], directory);
+      const permFlags = buildActorPermissionFlags(actor);
       const sessionToken = signSessionToken({
         username: mUsername,
         fullName: master?.canonicalName || mName,
@@ -170,29 +178,20 @@ export async function handleApiLogin(ctx: BmbsRequestContext): Promise<NextRespo
           promiseDate: master?.promiseDate || '',
           catechismClass: master?.catechismClass || '',
           activityStatus: master?.activityStatus || 'Đang phục vụ',
+          gender: master?.gender || '',
+          address: master?.address || '',
+          emergencyPhone: master?.emergencyPhone || '',
+          emergencyContactName: master?.emergencyContactName || '',
+          trainingLevel: master?.trainingLevel || '',
+          talents: master?.talents || '',
+          personalBio: master?.personalBio || '',
           isExemptSystemAccount: Boolean(master?.isExemptSystemAccount),
+          note: roleTitle,
+          sessionToken,
+          ...permFlags,
           role: actor?.role || inferredRole,
           roles: actor?.roles || [inferredRole],
           nganh: master?.nganh || String(matchedMember[1] || '').trim(),
-          note: roleTitle,
-          sessionToken,
-          isAdmin: Boolean(actor?.isAdmin),
-          isClergy: Boolean(actor?.isClergy),
-          isBdh: Boolean(actor?.isBdh),
-          isSupervisor: Boolean(actor?.isSupervisor),
-          isTreasurer: Boolean(actor?.isTreasurer),
-          canManageDiscipline: RBAC.canManageDiscipline(actor),
-          canEditOrUndoDiscipline: RBAC.canEditOrUndoDiscipline(actor),
-          canManageKHSH: RBAC.canManageKHSH(actor),
-          canApproveKHSH: RBAC.canApproveKHSH(actor),
-          canManageSchedule: RBAC.canManageSchedule(actor),
-          canManageProfiles: RBAC.canManageProfiles(actor),
-          canManageTreasury: RBAC.canManageTreasury(actor),
-          canManageAllTreasuryBranches: RBAC.canManageAllTreasuryBranches(actor),
-          canManageTraining: RBAC.canManageTraining(actor),
-          canPostAnnouncement: RBAC.canPostAnnouncement(actor),
-          canViewUnitReports: RBAC.canViewUnitReports(actor),
-          canSubmitShiftSwap: !actor?.isAccompanyingLeader && !actor?.isClergy,
         },
       });
     }
@@ -207,6 +206,9 @@ export async function handleApiGetAppData(ctx: BmbsRequestContext): Promise<Next
   if (!callerActor) {
     return jsonUnauthorized();
   }
+
+  const dsHeaderMap = buildHeaderIndexMap(allData.DANH_SACH || []);
+  const tkHeaderMap = buildHeaderIndexMap(allData.TAI_KHOAN || []);
 
   const danhSach = (allData.DANH_SACH || []).slice(1).map((r, idx) => {
     const name = String(r[0] || '').trim();
@@ -244,6 +246,23 @@ export async function handleApiGetAppData(ctx: BmbsRequestContext): Promise<Next
       isExemptSystemAccount:
         String(r[24]).toUpperCase() === 'TRUE' || Boolean(master?.isExemptSystemAccount),
       manualSplitKey: String(r[25] || '').trim(),
+      gender: String(getCellByHeader(r, dsHeaderMap, 'Gioi_Tinh', 26) || master?.gender || '').trim(),
+      address: String(getCellByHeader(r, dsHeaderMap, 'Dia_Chi', 27) || master?.address || '').trim(),
+      emergencyPhone: String(
+        getCellByHeader(r, dsHeaderMap, 'SDT_Phu_Huynh_Khan_Cap', 28) || master?.emergencyPhone || ''
+      ).trim(),
+      emergencyContactName: String(
+        getCellByHeader(r, dsHeaderMap, 'Ten_Lien_He_Khan_Cap', 29) || master?.emergencyContactName || ''
+      ).trim(),
+      trainingLevel: String(
+        getCellByHeader(r, dsHeaderMap, 'Cap_Bac_Huan_Luyen', 30) || master?.trainingLevel || ''
+      ).trim(),
+      talents: String(
+        getCellByHeader(r, dsHeaderMap, 'Nang_Khieu_Phung_Vu', 31) || master?.talents || ''
+      ).trim(),
+      personalBio: String(
+        getCellByHeader(r, dsHeaderMap, 'Ghi_Chu_Ca_Nhan', 32) || master?.personalBio || ''
+      ).trim(),
     };
   });
 
@@ -251,16 +270,30 @@ export async function handleApiGetAppData(ctx: BmbsRequestContext): Promise<Next
     const uname = String(r[0] || '').trim().toLowerCase();
     const dispName = String(r[2] || '').trim();
     const pid = resolvePersonId(directory, uname || dispName, r[7]);
+    const rawStatusTk = String(getCellByHeader(r, tkHeaderMap, 'Trang_Thai_TK', 11) || '')
+      .trim()
+      .toUpperCase();
+    const activeBool = String(r[5]).toUpperCase() === 'TRUE';
+    const trangThaiTk = rawStatusTk === 'LOCKED' || !activeBool ? 'LOCKED' : 'ACTIVE';
     return {
       rowIndex: idx + 2,
       username: uname,
       fullName: dispName,
       role: String(r[3] || 'MEMBER').trim(),
       nganh: String(r[4] || 'Tất cả').trim(),
-      active: String(r[5]).toUpperCase() === 'TRUE',
+      active: trangThaiTk === 'ACTIVE',
+      trangThaiTk,
       note: String(r[6] || '').trim(),
       personId: pid,
       exemptSystemAccount: String(r[8]).toUpperCase() === 'TRUE',
+      phamViNganh: String(
+        getCellByHeader(r, tkHeaderMap, 'Pham_Vi_Nganh', 9) || r[4] || 'Tất cả'
+      ).trim(),
+      quyenBoSung: parseCustomPermissions(
+        getCellByHeader(r, tkHeaderMap, 'Quyen_Bo_Sung', 10)
+      ),
+      capNhatBoi: String(getCellByHeader(r, tkHeaderMap, 'Cap_Nhat_Boi', 12) || '').trim(),
+      capNhatLuc: String(getCellByHeader(r, tkHeaderMap, 'Cap_Nhat_Luc', 13) || '').trim(),
     };
   });
 
@@ -493,14 +526,44 @@ export async function handleApiGetAppData(ctx: BmbsRequestContext): Promise<Next
 
   const startNganhDefault = String(allData.CAU_HINH?.[1]?.[6] || 'Chiên').trim() || 'Chiên';
   const upcomingFeasts = computeUpcomingFeastsAndBirthdays(directory.masters);
+  const soThuChi = parseSoThuChiRows(allData.SO_THU_CHI || []);
+  const tongHopQuyThucTe = computeActualTreasurySummary(
+    allData.QUAN_LY_QUY || [],
+    allData.SO_THU_CHI || [],
+    allData.SYSTEM_CONFIG || [],
+    directory
+  );
+  const allDocs = parseVanBanRows(allData.VAN_BAN_HANH_CHINH || []);
+  const canManageDocs = RBAC.canManageDocuments(callerActor);
+  const vanBanHanhChinh = (canManageDocs
+    ? allDocs
+    : allDocs.filter((d) => d.trangThai === 'DA_BAN_HANH')
+  ).map((d) => ({
+    rowIndex: d.rowIndex,
+    docId: d.docId,
+    soHieuVb: d.soHieuVb,
+    loaiVb: d.loaiVb,
+    tieuDe: d.tieuDe,
+    ngayLap: d.ngayLap,
+    phamViNganh: d.phamViNganh,
+    trangThai: d.trangThai,
+    lienKetRefId: d.lienKetRefId,
+    nguoiLap: d.nguoiLap,
+    nguoiDuyet: d.nguoiDuyet,
+    createdAt: d.createdAt,
+    updatedAt: d.updatedAt,
+    duLieuFormJson: canManageDocs ? d.duLieuFormJson : '{}',
+    noiDungHtml: d.noiDungHtml,
+  }));
 
   return jsonOk({
-    dbVersion: '3.0.0',
+    dbVersion: '4.0.0',
     systemConfig: sysConfig,
     duesWeeklyRate: sysConfig.DUES_WEEKLY_RATE || 5000,
+    currentUserPermissions: buildActorPermissionFlags(callerActor),
     danhSach,
     masterPersons: directory.masters,
-    taiKhoan: callerActor.isAdmin ? taiKhoan : [],
+    taiKhoan: RBAC.canManagePermissions(callerActor) ? taiKhoan : [],
     lich,
     logTruc,
     khsh,
@@ -508,6 +571,9 @@ export async function handleApiGetAppData(ctx: BmbsRequestContext): Promise<Next
     phanHoi,
     kyLuat,
     quanLyQuy,
+    soThuChi,
+    tongHopQuyThucTe,
+    vanBanHanhChinh,
     leaveRequests,
     trainingRecords,
     announcements,

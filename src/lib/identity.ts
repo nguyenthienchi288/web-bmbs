@@ -1,4 +1,8 @@
-import type { CellValue } from './googleSheets';
+import {
+  buildHeaderIndexMap,
+  getCellByHeader,
+  type CellValue,
+} from './googleSheets';
 
 export function normalizeCompare(str: unknown): string {
   return String(str ?? '')
@@ -85,6 +89,13 @@ export interface MasterPerson {
   promiseDate: string;
   catechismClass: string;
   activityStatus: string;
+  gender: string;
+  address: string;
+  emergencyPhone: string;
+  emergencyContactName: string;
+  trainingLevel: string;
+  talents: string;
+  personalBio: string;
   isExemptSystemAccount: boolean;
   active: boolean;
   canWeekday: boolean;
@@ -129,6 +140,8 @@ export function buildPersonDirectory(
   dsRowsWithHeader: CellValue[][],
   tkRowsWithHeader: CellValue[][]
 ): PersonDirectory {
+  const dsHeaderMap = buildHeaderIndexMap(dsRowsWithHeader);
+  const tkHeaderMap = buildHeaderIndexMap(tkRowsWithHeader);
   const dsRows = (dsRowsWithHeader || []).slice(1);
   const tkRows = (tkRowsWithHeader || []).slice(1);
 
@@ -162,6 +175,13 @@ export function buildPersonDirectory(
         promiseDate: seed?.promiseDate || '',
         catechismClass: seed?.catechismClass || '',
         activityStatus: seed?.activityStatus || 'Đang phục vụ',
+        gender: seed?.gender || '',
+        address: seed?.address || '',
+        emergencyPhone: seed?.emergencyPhone || '',
+        emergencyContactName: seed?.emergencyContactName || '',
+        trainingLevel: seed?.trainingLevel || '',
+        talents: seed?.talents || '',
+        personalBio: seed?.personalBio || '',
         isExemptSystemAccount: Boolean(seed?.isExemptSystemAccount),
         active: seed?.active !== undefined ? seed.active : true,
         canWeekday: seed?.canWeekday !== undefined ? seed.canWeekday : true,
@@ -216,6 +236,23 @@ export function buildPersonDirectory(
     const catechismClass = String(r[22] || '').trim();
     const activityStatus = String(r[23] || '').trim() || (status === 'Tạm ngưng' ? 'Tạm nghỉ có phép' : 'Đang phục vụ');
     const explicitExempt = String(r[24] || '').toUpperCase() === 'TRUE';
+    const gender = String(getCellByHeader(r, dsHeaderMap, 'Gioi_Tinh', 26) || '').trim();
+    const address = String(getCellByHeader(r, dsHeaderMap, 'Dia_Chi', 27) || '').trim();
+    const emergencyPhone = String(
+      getCellByHeader(r, dsHeaderMap, 'SDT_Phu_Huynh_Khan_Cap', 28) || ''
+    ).trim();
+    const emergencyContactName = String(
+      getCellByHeader(r, dsHeaderMap, 'Ten_Lien_He_Khan_Cap', 29) || ''
+    ).trim();
+    const trainingLevel = String(
+      getCellByHeader(r, dsHeaderMap, 'Cap_Bac_Huan_Luyen', 30) || ''
+    ).trim();
+    const talents = String(
+      getCellByHeader(r, dsHeaderMap, 'Nang_Khieu_Phung_Vu', 31) || ''
+    ).trim();
+    const personalBio = String(
+      getCellByHeader(r, dsHeaderMap, 'Ghi_Chu_Ca_Nhan', 32) || ''
+    ).trim();
     const clergyExempt = isClergyRoleOrTitle('', roleTitle, capBac);
     const isExempt = explicitExempt || clergyExempt || isTechnicalOnlyName(rawName);
 
@@ -255,6 +292,13 @@ export function buildPersonDirectory(
     if (!master.promiseDate && promiseDate) master.promiseDate = promiseDate;
     if (!master.catechismClass && catechismClass) master.catechismClass = catechismClass;
     if (activityStatus && activityStatus !== 'Đang phục vụ') master.activityStatus = activityStatus;
+    if (!master.gender && gender) master.gender = gender;
+    if (!master.address && address) master.address = address;
+    if (!master.emergencyPhone && emergencyPhone) master.emergencyPhone = emergencyPhone;
+    if (!master.emergencyContactName && emergencyContactName) master.emergencyContactName = emergencyContactName;
+    if (!master.trainingLevel && trainingLevel) master.trainingLevel = trainingLevel;
+    if (!master.talents && talents) master.talents = talents;
+    if (!master.personalBio && personalBio) master.personalBio = personalBio;
     if (!master.busyFixed && busyFixed) master.busyFixed = busyFixed;
     if (!master.busyDates && busyDates) master.busyDates = busyDates;
     if (!canWeekday) master.canWeekday = false;
@@ -291,7 +335,12 @@ export function buildPersonDirectory(
     const rawName = String(r[2] || '').trim();
     const role = String(r[3] || 'MEMBER').trim().toUpperCase();
     const nganh = String(r[4] || 'Tất cả').trim();
-    const active = String(r[5]).toUpperCase() === 'TRUE';
+    const statusTk = String(
+      getCellByHeader(r, tkHeaderMap, 'Trang_Thai_TK', 11) || ''
+    )
+      .trim()
+      .toUpperCase();
+    const active = String(r[5]).toUpperCase() === 'TRUE' && statusTk !== 'LOCKED';
     const note = String(r[6] || '').trim();
     const explicitPersonId = String(r[7] || '').trim();
     const explicitExempt = String(r[8] || '').toUpperCase() === 'TRUE';

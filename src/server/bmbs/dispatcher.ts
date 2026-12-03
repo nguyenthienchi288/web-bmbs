@@ -37,8 +37,24 @@ import {
   handleApiChotThuQuyHangLoat,
   handleApiGhiNhanThuQuy,
   handleApiGuiNhacQuy5k,
+  handleApiLuuGiaoDichThuChi,
+  handleApiTinhLaiTongQuyThucTe,
   handleApiXoaGiaoDichQuy,
+  handleApiXoaGiaoDichThuChi,
 } from './handlers/treasury';
+import {
+  handleApiCapNhatPhanQuyenTaiKhoan,
+  handleApiDatLaiPinTaiKhoan,
+  handleApiLayDanhSachPhanQuyen,
+  handleApiTaoTaiKhoanLienKet,
+} from './handlers/permissionsAdmin';
+import {
+  handleApiDoiTrangThaiVanBan,
+  handleApiLayDanhSachVanBan,
+  handleApiLaySoLieuBaoCaoTuDong,
+  handleApiLuuVanBanHanhChinh,
+  handleApiXoaVanBanHanhChinh,
+} from './handlers/documents';
 import {
   handleApiDuyetDonXinPhep,
   handleApiGuiDonXinPhep,
@@ -95,11 +111,14 @@ export const BMBS_ACTION_HANDLERS: Record<string, BmbsHandler> = {
   apiSuaHoacThuHoiKyLuat: handleApiSuaHoacThuHoiKyLuat,
   apiXoaKyLuat: handleApiXoaKyLuat,
 
-  // 5. Quản lý Quỹ 5k
+  // 5. Quản lý Quỹ 5k & Sổ Thu - Chi Thực Tế
   apiGhiNhanThuQuy: handleApiGhiNhanThuQuy,
   apiChotThuQuyHangLoat: handleApiChotThuQuyHangLoat,
   apiXoaGiaoDichQuy: handleApiXoaGiaoDichQuy,
   apiGuiNhacQuy5k: handleApiGuiNhacQuy5k,
+  apiLuuGiaoDichThuChi: handleApiLuuGiaoDichThuChi,
+  apiXoaGiaoDichThuChi: handleApiXoaGiaoDichThuChi,
+  apiTinhLaiTongQuyThucTe: handleApiTinhLaiTongQuyThucTe,
 
   // 6. Đơn Xin Phép & Đổi ca trực
   apiGuiDonXinPhep: handleApiGuiDonXinPhep,
@@ -135,6 +154,19 @@ export const BMBS_ACTION_HANDLERS: Record<string, BmbsHandler> = {
   apiDangThongBaoDoan: handleApiDangThongBaoDoan,
   apiXacNhanDaDocThongBaoDoan: handleApiXacNhanDaDocThongBaoDoan,
   apiTaoBanSaoLuuDrive: handleApiTaoBanSaoLuuDrive,
+
+  // 11. Quản trị Phân quyền Chi tiết (2-Tier RBAC)
+  apiLayDanhSachPhanQuyen: handleApiLayDanhSachPhanQuyen,
+  apiCapNhatPhanQuyenTaiKhoan: handleApiCapNhatPhanQuyenTaiKhoan,
+  apiDatLaiPinTaiKhoan: handleApiDatLaiPinTaiKhoan,
+  apiTaoTaiKhoanLienKet: handleApiTaoTaiKhoanLienKet,
+
+  // 12. Văn bản Hành chính & Biểu mẫu A4
+  apiLayDanhSachVanBan: handleApiLayDanhSachVanBan,
+  apiLuuVanBanHanhChinh: handleApiLuuVanBanHanhChinh,
+  apiDoiTrangThaiVanBan: handleApiDoiTrangThaiVanBan,
+  apiXoaVanBanHanhChinh: handleApiXoaVanBanHanhChinh,
+  apiLaySoLieuBaoCaoTuDong: handleApiLaySoLieuBaoCaoTuDong,
 };
 
 export { handleHealthCheck };

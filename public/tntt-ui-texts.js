@@ -831,9 +831,9 @@ window.TNTT_UI_CONFIG = {
       'Đang chốt sổ Quỹ 5k hàng loạt...': 'Đang chốt sổ Quỹ 5k hàng loạt...',
       'Đang gửi lời nhắc Quỹ 5k...': 'Đang gửi lời nhắc Quỹ 5k...',
       'Đang rà soát các dòng Quỹ 5k trùng lặp theo Person_ID...':
-        'Đang rà soát các dòng Quỹ 5k trùng lặp theo Person_ID...',
+        'Đang rà soát các dòng Quỹ 5k trùng lặp',
       'Đang thực thi hợp nhất Quỹ 5k theo Master Person ID...':
-        'Đang thực thi hợp nhất Quỹ 5k theo Master Person ID...',
+        'Đang thực thi hợp nhất Quỹ 5k',
       'Đang lưu & đồng bộ Hồ sơ Trưởng...': 'Đang lưu & đồng bộ Hồ sơ Trưởng...',
       'Đang tải ảnh đại diện lên Google Drive...':
         'Đang tải ảnh đại diện lên Google Drive...',
@@ -1005,5 +1005,25 @@ window.TNTT_UI_CONFIG = {
         moTa: 'Nút điều hướng Tab Quản lý trên thanh đáy',
       },
     ],
+  },
+
+  // ==========================================================================
+  // 11. QUẢN TRỊ PHÂN QUYỀN, VĂN BẢN HÀNH CHÍNH, HỒ SƠ MỞ RỘNG & SỔ THU CHI (V4)
+  // ==========================================================================
+  '11_QUAN_TRI_VAN_BAN_HO_SO_THU_CHI': {
+    TEXTS: {
+      'Văn bản': 'Văn bản',
+      'Phân quyền': 'Phân quyền',
+      'Đóng Quỹ 5k': 'Đóng Quỹ 5k',
+      'Sổ Thu - Chi & Quỹ Thực Tế': 'Sổ Thu - Chi & Quỹ Thực Tế',
+      'Phân quyền & Tài khoản': 'Phân quyền & Tài khoản',
+      'Văn bản Hành chính TNTT': 'Văn bản Hành chính TNTT',
+      '+ Soạn Văn Bản Mới': '+ Soạn Văn Bản Mới',
+      '+ Khai báo Thu': '+ Khai báo Thu',
+      '- Khai báo Chi': '- Khai báo Chi',
+      '🔄 Tính lại & Đối soát Quỹ thực tế': '🔄 Tính lại & Đối soát Quỹ thực tế',
+      'In / Xuất PDF chuẩn A4': 'In / Xuất PDF chuẩn A4',
+      'Tải file Word (.doc)': 'Tải file Word (.doc)',
+    },
   },
 };

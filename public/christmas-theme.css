@@ -925,6 +925,7 @@ html.tntt-christmas-enabled #profileCustomizerBox > div:first-child .text-slate-
 }
 
 /* Khay phân đoạn Sub-tabs & Filter Pills */
+html.tntt-christmas-enabled #tabQuy > .grid.grid-cols-2,
 html.tntt-christmas-enabled #tabKHSH > .grid.grid-cols-2,
 html.tntt-christmas-enabled #tabKyLuat > .grid.grid-cols-2,
 html.tntt-christmas-enabled #tabThongKe > .flex.overflow-x-auto,
@@ -1431,5 +1432,129 @@ html.tntt-gsap-ready .toast-enter {
   .tntt-fairy-lights,
   .tntt-avatar-frost-cap {
     display: none !important;
+  }
+  body.v4-printing-doc #loginScreen,
+  body.v4-printing-doc #mainApp,
+  body.v4-printing-doc #v4ModalsRoot,
+  body.v4-printing-doc #toastContainer,
+  body.v4-printing-doc #loadingOverlay,
+  body.v4-printing-doc #confirmModal {
+    display: none !important;
+  }
+  body.v4-printing-doc #v4PrintA4Root {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+
+/* ============================================================================
+   12. V4 UI EXTENSIONS: PHÂN QUYỀN, VĂN BẢN A4, HỒ SƠ MỞ RỘNG & SỔ THU CHI
+   ============================================================================ */
+.v4-card {
+  background: var(--xmas-surface, #FFFFFF);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.025);
+}
+
+.v4-subcard {
+  background: var(--xmas-canvas, #F8F9FB);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 16px;
+}
+
+.v4-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 44px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #CBD5E1;
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+  flex-shrink: 0;
+  border: none;
+  padding: 2px;
+}
+
+.v4-switch.is-on {
+  background: #B4121B;
+}
+
+.v4-switch-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
+  transform: translateX(0);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.v4-switch.is-on .v4-switch-thumb {
+  transform: translateX(20px);
+}
+
+.v4-talent-chip {
+  padding: 5px 11px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background: #FFFFFF;
+  color: #334155;
+  transition: all 0.15s ease;
+}
+
+.v4-talent-chip.is-selected {
+  background: #FEF2F2;
+  border-color: #B4121B;
+  color: #B4121B;
+  font-weight: 700;
+}
+
+.v4-a4-paper {
+  width: 100%;
+  max-width: 794px;
+  margin: 0 auto;
+  background: #FFFFFF;
+  color: #111827;
+  padding: 28px 26px;
+  border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.v4-a4-paper table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+}
+
+.v4-a4-paper th,
+.v4-a4-paper td {
+  border: 1px solid #334155;
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.v4-print-a4-root {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .v4-a4-paper {
+    padding: 18px 14px;
+    font-size: 12.5px;
   }
 }

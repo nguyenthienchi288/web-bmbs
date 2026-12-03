@@ -19,6 +19,9 @@
     phanHoi: [],
     kyLuat: [],
     quanLyQuy: [],
+    soThuChi: [],
+    tongHopQuyThucTe: null,
+    vanBanHanhChinh: [],
     leaveRequests: [],
     trainingRecords: [],
     announcements: [],
@@ -448,11 +451,26 @@
       document.getElementById('boxCapPhatTaiKhoan').classList.add('hidden');
     }
 
-    // 5. Super Admin Console Tab & Reports Tab
+    // 5. Super Admin Console, Reports, Văn bản & Phân quyền Tab
     const btnSuperAdmin = document.getElementById('btnMgmtTabSuperAdmin');
     if (btnSuperAdmin) {
       if (currentUser.isAdmin) btnSuperAdmin.classList.remove('hidden');
       else btnSuperAdmin.classList.add('hidden');
+    }
+
+    const btnPermissions = document.getElementById('btnMgmtTabPermissions');
+    if (btnPermissions) {
+      if (currentUser.isAdmin || currentUser.canManagePermissions) btnPermissions.classList.remove('hidden');
+      else btnPermissions.classList.add('hidden');
+    }
+
+    const btnDocuments = document.getElementById('btnMgmtTabDocuments');
+    if (btnDocuments) {
+      if (currentUser.canManageDocuments || currentUser.isAdmin || currentUser.isBdh || currentUser.isSecretary || currentUser.isTreasurer || currentUser.role === 'TRUONG_NGANH') {
+        btnDocuments.classList.remove('hidden');
+      } else {
+        btnDocuments.classList.add('hidden');
+      }
     }
 
     const btnReports = document.getElementById('btnMgmtTabReports');
@@ -519,6 +537,9 @@
         updatePendingFeedbackBadge();
 
         refreshNotifications(false);
+        if (window.BMBS_V4 && typeof window.BMBS_V4.onDataLoaded === 'function') {
+          window.BMBS_V4.onDataLoaded(appData, currentUser);
+        }
       })
       .withFailureHandler(err => {
         hideLoading();
@@ -553,6 +574,17 @@
       currentUser.status = myMaster.status || 'Tốt';
       currentUser.diligenceScore = myMaster.diligenceScore !== undefined ? myMaster.diligenceScore : 90;
       currentUser.totalDuesPaid = myMaster.totalDuesPaid || 0;
+      currentUser.gender = myMaster.gender || currentUser.gender || '';
+      currentUser.address = myMaster.address || currentUser.address || '';
+      currentUser.emergencyPhone = myMaster.emergencyPhone || currentUser.emergencyPhone || '';
+      currentUser.emergencyContactName = myMaster.emergencyContactName || currentUser.emergencyContactName || '';
+      currentUser.trainingLevel = myMaster.trainingLevel || currentUser.trainingLevel || '';
+      currentUser.talents = myMaster.talents || currentUser.talents || '';
+      currentUser.personalBio = myMaster.personalBio || currentUser.personalBio || '';
+      if (appData.currentUserPermissions && typeof appData.currentUserPermissions === 'object') {
+        Object.assign(currentUser, appData.currentUserPermissions);
+        setupUserPermissionsUI();
+      }
 
       const headerAvatar = document.getElementById('headerLogo');
       if (headerAvatar) headerAvatar.src = currentUser.avatarUrl || LOGO_URL;
@@ -632,13 +664,17 @@
     const panels = {
       ROSTER: 'mgmtPanelRoster',
       SCHEDULE: 'mgmtPanelSchedule',
+      DOCUMENTS: 'mgmtPanelDocuments',
       REPORTS: 'mgmtPanelReports',
+      PERMISSIONS: 'mgmtPanelPermissions',
       SUPER_ADMIN: 'mgmtPanelSuperAdmin'
     };
     const btns = {
       ROSTER: 'btnMgmtTabRoster',
       SCHEDULE: 'btnMgmtTabSchedule',
+      DOCUMENTS: 'btnMgmtTabDocuments',
       REPORTS: 'btnMgmtTabReports',
+      PERMISSIONS: 'btnMgmtTabPermissions',
       SUPER_ADMIN: 'btnMgmtTabSuperAdmin'
     };
     Object.keys(panels).forEach(k => {
@@ -656,6 +692,9 @@
         }
       }
     });
+    if (window.BMBS_V4 && typeof window.BMBS_V4.onMgmtSubTabChanged === 'function') {
+      window.BMBS_V4.onMgmtSubTabChanged(mode);
+    }
   }
 
   function updatePendingFeedbackBadge() {
@@ -2919,6 +2958,9 @@
     renderProfileBusyDateChipsFromInput();
     setProfileWeekdayMode(member.canWeekday !== false);
     renderProfileAuditHistory();
+    if (window.BMBS_V4 && typeof window.BMBS_V4.onProfileRendered === 'function') {
+      window.BMBS_V4.onProfileRendered(member, currentUser);
+    }
   }
 
   function openProfileCustomizer(mode) {
@@ -3052,7 +3094,12 @@
 
   function handleSaveSelfProfileIdentity() {
     if (!currentUser) return;
+    const extPayload =
+      window.BMBS_V4 && typeof window.BMBS_V4.collectExtendedProfilePayload === 'function'
+        ? window.BMBS_V4.collectExtendedProfilePayload()
+        : {};
     const payload = {
+      ...extPayload,
       personId: currentUser.personId,
       name: currentUser.fullName,
       baptismalName: document.getElementById('selfBaptismal').value.trim(),
@@ -3070,6 +3117,37 @@
         hideLoading();
         showToast(res.message, res.success ? 'success' : 'error');
         if (res.success) {
+          if (res.updatedProfile) {
+            Object.assign(currentUser, {
+              fullName: res.updatedProfile.canonicalName || currentUser.fullName,
+              baptismalName: res.updatedProfile.baptismalName ?? currentUser.baptismalName,
+              phone: res.updatedProfile.phone ?? currentUser.phone,
+              email: res.updatedProfile.email ?? currentUser.email,
+              avatarUrl: res.updatedProfile.avatarUrl ?? currentUser.avatarUrl,
+              feastDay: res.updatedProfile.feastDay ?? currentUser.feastDay,
+              birthDate: res.updatedProfile.birthDate ?? currentUser.birthDate,
+              promiseDate: res.updatedProfile.promiseDate ?? currentUser.promiseDate,
+              catechismClass: res.updatedProfile.catechismClass ?? currentUser.catechismClass,
+              gender: res.updatedProfile.gender ?? currentUser.gender,
+              address: res.updatedProfile.address ?? currentUser.address,
+              emergencyPhone: res.updatedProfile.emergencyPhone ?? currentUser.emergencyPhone,
+              emergencyContactName: res.updatedProfile.emergencyContactName ?? currentUser.emergencyContactName,
+              trainingLevel: res.updatedProfile.trainingLevel ?? currentUser.trainingLevel,
+              talents: res.updatedProfile.talents ?? currentUser.talents,
+              personalBio: res.updatedProfile.personalBio ?? currentUser.personalBio
+            });
+            (appData.danhSach || []).forEach(d => {
+              if (d.personId === currentUser.personId) {
+                Object.assign(d, res.updatedProfile);
+              }
+            });
+            try {
+              if (localStorage.getItem(STORAGE_KEY_USER)) {
+                localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentUser));
+              }
+            } catch (e) {}
+            renderCaNhan();
+          }
           closeProfileCustomizer();
           loadAppData();
         }
@@ -4049,3 +4127,21 @@
       })
       .apiDoiMatKhau(currentUser.username, currentUser.fullName, oldPin, newPin);
   }
+
+  window.__bmbsCore = {
+    getAppData: () => appData,
+    setAppDataFields: (patch) => {
+      if (patch && typeof patch === 'object') Object.assign(appData, patch);
+    },
+    getCurrentUser: () => currentUser,
+    getDeduplicatedMasters,
+    loadAppData,
+    showToast,
+    showLoading,
+    hideLoading,
+    askConfirm,
+    switchTab,
+    switchMgmtSubTab,
+    escapeHtml,
+    formatVND,
+  };
