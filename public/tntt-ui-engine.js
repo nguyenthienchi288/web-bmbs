@@ -681,7 +681,7 @@
     var count = 12;
     for (var i = 0; i < count; i++) {
       var ratio = i / (count - 1);
-      var leftPct = (4.5 + ratio * 91).toFixed(1);
+      var leftPct = (6 + ratio * 88).toFixed(1);
       // Độ võng tự nhiên khớp theo dây SVG 3 nhịp (0..420)
       var segProgress = (ratio * 3) % 1;
       var sag = Math.sin(segProgress * Math.PI);
@@ -834,25 +834,76 @@
   function injectHeaderChristmasBadge(xmasCfg) {
     var roleBadge = document.getElementById('userRoleBadge');
     if (!roleBadge || !roleBadge.parentElement) return;
-    var badgeEl = roleBadge.parentElement.querySelector('[data-tntt-xmas-header-badge="1"]');
+    var parent = roleBadge.parentElement;
+
+    // Dọn huy hiệu pill đứng lẻ đời cũ nếu từng tồn tại ngoài row mới
+    var legacyBadge = parent.querySelector(':scope > [data-tntt-xmas-header-badge="1"]');
+    if (legacyBadge && legacyBadge.parentNode) {
+      legacyBadge.parentNode.removeChild(legacyBadge);
+    }
+
+    var rowEl = parent.querySelector('[data-tntt-xmas-header-row="1"]');
     var rawHeaderText =
       xmasCfg.headerBadgeText !== undefined
         ? xmasCfg.headerBadgeText
         : xmasCfg.headerSeasonBadge;
     var text = String(rawHeaderText || '').trim();
-    if (!text) {
-      if (badgeEl) badgeEl.style.display = 'none';
+    var showSnowControl = xmasCfg.showFloatingControl !== false;
+
+    if (!text && !showSnowControl) {
+      if (rowEl) rowEl.style.display = 'none';
       return;
     }
-    if (!badgeEl) {
-      badgeEl = document.createElement('div');
-      badgeEl.setAttribute('data-tntt-xmas-node', '1');
-      badgeEl.setAttribute('data-tntt-xmas-header-badge', '1');
-      badgeEl.className = 'tntt-xmas-header-pill';
-      roleBadge.parentElement.appendChild(badgeEl);
+
+    if (!rowEl) {
+      rowEl = document.createElement('div');
+      rowEl.setAttribute('data-tntt-xmas-node', '1');
+      rowEl.setAttribute('data-tntt-xmas-header-row', '1');
+      rowEl.className = 'tntt-xmas-header-row no-print';
+
+      var badgeBtn = document.createElement('button');
+      badgeBtn.type = 'button';
+      badgeBtn.id = 'tnttChristmasCardBtn';
+      badgeBtn.setAttribute('data-tntt-xmas-node', '1');
+      badgeBtn.setAttribute('data-tntt-xmas-header-badge', '1');
+      badgeBtn.className = 'tntt-xmas-header-pill';
+      badgeBtn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        ev.preventDefault();
+        showGreetingCard(true);
+      });
+
+      var snowBtn = document.createElement('button');
+      snowBtn.type = 'button';
+      snowBtn.id = 'tnttChristmasSnowToggleBtn';
+      snowBtn.setAttribute('data-tntt-xmas-node', '1');
+      snowBtn.className = 'tntt-xmas-header-snow-btn';
+      snowBtn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        ev.preventDefault();
+        toggleSnow();
+      });
+
+      rowEl.appendChild(badgeBtn);
+      rowEl.appendChild(snowBtn);
+      parent.appendChild(rowEl);
     }
-    badgeEl.style.display = '';
-    badgeEl.textContent = text;
+
+    rowEl.style.display = 'inline-flex';
+    var cardBtn = document.getElementById('tnttChristmasCardBtn');
+    if (cardBtn) {
+      var cardLabel = String(xmasCfg.floatingCardLabel || 'Christmas Card');
+      cardBtn.style.display = text ? 'inline-flex' : 'none';
+      cardBtn.textContent = text;
+      cardBtn.title = cardLabel;
+      cardBtn.setAttribute('aria-label', cardLabel);
+    }
+
+    var toggleBtn = document.getElementById('tnttChristmasSnowToggleBtn');
+    if (toggleBtn) {
+      toggleBtn.style.display = showSnowControl ? 'inline-flex' : 'none';
+    }
+    updateSnowToggleIcon();
   }
 
   function escapeText(str) {
@@ -1036,51 +1087,11 @@
   }
 
   function ensureFloatingControl() {
-    var xmasCfg = getChristmasConfig();
     var fab = document.getElementById('tnttChristmasFab');
-    if (xmasCfg.enabled === false || xmasCfg.showFloatingControl === false) {
-      if (fab && fab.parentNode) fab.parentNode.removeChild(fab);
-      return;
-    }
-    if (!fab) {
-      fab = document.createElement('div');
-      fab.id = 'tnttChristmasFab';
-      fab.setAttribute('data-tntt-xmas-node', '1');
-      fab.className = 'tntt-xmas-fab no-print';
-
-      var cardLabel = String(xmasCfg.floatingCardLabel || 'Christmas Card');
-      var btnReplay = document.createElement('button');
-      btnReplay.type = 'button';
-      btnReplay.id = 'tnttChristmasCardBtn';
-      btnReplay.className = 'tntt-xmas-fab-btn';
-      btnReplay.title = cardLabel;
-      btnReplay.setAttribute('aria-label', cardLabel);
-      btnReplay.textContent = '🎄';
-      btnReplay.addEventListener('click', function () {
-        showGreetingCard(true);
-      });
-
-      var btnSnow = document.createElement('button');
-      btnSnow.type = 'button';
-      btnSnow.id = 'tnttChristmasSnowToggleBtn';
-      btnSnow.className = 'tntt-xmas-fab-btn';
-      btnSnow.addEventListener('click', function () {
-        toggleSnow();
-      });
-
-      fab.appendChild(btnReplay);
-      fab.appendChild(btnSnow);
-      document.body.appendChild(fab);
-    } else {
-      var existingCardBtn = document.getElementById('tnttChristmasCardBtn');
-      if (existingCardBtn) {
-        var nextCardLabel = String(xmasCfg.floatingCardLabel || 'Christmas Card');
-        existingCardBtn.title = nextCardLabel;
-        existingCardBtn.setAttribute('aria-label', nextCardLabel);
-      }
+    if (fab && fab.parentNode) {
+      fab.parentNode.removeChild(fab);
     }
     updateSnowToggleIcon();
-    syncFloatingControlVisibility();
   }
 
   function updateSnowToggleIcon() {
@@ -1090,16 +1101,15 @@
     var label = snowUserDisabled
       ? String(xmasCfg.snowStatusOffLabel || 'Snowfall: Off')
       : String(xmasCfg.snowStatusOnLabel || 'Snowfall: On');
-    btn.textContent = snowUserDisabled ? '🚫' : '❄️';
+    btn.textContent = '❄️';
     btn.title = label;
     btn.setAttribute('aria-label', label);
-    btn.style.opacity = snowUserDisabled ? '0.6' : '1';
+    btn.classList.toggle('is-off', Boolean(snowUserDisabled));
   }
 
   function syncFloatingControlVisibility() {
     var fab = document.getElementById('tnttChristmasFab');
-    if (!fab) return;
-    fab.style.display = isMainAppVisible() ? 'flex' : 'none';
+    if (fab && fab.parentNode) fab.parentNode.removeChild(fab);
   }
 
   // ==========================================================================
@@ -1179,27 +1189,25 @@
   function wireScrollWind() {
     if (scrollWindWired) return;
     scrollWindWired = true;
-    document.addEventListener(
-      'scroll',
-      function (ev) {
-        if (!snowModeRunning || prefersReducedMotion()) return;
-        var target = ev.target;
-        var keyEl =
-          target && target.nodeType === 1 ? target : document.documentElement;
-        var currentTop =
-          keyEl === document.documentElement
-            ? window.scrollY || document.documentElement.scrollTop || 0
-            : keyEl.scrollTop || 0;
-        var prevTop = lastScrollTopMap.get(keyEl);
-        lastScrollTopMap.set(keyEl, currentTop);
-        if (prevTop === undefined) return;
-        var dy = currentTop - prevTop;
-        if (!dy) return;
-        windTargetX = Math.max(-3.0, Math.min(3.0, windTargetX + dy * 0.042));
-        windTargetY = Math.max(-1.2, Math.min(1.2, windTargetY - dy * 0.018));
-      },
-      { passive: true, capture: true }
-    );
+    var handleScrollWind = function (ev) {
+      if (!snowModeRunning || prefersReducedMotion()) return;
+      var target = ev ? ev.target : document.documentElement;
+      var keyEl =
+        target && target.nodeType === 1 ? target : document.documentElement;
+      var currentTop =
+        keyEl === document.documentElement
+          ? window.scrollY || document.documentElement.scrollTop || 0
+          : keyEl.scrollTop || 0;
+      var prevTop = lastScrollTopMap.get(keyEl);
+      lastScrollTopMap.set(keyEl, currentTop);
+      if (prevTop === undefined) return;
+      var dy = currentTop - prevTop;
+      if (!dy) return;
+      windTargetX = Math.max(-3.0, Math.min(3.0, windTargetX + dy * 0.042));
+      windTargetY = Math.max(-1.2, Math.min(1.2, windTargetY - dy * 0.018));
+    };
+    document.addEventListener('scroll', handleScrollWind, { passive: true, capture: true });
+    window.addEventListener('scroll', handleScrollWind, { passive: true });
   }
 
   function shouldSnowRunNow() {
@@ -1487,7 +1495,7 @@
       btn &&
         !btn.disabled &&
         !btn.classList.contains('absolute') &&
-        !btn.closest('#tnttChristmasFab')
+        !btn.classList.contains('tntt-xmas-header-snow-btn')
     );
   }
 
@@ -1580,8 +1588,11 @@
         var g = getGsap();
 
         if (btn.classList && btn.classList.contains('nav-item')) {
+          if (typeof window.scrollTo === 'function') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
           var mainPane = document.querySelector('#mainApp > main');
-          if (mainPane && typeof mainPane.scrollTo === 'function') {
+          if (mainPane && mainPane.scrollTop > 0 && typeof mainPane.scrollTo === 'function') {
             mainPane.scrollTo({ top: 0, behavior: 'smooth' });
           }
           var icon = btn.querySelector('i');
@@ -1608,7 +1619,7 @@
           xmasCfg.enableClickSparkles === false ||
           snowUserDisabled ||
           reduced ||
-          btn.closest('#tnttChristmasFab')
+          btn.classList.contains('tntt-xmas-header-snow-btn')
         ) {
           return;
         }
@@ -1651,28 +1662,7 @@
       { passive: true }
     );
 
-    // Ẩn viên thuốc góc dưới khi bàn phím iPhone bật lên ở ô nhập liệu
-    document.addEventListener('focusin', function (ev) {
-      if (window.innerWidth >= 768) return;
-      var t = ev.target;
-      if (!t || !t.tagName) return;
-      var tag = t.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
-        var fab = document.getElementById('tnttChristmasFab');
-        if (fab) fab.classList.add('is-input-focused');
-      }
-    });
-
-    document.addEventListener('focusout', function () {
-      window.setTimeout(function () {
-        var active = document.activeElement;
-        var tag = active && active.tagName ? active.tagName : '';
-        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
-          var fab = document.getElementById('tnttChristmasFab');
-          if (fab) fab.classList.remove('is-input-focused');
-        }
-      }, 120);
-    });
+    // Ẩn menu mở rộng không còn dùng FAB góc dưới phải
   }
 
   function syncMotionStateClasses() {

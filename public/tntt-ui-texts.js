@@ -236,7 +236,7 @@ window.TNTT_UI_CONFIG = {
 
       // 4 Thẻ thống kê đầu tab
       'Đi trễ / Ca': 'Đi trễ / Ca',
-      'Khăn quàng': '',
+      'Khăn quàng': 'Khăn quàng',
       'Nghỉ phép': 'Nghỉ phép',
       'Tông đồ (+)': 'Hy sinh(+)',
 

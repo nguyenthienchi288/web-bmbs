@@ -199,7 +199,7 @@
 
             <input type="hidden" id="khshRowIndex" value="">
 
-            <div class="grid grid-cols-3 gap-2">
+            <div class="grid grid-cols-3 gap-2 v4-khsh-meta-grid">
               <div>
                 <label class="text-[11px] font-semibold text-slate-600">Tuần</label>
                 <input id="khshTuan" type="text" placeholder="VD: TUẦN 10" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-white/50 bg-white/75 text-xs font-bold uppercase focus:bg-white focus:outline-none focus:border-blue-600">
@@ -337,20 +337,21 @@
           </div>
 
           <div id="formKyLuatBox" class="hidden bg-white/65 backdrop-blur-2xl p-4 rounded-[2rem] border border-white/45 space-y-3 shadow-[0_10px_32px_rgba(15,23,42,0.05)]">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-                <i class="fa-solid fa-clipboard-check text-blue-600"></i> Chấm Điểm Chuyên Cần & Phụng Sự
+            <div class="v4-kl-card-header flex items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5 min-w-0 truncate">
+                <i class="fa-solid fa-clipboard-check text-blue-600 shrink-0"></i>
+                <span class="truncate">Chấm Điểm Chuyên Cần & Phụng Sự</span>
               </h3>
-              <div class="flex items-center gap-1.5">
-                <button type="button" id="btnToggleKlBatchMode" onclick="toggleKlBatchMode()" class="text-[10px] bg-indigo-500/15 text-indigo-800 border border-indigo-300/60 px-2.5 py-0.5 rounded-full font-bold transition">
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="btnToggleKlBatchMode" onclick="toggleKlBatchMode()" class="text-[10px] bg-indigo-500/15 text-indigo-800 border border-indigo-300/60 px-2.5 py-1 rounded-full font-bold whitespace-nowrap transition">
                   Chọn nhiều Trưởng
                 </button>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="text-[11px] font-medium text-slate-600">Ngành / Khối</label>
+            <div class="grid grid-cols-2 gap-2 v4-date-pair-grid">
+              <div class="min-w-0">
+                <label class="text-[11px] font-medium text-slate-600 block truncate">Ngành / Khối</label>
                 <select id="klNganh" onchange="populateKyLuatMembers()" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-white/50 bg-white/75 text-xs font-semibold">
                   <option value="ALL">Tất cả Ban HT (Gồm BĐH & Admin)</option>
                   <option value="Nghĩa">Ngành Nghĩa</option>
@@ -361,8 +362,8 @@
                   <option value="Ban Điều Hành">Ban Điều Hành</option>
                 </select>
               </div>
-              <div>
-                <label class="text-[11px] font-medium text-slate-600">Ngày sinh hoạt</label>
+              <div class="min-w-0">
+                <label class="text-[11px] font-medium text-slate-600 block truncate">Ngày sinh hoạt</label>
                 <input id="klNgay" type="date" class="w-full mt-0.5 px-2.5 py-2 rounded-2xl border border-white/50 bg-white/75 text-xs font-semibold">
               </div>
             </div>
@@ -424,7 +425,7 @@
             </button>
           </div>
 
-          <div class="flex items-center justify-between gap-2 bg-white/60 backdrop-blur-2xl px-3.5 py-2.5 rounded-3xl border border-white/40 shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
+          <div class="v4-kl-filter-bar flex items-center justify-between gap-2 bg-white/60 backdrop-blur-2xl px-3.5 py-2.5 rounded-3xl border border-white/40 shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
             <div class="flex items-center gap-1.5">
               <select id="filterKlLoai" onchange="renderKyLuat()" class="text-xs font-semibold bg-white/75 border border-white/50 px-2.5 py-1.5 rounded-2xl focus:outline-none text-slate-700">
                 <option value="ALL">Tất cả mục</option>
@@ -457,9 +458,9 @@
               <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">Tự động cập nhật Lịch</span>
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="text-[10px] font-semibold text-slate-600">Loại đơn từ TNTT</label>
+            <div class="grid grid-cols-2 gap-2 v4-date-pair-grid">
+              <div class="min-w-0">
+                <label class="text-[10px] font-semibold text-slate-600 block truncate">Loại đơn từ TNTT</label>
                 <select id="lrRequestType" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-white/60 bg-white/80 text-xs font-semibold">
                   <option value="Xin phép vắng Thánh Lễ">Xin phép vắng Thánh Lễ</option>
                   <option value="Xin phép vắng dạy Giáo lý">Xin phép vắng dạy Giáo lý / Sinh hoạt</option>
@@ -468,8 +469,8 @@
                   <option value="Đổi ca trực / Nhờ dạy thay">Đổi ca trực / Nhờ Trưởng dạy thay</option>
                 </select>
               </div>
-              <div>
-                <label class="text-[10px] font-semibold text-slate-600">Ngày dự kiến</label>
+              <div class="min-w-0">
+                <label class="text-[10px] font-semibold text-slate-600 block truncate">Ngày dự kiến</label>
                 <input id="lrTargetDate" type="date" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-white/60 bg-white/80 text-xs font-semibold">
               </div>
             </div>
@@ -524,7 +525,7 @@
             <i class="fa-solid fa-coins mr-1"></i>Đóng Quỹ 5k
           </button>
           <button type="button" id="btnQuySubTabLedger" onclick="window.BMBS_V4 && window.BMBS_V4.switchQuySubTab('LEDGER')" class="py-2 px-3 rounded-full text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
-            <i class="fa-solid fa-scale-balanced mr-1"></i>Sổ Thu - Chi & Quỹ Thực Tế
+            <i class="fa-solid fa-scale-balanced mr-1"></i>Sổ Thu - Chi
           </button>
         </div>
 
@@ -689,7 +690,7 @@
                 <option value="Ban Điều Hành">Ban Điều Hành</option>
               </select>
             </div>
-            <div class="grid grid-cols-3 gap-1.5">
+            <div class="grid grid-cols-3 gap-1.5 v4-roster-filter-grid">
               <input id="searchTkName" oninput="renderThongKe()" type="text" placeholder="Tìm tên / TK / Lớp GL..." class="text-xs bg-white/75 border border-white/50 px-3 py-1.5 rounded-2xl focus:outline-none focus:bg-white focus:border-blue-500">
               <select id="filterTkCapBac" onchange="renderThongKe()" class="text-xs font-semibold bg-white/75 border border-white/50 px-2 py-1.5 rounded-2xl focus:outline-none text-slate-700">
                 <option value="ALL_ACTIVE">Trưởng đang phục vụ</option>
@@ -1023,7 +1024,7 @@
               <div class="p-3.5 rounded-3xl bg-white/65 border border-white/50 space-y-2">
                 <label class="text-xs font-bold text-slate-800 block">2. Các ngày bận đột xuất trong tháng:</label>
                 <div class="flex gap-1.5">
-                  <input id="profileBusyDatePicker" type="date" class="flex-1 px-3 py-1.5 rounded-2xl border border-white/60 bg-white/85 text-xs font-semibold focus:outline-none focus:border-blue-600">
+                  <input id="profileBusyDatePicker" type="date" class="flex-1 min-w-0 px-3 py-1.5 rounded-2xl border border-white/60 bg-white/85 text-xs font-semibold focus:outline-none focus:border-blue-600">
                   <button type="button" onclick="addProfileBusyDateFromPicker()" class="px-3.5 py-1.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shrink-0 transition">
                     + Thêm ngày bận
                   </button>

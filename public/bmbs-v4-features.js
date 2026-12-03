@@ -169,12 +169,26 @@
     );
   }
 
+  var activeModalResizeCleanup = null;
+
   function closeV4Modal() {
+    if (typeof activeModalResizeCleanup === 'function') {
+      try {
+        activeModalResizeCleanup();
+      } catch (e) {}
+      activeModalResizeCleanup = null;
+    }
     var root = document.getElementById('v4ModalsRoot');
     if (root) root.innerHTML = '';
   }
 
   function showV4Modal(innerHtml) {
+    if (typeof activeModalResizeCleanup === 'function') {
+      try {
+        activeModalResizeCleanup();
+      } catch (e) {}
+      activeModalResizeCleanup = null;
+    }
     var root = document.getElementById('v4ModalsRoot');
     if (!root) return null;
     root.innerHTML =
@@ -343,7 +357,7 @@
       '  </div>' +
       '  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
       '    <input id="v4PermSearchInput" type="text" value="' + esc(state.permKeyword) + '" placeholder="Tìm tên Thánh, Họ tên, username..." class="w-full px-3 py-2 rounded-2xl border border-slate-200 bg-white text-xs">' +
-      '    <div class="grid grid-cols-3 gap-1.5">' +
+      '    <div class="v4-perm-filters-grid grid grid-cols-3 gap-1.5">' +
       '      <select id="v4PermRoleFilter" class="px-2 py-2 rounded-2xl border border-slate-200 bg-white text-xs font-semibold">' + roleOptsHtml + '</select>' +
       '      <select id="v4PermBranchFilter" class="px-2 py-2 rounded-2xl border border-slate-200 bg-white text-xs font-semibold">' +
       '        <option value="ALL"' + (state.permBranchFilter === 'ALL' ? ' selected' : '') + '>Mọi ngành</option>' +
@@ -428,20 +442,21 @@
     }).join('');
 
     var html =
-      '<div class="bg-white w-full max-w-md rounded-[24px] p-5 space-y-3.5 max-h-[88dvh] overflow-y-auto shadow-2xl border border-slate-100">' +
-      '  <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">' +
-      '    <div>' +
-      '      <h4 class="text-sm font-extrabold text-slate-900">Cấp quyền: ' + esc(acc.fullName) + '</h4>' +
-      '      <p class="text-[11px] text-slate-500">@' + esc(acc.username) + ' • ' + esc(acc.personId || '') + '</p>' +
+      '<div class="v4-modal-panel v4-modal-flex bg-white w-full max-w-md rounded-[24px] p-4 sm:p-5 flex flex-col gap-3 shadow-2xl border border-slate-100">' +
+      '  <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 shrink-0">' +
+      '    <div class="min-w-0 pr-2">' +
+      '      <h4 class="text-sm font-extrabold text-slate-900 truncate">Cấp quyền: ' + esc(acc.fullName) + '</h4>' +
+      '      <p class="text-[11px] text-slate-500 truncate">@' + esc(acc.username) + ' • ' + esc(acc.personId || '') + '</p>' +
       '    </div>' +
-      '    <button type="button" id="v4ClosePermModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-xs flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>' +
+      '    <button type="button" id="v4ClosePermModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-xs flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>' +
       '  </div>' +
+      '  <div class="v4-modal-scroll space-y-3">' +
       '  <div class="grid grid-cols-2 gap-2">' +
-      '    <div>' +
+      '    <div class="min-w-0">' +
       '      <label class="text-[11px] font-bold text-slate-700">Vai trò chính (Role)</label>' +
       '      <select id="v4EditPermRole" class="w-full mt-1 px-3 py-2 rounded-2xl border border-slate-200 text-xs font-semibold">' + roleOptions + '</select>' +
       '    </div>' +
-      '    <div>' +
+      '    <div class="min-w-0">' +
       '      <label class="text-[11px] font-bold text-slate-700">Phạm vi quản lý</label>' +
       '      <select id="v4EditPermScope" class="w-full mt-1 px-3 py-2 rounded-2xl border border-slate-200 text-xs font-semibold">' +
       '        <option value="ALL"' + (scopeVal === 'ALL' || scopeVal === 'Tất cả' || scopeVal === 'TOAN_DOAN' ? ' selected' : '') + '>Toàn Đoàn</option>' +
@@ -453,12 +468,12 @@
       '      </select>' +
       '    </div>' +
       '  </div>' +
-      '  <div class="flex items-center justify-between p-2.5 v4-subcard">' +
-      '    <div>' +
+      '  <div class="flex items-center justify-between gap-2 p-2.5 v4-subcard">' +
+      '    <div class="min-w-0">' +
       '      <p class="text-xs font-bold text-slate-800">Trạng thái tài khoản</p>' +
       '      <p class="text-[10.5px] text-slate-500">Khóa tài khoản sẽ chặn mọi API & đăng nhập</p>' +
       '    </div>' +
-      '    <select id="v4EditPermStatus" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold">' +
+      '    <select id="v4EditPermStatus" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold shrink-0">' +
       '      <option value="ACTIVE"' + (!isLocked ? ' selected' : '') + '>Hoạt động (ACTIVE)</option>' +
       '      <option value="LOCKED"' + (isLocked ? ' selected' : '') + '>Tạm khóa (LOCKED)</option>' +
       '    </select>' +
@@ -467,7 +482,8 @@
       '    <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">7 Quyền chức năng cấp lẻ</p>' +
       switchesHtml +
       '  </div>' +
-      '  <div class="flex gap-2 pt-1">' +
+      '  </div>' +
+      '  <div class="flex gap-2 pt-1 shrink-0 border-t border-slate-100">' +
       '    <button type="button" id="v4CancelPermModal" class="flex-1 py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold">Hủy</button>' +
       '    <button type="button" id="v4SavePermModal" class="flex-1 py-2.5 rounded-2xl bg-blue-600 text-white text-xs font-bold">Lưu Phân quyền</button>' +
       '  </div>' +
@@ -526,7 +542,7 @@
     var c = core();
     if (!c) return;
     var html =
-      '<div class="bg-white w-full max-w-xs rounded-[24px] p-5 space-y-3 shadow-2xl border border-slate-100">' +
+      '<div class="v4-modal-panel bg-white w-full max-w-xs rounded-[24px] p-5 space-y-3 shadow-2xl border border-slate-100">' +
       '  <h4 class="text-sm font-extrabold text-slate-900">Đặt lại mã PIN nhanh</h4>' +
       '  <p class="text-xs text-slate-600">Tài khoản: <b>' + esc(acc.fullName) + '</b> (@' + esc(acc.username) + ')</p>' +
       '  <input id="v4NewPinInput" type="password" placeholder="Nhập PIN mới (tối thiểu 4 ký tự)..." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-xs">' +
@@ -572,7 +588,7 @@
     }).join('');
 
     var html =
-      '<div class="bg-white w-full max-w-sm rounded-[24px] p-5 space-y-3 shadow-2xl border border-slate-100">' +
+      '<div class="v4-modal-panel bg-white w-full max-w-sm rounded-[24px] p-5 space-y-3 shadow-2xl border border-slate-100">' +
       '  <div class="flex items-center justify-between border-b border-slate-100 pb-2">' +
       '    <h4 class="text-sm font-extrabold text-slate-900">Tạo tài khoản từ Nhân sự chưa có TK</h4>' +
       '    <button type="button" id="v4CloseLinkedModal" class="text-slate-400 text-xs p-1"><i class="fa-solid fa-xmark"></i></button>' +
@@ -930,32 +946,34 @@
       .join('');
 
     var html =
-      '<div class="bg-white w-full max-w-lg rounded-[24px] p-5 space-y-3 max-h-[90dvh] overflow-y-auto shadow-2xl border border-slate-100">' +
-      '  <div class="flex items-center justify-between border-b border-slate-100 pb-2">' +
-      '    <h4 class="text-sm font-extrabold text-slate-900">' + (existingDoc ? 'Chỉnh sửa Văn bản' : 'Soạn Văn bản Hành chính mới') + '</h4>' +
-      '    <button type="button" id="v4CloseDocComp" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-xs flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>' +
+      '<div class="v4-modal-panel v4-modal-flex bg-white w-full max-w-lg rounded-[24px] p-4 sm:p-5 flex flex-col gap-3 shadow-2xl border border-slate-100">' +
+      '  <div class="flex items-center justify-between border-b border-slate-100 pb-2 shrink-0">' +
+      '    <h4 class="text-sm font-extrabold text-slate-900 truncate pr-2">' + (existingDoc ? 'Chỉnh sửa Văn bản' : 'Soạn Văn bản Hành chính mới') + '</h4>' +
+      '    <button type="button" id="v4CloseDocComp" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-xs flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>' +
       '  </div>' +
+      '  <div class="v4-modal-scroll space-y-2.5">' +
       '  <datalist id="v4MemberSuggestList">' + memberDataList + '</datalist>' +
       '  <div class="grid grid-cols-2 gap-2">' +
-      '    <div><label class="text-[11px] font-bold text-slate-700">Loại biểu mẫu (7 mẫu)</label><select id="v4DocLoai" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs font-semibold">' + typeOpts + '</select></div>' +
-      '    <div><label class="text-[11px] font-bold text-slate-700">Kiểu Quốc hiệu / Tiêu đề</label><select id="v4DocHeaderStyle" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs font-semibold">' +
+      '    <div class="min-w-0"><label class="text-[11px] font-bold text-slate-700">Loại biểu mẫu (7 mẫu)</label><select id="v4DocLoai" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs font-semibold">' + typeOpts + '</select></div>' +
+      '    <div class="min-w-0"><label class="text-[11px] font-bold text-slate-700">Kiểu Quốc hiệu / Tiêu đề</label><select id="v4DocHeaderStyle" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs font-semibold">' +
       '      <option value="TNTT"' + (parsedForm.headerStyle !== 'HANH_CHINH' ? ' selected' : '') + '>Phong trào TNTT (Xứ Đoàn)</option>' +
       '      <option value="HANH_CHINH"' + (parsedForm.headerStyle === 'HANH_CHINH' ? ' selected' : '') + '>Hành chính 2 cột song song</option>' +
       '    </select></div>' +
       '  </div>' +
       '  <div><label class="text-[11px] font-bold text-slate-700">Tiêu đề văn bản *</label><input id="v4DocTieuDe" type="text" value="' + esc((existingDoc && existingDoc.tieuDe) || parsedForm.tieuDe || '') + '" placeholder="VD: Biên bản họp Ban Điều Hành tháng 12..." class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs font-semibold"></div>' +
-      '  <div class="grid grid-cols-3 gap-2">' +
-      '    <div><label class="text-[11px] font-bold text-slate-700">Ngày lập</label><input id="v4DocNgayLap" type="text" value="' + esc((existingDoc && existingDoc.ngayLap) || parsedForm.ngayLap || todayStrVN()) + '" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs"></div>' +
-      '    <div><label class="text-[11px] font-bold text-slate-700">Phạm vi</label><select id="v4DocScope" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs font-semibold">' +
+      '  <div class="v4-doc-meta-grid grid grid-cols-3 gap-2">' +
+      '    <div class="min-w-0"><label class="text-[11px] font-bold text-slate-700">Ngày lập</label><input id="v4DocNgayLap" type="text" value="' + esc((existingDoc && existingDoc.ngayLap) || parsedForm.ngayLap || todayStrVN()) + '" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs"></div>' +
+      '    <div class="min-w-0"><label class="text-[11px] font-bold text-slate-700">Phạm vi</label><select id="v4DocScope" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs font-semibold">' +
       '      <option value="TOAN_DOAN">Toàn Đoàn</option><option value="Chiên">Chiên</option><option value="Ấu">Ấu</option><option value="Thiếu">Thiếu</option><option value="Nghĩa">Nghĩa</option><option value="Hiệp">Hiệp</option>' +
       '    </select></div>' +
-      '    <div><label class="text-[11px] font-bold text-slate-700">Trạng thái</label><select id="v4DocStatus" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs font-semibold">' +
+      '    <div class="min-w-0"><label class="text-[11px] font-bold text-slate-700">Trạng thái</label><select id="v4DocStatus" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs font-semibold">' +
       '      <option value="NHAP">Bản nháp</option><option value="CHO_DUYET">Chờ duyệt</option>' +
       (user.canApproveDocuments || user.isAdmin || user.isBdh ? '<option value="DA_BAN_HANH">Ban hành ngay</option>' : '') +
       '    </select></div>' +
       '  </div>' +
       '  <div id="v4DocDynamicFields" class="space-y-2.5"></div>' +
-      '  <div class="flex gap-2 pt-1">' +
+      '  </div>' +
+      '  <div class="flex gap-2 pt-1 shrink-0 border-t border-slate-100">' +
       '    <button type="button" id="v4PreviewDraftDoc" class="px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-700 text-xs font-bold"><i class="fa-solid fa-eye mr-1"></i>Xem A4</button>' +
       '    <button type="button" id="v4SaveDocBtn" class="flex-1 py-2.5 rounded-2xl bg-blue-600 text-white text-xs font-bold">Lưu Văn Bản</button>' +
       '  </div>' +
@@ -1220,28 +1238,56 @@
     });
   }
 
+  function fitA4PreviewScale() {
+    var viewport = document.getElementById('v4A4Viewport');
+    var outer = document.getElementById('v4A4ScaleOuter');
+    var inner = document.getElementById('v4A4ScaleInner');
+    if (!viewport || !outer || !inner) return;
+    var availW = Math.max(240, viewport.clientWidth - 16);
+    var baseW = 720;
+    var scale = Math.min(1, availW / baseW);
+    inner.style.width = baseW + 'px';
+    inner.style.transform = 'scale(' + scale.toFixed(4) + ')';
+    inner.style.transformOrigin = 'top left';
+    var naturalH = inner.scrollHeight || inner.offsetHeight || 960;
+    outer.style.width = Math.floor(baseW * scale) + 'px';
+    outer.style.height = Math.ceil(naturalH * scale) + 'px';
+  }
+
   function openDocPreviewA4Modal(docObj) {
     var contentHtml = docObj.noiDungHtml || '';
     if (contentHtml.indexOf('v4-a4-paper') === -1) {
       contentHtml = '<div class="v4-a4-paper">' + renderA4HeaderBlock('TNTT', docObj.soHieuVb, docObj.ngayLap) + contentHtml + '</div>';
     }
     var html =
-      '<div class="bg-white w-full max-w-2xl rounded-[24px] p-4 sm:p-5 space-y-3 max-h-[92dvh] flex flex-col shadow-2xl border border-slate-100">' +
+      '<div class="v4-modal-panel v4-modal-flex bg-white w-full max-w-2xl rounded-[24px] p-4 sm:p-5 flex flex-col gap-3 shadow-2xl border border-slate-100">' +
       '  <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5 shrink-0">' +
       '    <div class="min-w-0">' +
       '      <h4 class="text-sm font-extrabold text-slate-900 truncate">' + esc(docObj.tieuDe || 'Xem trước A4') + '</h4>' +
-      '      <p class="text-[11px] text-slate-500">Số hiệu: ' + esc(docObj.soHieuVb || '—') + '</p>' +
+      '      <p class="text-[11px] text-slate-500 truncate">Số hiệu: ' + esc(docObj.soHieuVb || '—') + '</p>' +
       '    </div>' +
       '    <button type="button" id="v4CloseA4Preview" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-xs flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>' +
       '  </div>' +
-      '  <div class="flex-1 overflow-y-auto bg-slate-100/80 p-2 sm:p-4 rounded-2xl">' + contentHtml + '</div>' +
+      '  <div id="v4A4Viewport" class="v4-a4-viewport v4-modal-scroll flex-1 min-h-0 overflow-y-auto overflow-x-hidden bg-slate-100/80 p-2 sm:p-4 rounded-2xl">' +
+      '    <div id="v4A4ScaleOuter" class="v4-a4-scale-outer">' +
+      '      <div id="v4A4ScaleInner" class="v4-a4-scale-inner">' + contentHtml + '</div>' +
+      '    </div>' +
+      '  </div>' +
       '  <div class="flex items-center gap-2 shrink-0 pt-1">' +
-      '    <button type="button" id="v4BtnPrintA4" class="flex-1 py-2.5 rounded-2xl bg-blue-600 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1.5"></i>In / Xuất PDF chuẩn A4</button>' +
-      '    <button type="button" id="v4BtnDownloadWord" class="flex-1 py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-800 text-xs font-bold"><i class="fa-solid fa-file-word mr-1.5 text-blue-600"></i>Tải file Word (.doc)</button>' +
+      '    <button type="button" id="v4BtnPrintA4" class="flex-1 py-2.5 rounded-2xl bg-blue-600 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1.5"></i>In / Xuất PDF A4</button>' +
+      '    <button type="button" id="v4BtnDownloadWord" class="flex-1 py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-800 text-xs font-bold"><i class="fa-solid fa-file-word mr-1.5 text-blue-600"></i>Tải Word (.doc)</button>' +
       '  </div>' +
       '</div>';
 
     showV4Modal(html);
+    window.requestAnimationFrame(fitA4PreviewScale);
+    var onResize = function () {
+      fitA4PreviewScale();
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    activeModalResizeCleanup = function () {
+      window.removeEventListener('resize', onResize);
+    };
     document.getElementById('v4CloseA4Preview')?.addEventListener('click', closeV4Modal);
     document.getElementById('v4BtnPrintA4')?.addEventListener('click', function () {
       var printRoot = document.getElementById('v4PrintA4Root');
@@ -1524,7 +1570,7 @@
       '  <div class="p-3 rounded-[20px] bg-[#B4121B] text-white shadow-[0_8px_20px_rgba(180,18,27,0.22)]"><p class="text-[10.5px] font-semibold opacity-90">4. TỒN QUỸ THỰC TẾ</p><p class="text-base font-extrabold mt-1">' + fmtVND(bucket.tongQuyThucTe) + '</p></div>' +
       '</div>' +
       '<div class="v4-card p-3.5 space-y-2.5">' +
-      '  <div class="flex items-center justify-between gap-2 flex-wrap">' +
+      '  <div class="v4-ledger-row-1">' +
       '    <select id="v4LedgerScopeSelect" class="px-3 py-1.5 rounded-2xl border border-slate-200 text-xs font-bold">' +
       '      <option value="TOAN_DOAN"' + (scopeKey === 'TOAN_DOAN' ? ' selected' : '') + '>Xem: Toàn Xứ Đoàn</option>' +
       '      <option value="Chiên"' + (scopeKey === 'Chiên' ? ' selected' : '') + '>Ngành Chiên</option>' +
@@ -1533,27 +1579,27 @@
       '      <option value="Nghĩa"' + (scopeKey === 'Nghĩa' ? ' selected' : '') + '>Ngành Nghĩa</option>' +
       '      <option value="Hiệp"' + (scopeKey === 'Hiệp' ? ' selected' : '') + '>Ngành Hiệp</option>' +
       '    </select>' +
-      '    <button type="button" id="v4BtnReconcileNow" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-800"><i id="v4SpinSyncIcon" class="fa-solid fa-arrows-rotate mr-1 text-[#B4121B]"></i>🔄 Tính lại & Đối soát Quỹ thực tế</button>' +
+      '    <button type="button" id="v4BtnReconcileNow" class="v4-btn-reconcile" title="Tính lại & Đối soát Quỹ thực tế"><i id="v4SpinSyncIcon" class="fa-solid fa-arrows-rotate text-[#B4121B]"></i><span>Đối soát Quỹ</span></button>' +
       '  </div>' +
       (canManage
-        ? '<div class="grid grid-cols-3 gap-1.5">' +
-          '  <button type="button" id="v4BtnAddThu" class="py-2 rounded-2xl bg-emerald-600 text-white text-xs font-bold">+ Khai báo Thu</button>' +
-          '  <button type="button" id="v4BtnAddChi" class="py-2 rounded-2xl bg-blue-600 text-white text-xs font-bold">- Khai báo Chi</button>' +
-          '  <button type="button" id="v4BtnAddTon" class="py-2 rounded-2xl bg-white border border-slate-200 text-slate-800 text-xs font-bold">Tồn đầu / ĐC</button>' +
+        ? '<div class="v4-ledger-row-2">' +
+          '  <button type="button" id="v4BtnAddThu" class="v4-btn-thu">+ Khai báo Thu</button>' +
+          '  <button type="button" id="v4BtnAddChi" class="v4-btn-chi">- Khai báo Chi</button>' +
+          '  <button type="button" id="v4BtnAddTon" class="v4-btn-ton">Tồn đầu / ĐC</button>' +
           '</div>'
         : '') +
       (lastRec
         ? '<p class="text-[10.5px] text-slate-500">Đối soát gần nhất (' + esc(lastRec.reconciledAt) + ' • ' + esc(lastRec.reconciledBy) + '): Thực đếm <b>' + fmtVND(lastRec.actualCashCounted) + '</b> • Lệch: <b>' + fmtVND(lastRec.variance) + '</b></p>'
         : '') +
-      '  <div class="grid grid-cols-2 gap-2 pt-1">' +
-      '    <select id="v4LedgerTypeFilter" class="px-3 py-1.5 rounded-2xl border border-slate-200 text-xs font-semibold">' +
+      '  <div class="v4-ledger-row-3">' +
+      '    <select id="v4LedgerTypeFilter" class="px-2.5 py-1.5 rounded-2xl border border-slate-200 text-xs font-semibold">' +
       '      <option value="ALL"' + (state.ledgerTypeFilter === 'ALL' ? ' selected' : '') + '>Tất cả loại GD</option>' +
       '      <option value="THU"' + (state.ledgerTypeFilter === 'THU' ? ' selected' : '') + '>Khoản Thu (+)</option>' +
       '      <option value="CHI"' + (state.ledgerTypeFilter === 'CHI' ? ' selected' : '') + '>Khoản Chi (-)</option>' +
       '      <option value="TON_DAU_KY"' + (state.ledgerTypeFilter === 'TON_DAU_KY' ? ' selected' : '') + '>Tồn đầu kỳ</option>' +
       '      <option value="DIEU_CHINH"' + (state.ledgerTypeFilter === 'DIEU_CHINH' ? ' selected' : '') + '>Điều chỉnh</option>' +
       '    </select>' +
-      '    <input id="v4LedgerKeyword" type="text" value="' + esc(state.ledgerKeyword) + '" placeholder="Tìm nội dung, người nộp..." class="px-3 py-1.5 rounded-2xl border border-slate-200 text-xs">' +
+      '    <input id="v4LedgerKeyword" type="text" value="' + esc(state.ledgerKeyword) + '" placeholder="Tìm nội dung, người..." class="px-3 py-1.5 rounded-2xl border border-slate-200 text-xs">' +
       '  </div>' +
       '</div>' +
       '<div class="space-y-2.5">' + (txCards || '<div class="v4-card p-6 text-center text-xs text-slate-400">Chưa có giao dịch Thu - Chi nào khớp bộ lọc.</div>') + '</div>';
@@ -1650,19 +1696,20 @@
     var defaultScope = existingTx ? existingTx.phamViNganh : canAll ? 'TOAN_DOAN' : user.nganh || 'Chiên';
 
     var html =
-      '<div class="bg-white w-full max-w-sm rounded-[24px] p-5 space-y-3 shadow-2xl border border-slate-100">' +
-      '  <div class="flex items-center justify-between border-b border-slate-100 pb-2">' +
+      '<div class="v4-modal-panel v4-modal-flex bg-white w-full max-w-sm rounded-[24px] p-4 sm:p-5 flex flex-col gap-3 shadow-2xl border border-slate-100">' +
+      '  <div class="flex items-center justify-between border-b border-slate-100 pb-2 shrink-0">' +
       '    <h4 class="text-sm font-extrabold text-slate-900">' + (existingTx ? 'Chỉnh sửa Khoản Thu/Chi' : 'Khai báo Sổ Thu - Chi') + '</h4>' +
       '    <button type="button" id="v4CloseTxModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-xs flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>' +
       '  </div>' +
+      '  <div class="v4-modal-scroll space-y-2.5">' +
       '  <div class="grid grid-cols-2 gap-2">' +
-      '    <div><label class="text-[11px] font-bold text-slate-700">Loại giao dịch</label><select id="v4TxLoai" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs font-semibold">' +
+      '    <div class="min-w-0"><label class="text-[11px] font-bold text-slate-700">Loại giao dịch</label><select id="v4TxLoai" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs font-semibold">' +
       '      <option value="THU"' + (loaiGd === 'THU' ? ' selected' : '') + '>Khoản Thu (+)</option>' +
       '      <option value="CHI"' + (loaiGd === 'CHI' ? ' selected' : '') + '>Khoản Chi (-)</option>' +
       '      <option value="TON_DAU_KY"' + (loaiGd === 'TON_DAU_KY' ? ' selected' : '') + '>Tồn đầu kỳ</option>' +
       '      <option value="DIEU_CHINH"' + (loaiGd === 'DIEU_CHINH' ? ' selected' : '') + '>Điều chỉnh (+/-)</option>' +
       '    </select></div>' +
-      '    <div><label class="text-[11px] font-bold text-slate-700">Phạm vi</label><select id="v4TxScope" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs font-semibold"' + (!canAll ? ' disabled' : '') + '>' +
+      '    <div class="min-w-0"><label class="text-[11px] font-bold text-slate-700">Phạm vi</label><select id="v4TxScope" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs font-semibold"' + (!canAll ? ' disabled' : '') + '>' +
       '      <option value="TOAN_DOAN"' + (defaultScope === 'TOAN_DOAN' ? ' selected' : '') + '>Toàn Xứ Đoàn</option>' +
       '      <option value="Chiên"' + (defaultScope === 'Chiên' ? ' selected' : '') + '>Ngành Chiên</option>' +
       '      <option value="Ấu"' + (defaultScope === 'Ấu' ? ' selected' : '') + '>Ngành Ấu</option>' +
@@ -1672,8 +1719,8 @@
       '    </select></div>' +
       '  </div>' +
       '  <div class="grid grid-cols-2 gap-2">' +
-      '    <div><label class="text-[11px] font-bold text-slate-700">Ngày GD</label><input id="v4TxNgay" value="' + esc((existingTx && existingTx.ngayGd) || todayStrVN()) + '" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs"></div>' +
-      '    <div><label class="text-[11px] font-bold text-slate-700">Danh mục</label><input id="v4TxDanhMuc" value="' + esc((existingTx && existingTx.danhMuc) || (loaiGd === 'CHI' ? 'Chi sinh hoạt' : 'Tài trợ / Ủng hộ')) + '" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs"></div>' +
+      '    <div class="min-w-0"><label class="text-[11px] font-bold text-slate-700">Ngày GD</label><input id="v4TxNgay" value="' + esc((existingTx && existingTx.ngayGd) || todayStrVN()) + '" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs"></div>' +
+      '    <div class="min-w-0"><label class="text-[11px] font-bold text-slate-700">Danh mục</label><input id="v4TxDanhMuc" value="' + esc((existingTx && existingTx.danhMuc) || (loaiGd === 'CHI' ? 'Chi sinh hoạt' : 'Tài trợ / Ủng hộ')) + '" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs"></div>' +
       '  </div>' +
       '  <div><label class="text-[11px] font-bold text-slate-700">Số tiền (VNĐ) *</label><input id="v4TxSoTien" type="number" value="' + (existingTx ? existingTx.soTien : '') + '" placeholder="VD: 250000" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-slate-200 text-xs font-extrabold"></div>' +
       '  <p id="v4TxAmountWords" class="text-[11px] italic font-semibold text-rose-700">' + (existingTx ? esc(docSoTienTiengViet(existingTx.soTien)) : 'Nhập số tiền...') + '</p>' +
@@ -1683,7 +1730,8 @@
       (!existingTx
         ? '<label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer"><input id="v4TxAutoVoucher" type="checkbox" checked class="rounded"><span>Tự động lập Phiếu Thu / Phiếu Chi bên kho Văn bản</span></label>'
         : '') +
-      '  <div class="flex gap-2 pt-1"><button type="button" id="v4CancelTxModal" class="flex-1 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs font-semibold">Hủy</button><button type="button" id="v4SaveTxModal" class="flex-1 py-2.5 rounded-2xl bg-blue-600 text-white text-xs font-bold">Lưu Giao Dịch</button></div>' +
+      '  </div>' +
+      '  <div class="flex gap-2 pt-1 shrink-0 border-t border-slate-100"><button type="button" id="v4CancelTxModal" class="flex-1 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs font-semibold">Hủy</button><button type="button" id="v4SaveTxModal" class="flex-1 py-2.5 rounded-2xl bg-blue-600 text-white text-xs font-bold">Lưu Giao Dịch</button></div>' +
       '</div>';
 
     showV4Modal(html);
@@ -1735,7 +1783,7 @@
     if (!c) return;
     var scope = state.ledgerScopeFilter || 'TOAN_DOAN';
     var html =
-      '<div class="bg-white w-full max-w-sm rounded-[24px] p-5 space-y-3 shadow-2xl border border-slate-100">' +
+      '<div class="v4-modal-panel bg-white w-full max-w-sm rounded-[24px] p-5 space-y-3 shadow-2xl border border-slate-100">' +
       '  <div class="flex items-center justify-between border-b border-slate-100 pb-2">' +
       '    <h4 class="text-sm font-extrabold text-slate-900">Tính lại & Đối soát Quỹ thực tế</h4>' +
       '    <button type="button" id="v4CloseRecModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-xs flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>' +
