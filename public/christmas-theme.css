@@ -1352,6 +1352,7 @@ html.tntt-christmas-enabled #clearSearchBtn {
    ============================================================================ */
 html.tntt-christmas-enabled [id$="Modal"],
 html.tntt-christmas-enabled #v4ActiveModal,
+html.tntt-christmas-enabled #v4PreviewOverlayModal,
 html.tntt-christmas-enabled #confirmModal {
   background-color: rgba(15, 23, 42, 0.34) !important;
   backdrop-filter: blur(8px);
@@ -1360,6 +1361,7 @@ html.tntt-christmas-enabled #confirmModal {
 
 html.tntt-christmas-enabled [id$="Modal"] > div,
 html.tntt-christmas-enabled #v4ActiveModal > div,
+html.tntt-christmas-enabled #v4PreviewOverlayModal > div,
 html.tntt-christmas-enabled #confirmModal > div {
   border-radius: 24px !important;
   max-height: calc(100dvh - 24px) !important;
@@ -1369,6 +1371,7 @@ html.tntt-christmas-enabled #confirmModal > div {
 }
 
 html.tntt-christmas-enabled #v4ActiveModal > .v4-modal-flex,
+html.tntt-christmas-enabled #v4PreviewOverlayModal > .v4-modal-flex,
 html.tntt-christmas-enabled #notificationCenterModal > div,
 html.tntt-christmas-enabled #mergeDuesPreviewModal > div {
   overflow: hidden !important;
@@ -1561,6 +1564,10 @@ html.tntt-gsap-ready .toast-enter {
 }
 
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 20mm 20mm 20mm 25mm;
+  }
   html.tntt-christmas-enabled,
   html.tntt-christmas-enabled body,
   html.tntt-christmas-enabled #mainApp:not(.hidden),
@@ -1570,13 +1577,14 @@ html.tntt-gsap-ready .toast-enter {
     overflow: visible !important;
     background: #ffffff !important;
     background-image: none !important;
-    color: #18181B !important;
+    color: #000000 !important;
   }
   .tntt-xmas-canvas,
   .tntt-xmas-fab,
   .tntt-sparkle-layer,
   .tntt-xmas-greeting-backdrop,
   .tntt-xmas-header-pill,
+  .tntt-xmas-header-row,
   .tntt-fairy-lights,
   .tntt-avatar-frost-cap {
     display: none !important;
@@ -1597,6 +1605,21 @@ html.tntt-gsap-ready .toast-enter {
     padding: 0 !important;
     background: #ffffff !important;
     color: #000000 !important;
+  }
+  body.v4-printing-doc .v4-a4-paper {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-family: 'Times New Roman', Times, serif !important;
+    font-size: 13pt !important;
+    line-height: 1.35 !important;
+    color: #000000 !important;
+  }
+  body.v4-printing-doc .v4-a4-sig-block {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 }
 
@@ -1672,28 +1695,57 @@ html.tntt-gsap-ready .toast-enter {
   max-width: 794px;
   margin: 0 auto;
   background: #FFFFFF;
-  color: #111827;
+  color: #000000;
   padding: 28px 26px;
   border-radius: 14px;
   border: 1px solid rgba(15, 23, 42, 0.08);
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
   font-family: 'Times New Roman', Times, serif;
-  font-size: 13.5px;
-  line-height: 1.55;
+  font-size: 13pt;
+  line-height: 1.35;
 }
 
-.v4-a4-paper table {
+.v4-a4-paper p {
+  margin: 3px 0;
+}
+
+.v4-a4-paper table.v4-a4-table {
   width: 100%;
   border-collapse: collapse;
-  margin: 10px 0;
+  margin: 8px 0;
 }
 
-.v4-a4-paper th,
-.v4-a4-paper td {
-  border: 1px solid #334155;
-  padding: 6px 8px;
+.v4-a4-paper table.v4-a4-table th,
+.v4-a4-paper table.v4-a4-table td {
+  border: 1px solid #000000;
+  padding: 5px 7px;
   text-align: left;
   vertical-align: top;
+  font-size: 12pt;
+}
+
+.v4-a4-paper table.v4-a4-no-border,
+.v4-a4-paper table.v4-a4-no-border td,
+.v4-a4-paper table.v4-a4-no-border th,
+.v4-a4-paper table.v4-a4-sig-table,
+.v4-a4-paper table.v4-a4-sig-table td,
+.v4-a4-paper table.v4-a4-sig-table th {
+  border: none !important;
+}
+
+.v4-a4-sig-block {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.v4-a4-dotted-line {
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 12pt;
+  line-height: 1.65;
+  color: #1E293B;
+  white-space: nowrap;
+  overflow: hidden;
+  letter-spacing: 0.4px;
 }
 
 .v4-print-a4-root {
@@ -1714,8 +1766,9 @@ html.tntt-gsap-ready .toast-enter {
 .v4-a4-scale-inner .v4-a4-paper {
   width: 720px !important;
   max-width: none !important;
-  padding: 30px 32px !important;
-  font-size: 13.5px !important;
+  padding: 28px 30px !important;
+  font-size: 13pt !important;
+  line-height: 1.35 !important;
 }
 
 /* Sổ Thu - Chi 3 hàng cân đối & màu sắc chuẩn Tài chính */

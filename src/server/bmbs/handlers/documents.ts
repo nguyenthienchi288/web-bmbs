@@ -128,7 +128,7 @@ export async function createLinkedVoucherDocument(params: {
     params.ngayLap || todayVN(),
     params.phamViNganh || 'TOAN_DOAN',
     'DA_BAN_HANH',
-    JSON.stringify(params.formJson || {}).slice(0, 12000),
+    JSON.stringify(params.formJson || {}).slice(0, 45000),
     sanitizeHtmlBasic(params.noiDungHtml),
     params.lienKetRefId,
     params.actor.fullName,
@@ -258,7 +258,7 @@ export async function handleApiLuuVanBanHanhChinh(
             ngayLap,
             phamViNganh,
             safeStatus,
-            formJsonStr.slice(0, 12000),
+            formJsonStr.slice(0, 45000),
             safeHtml,
             lienKetRefId,
             String(getCellByHeader(existing, docHeaderMap, 'Nguoi_Lap', 10) || actor!.fullName),
@@ -300,7 +300,7 @@ export async function handleApiLuuVanBanHanhChinh(
     ngayLap,
     phamViNganh,
     safeStatus,
-    formJsonStr.slice(0, 12000),
+    formJsonStr.slice(0, 45000),
     safeHtml,
     lienKetRefId,
     actor!.fullName,
@@ -461,7 +461,60 @@ export async function handleApiLaySoLieuBaoCaoTuDong(
 
   const lichRows = (freshData.LICH || []).slice(1);
   const doneOnTime = lichRows.filter((r) => String(r[7] || '').trim() === 'Đúng giờ').length;
-  const khshCount = (freshData.KH_SINH_HOAT || []).slice(1).length;
+  const khshRows = (freshData.KH_SINH_HOAT || []).slice(1);
+  const khshCount = khshRows.length;
+
+  const khshByBranch: Record<string, { total: number; onTime: number; late: number }> = {
+    Chiên: { total: 0, onTime: 0, late: 0 },
+    Ấu: { total: 0, onTime: 0, late: 0 },
+    Thiếu: { total: 0, onTime: 0, late: 0 },
+    Nghĩa: { total: 0, onTime: 0, late: 0 },
+  };
+  khshRows.forEach((r) => {
+    const ng = String(r[4] || '').trim();
+    const bucketKey = Object.keys(khshByBranch).find((k) => ng.includes(k));
+    if (!bucketKey) return;
+    khshByBranch[bucketKey].total += 1;
+    const flag = normalizeCompare(r[14] || 'Đúng hạn');
+    if (flag.includes('tre')) khshByBranch[bucketKey].late += 1;
+    else khshByBranch[bucketKey].onTime += 1;
+  });
+
+  const quyRows = (freshData.QUAN_LY_QUY || []).slice(1);
+  let cashTotal = 0;
+  let transferTotal = 0;
+  let paidCount = 0;
+  quyRows.forEach((r) => {
+    if (String(r[6] || '').trim().toUpperCase() !== 'PAID') return;
+    const amt = Number(r[5] || 0);
+    if (!Number.isFinite(amt) || amt <= 0) return;
+    paidCount += 1;
+    const methodNorm = normalizeCompare(r[7] || 'Cash');
+    if (methodNorm.includes('transfer') || methodNorm.includes('chuyen') || methodNorm.includes('momo')) {
+      transferTotal += amt;
+    } else {
+      cashTotal += amt;
+    }
+  });
+
+  const recentShiftIssues = (freshData.KY_LUAT || [])
+    .slice(1)
+    .filter((r) => {
+      const status = String(r[11] || 'ACTIVE').trim().toUpperCase();
+      if (status === 'REVERTED') return false;
+      const loaiNorm = normalizeCompare(r[5] || '');
+      return loaiNorm.includes('tre') || loaiNorm.includes('vang') || loaiNorm.includes('bo ca');
+    })
+    .slice(-8)
+    .reverse()
+    .map((r) => ({
+      ngay: String(r[2] || '').trim(),
+      name: String(r[3] || '').trim(),
+      nganh: String(r[4] || '').trim(),
+      loai: String(r[5] || '').trim(),
+      lyDo: String(r[6] || '').trim(),
+    }));
+
   const treasury = computeActualTreasurySummary(
     freshData.QUAN_LY_QUY || [],
     freshData.SO_THU_CHI || [],
@@ -481,6 +534,9 @@ export async function handleApiLaySoLieuBaoCaoTuDong(
       totalCurrentShifts: lichRows.length,
       shiftsOnTime: doneOnTime,
       totalKhshSubmitted: khshCount,
+      khshByBranch,
+      duesBreakdown: { cashTotal, transferTotal, paidCount },
+      recentShiftIssues,
       treasuryToanDoan: treasury.toanDoan,
     },
   });

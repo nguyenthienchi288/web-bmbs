@@ -10,6 +10,7 @@ function computeBmbsAssetVersion(): string {
       "package.json",
       "public/bmbs-body.html",
       "public/bmbs-app.js",
+      "public/bmbs-v4-docs.js",
       "public/bmbs-v4-features.js",
       "public/tntt-ui-texts.js",
       "public/tntt-ui-engine.js",

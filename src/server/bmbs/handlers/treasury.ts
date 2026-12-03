@@ -357,16 +357,35 @@ function buildVoucherPreviewHtml(params: {
   soTien: number;
   soTienChu: string;
   nguoiLap: string;
+  chungTuKemTheo?: string;
+  paymentMethod?: string;
 }): string {
   const isThu = params.loaiVb === 'PHIEU_THU';
-  return `<div class="v4-a4-voucher">
-    <h2 style="text-align:center;margin:0 0 6px;">${isThu ? 'PHIẾU THU' : 'PHIẾU CHI'}</h2>
-    <p style="text-align:center;margin:0 0 12px;font-style:italic;">Ngày ${params.ngayGd}</p>
+  const isTransfer = String(params.paymentMethod || '').toUpperCase().includes('CHUYEN');
+  const scopeLabel =
+    params.phamViNganh === 'TOAN_DOAN' ? 'Toàn Xứ Đoàn' : `Ngành ${params.phamViNganh}`;
+  return `<div class="v4-a4-paper v4-a4-voucher">
+    <div style="text-align:center;line-height:1.35;">
+      <div style="font-size:12pt;font-weight:700;text-transform:uppercase;">PHONG TRÀO THIẾU NHI THÁNH THỂ VIỆT NAM</div>
+      <div style="font-size:13pt;font-weight:700;text-transform:uppercase;">XỨ ĐOÀN LÒNG CHÚA THƯƠNG XÓT – GIÁO XỨ BẾN SIÊU</div>
+      <div style="margin:2px 0;">***</div>
+    </div>
+    <p style="text-align:right;font-style:italic;margin:6px 0 8px;">Bến Siêu, ngày ${params.ngayGd}</p>
+    <h2 style="text-align:center;font-size:15pt;font-weight:700;text-transform:uppercase;margin:6px 0 12px;">${isThu ? 'PHIẾU THU QUỸ XỨ ĐOÀN' : 'PHIẾU CHI QUỸ XỨ ĐOÀN'}</h2>
+    <p><strong>Hình thức thanh toán:</strong> Tiền mặt ${!isTransfer ? '☑' : '□'} &nbsp;&nbsp;|&nbsp;&nbsp; Chuyển khoản ${isTransfer ? '☑' : '□'}</p>
+    <p><strong>Ngành / Ban liên quan:</strong> ${scopeLabel}</p>
     <p><strong>${isThu ? 'Họ và tên người nộp tiền' : 'Họ và tên người nhận tiền'}:</strong> ${params.nguoiNopNhan}</p>
-    <p><strong>Đơn vị / Phạm vi:</strong> ${params.phamViNganh === 'TOAN_DOAN' ? 'Toàn Xứ Đoàn' : `Ngành ${params.phamViNganh}`}</p>
     <p><strong>Lý do ${isThu ? 'thu' : 'chi'}:</strong> ${params.noiDung}</p>
-    <p><strong>Số tiền:</strong> ${params.soTien.toLocaleString('vi-VN')} đ</p>
-    <p><strong>Bằng chữ:</strong> <em>${params.soTienChu}</em></p>
+    <p><strong>Số tiền:</strong> <b>${params.soTien.toLocaleString('vi-VN')} VNĐ</b></p>
+    <p><strong>Viết bằng chữ:</strong> <em>${params.soTienChu}</em></p>
+    <p><strong>Chứng từ kèm theo:</strong> ${params.chungTuKemTheo || 'Không có'}</p>
+    <table class="v4-a4-sig-table" style="width:100%;border:none;border-collapse:collapse;margin-top:22px;">
+      <tr>
+        <td style="border:none;text-align:center;width:33.3%;vertical-align:top;"><b>TM. BAN ĐIỀU HÀNH</b><br/><i>(Ký, ghi rõ họ tên)</i><br/><br/><br/><b>Maria Huỳnh Thị Ngọc Linh</b></td>
+        <td style="border:none;text-align:center;width:33.3%;vertical-align:top;"><b>THỦ QUỸ / NGƯỜI LẬP</b><br/><i>(Ký, ghi rõ họ tên)</i><br/><br/><br/><b>${params.nguoiLap || 'Maria Nguyễn Thị Minh Thùy'}</b></td>
+        <td style="border:none;text-align:center;width:33.4%;vertical-align:top;"><b>${isThu ? 'NGƯỜI NỘP TIỀN' : 'NGƯỜI NHẬN TIỀN'}</b><br/><i>(Ký, ghi rõ họ tên)</i><br/><br/><br/><b>${params.nguoiNopNhan}</b></td>
+      </tr>
+    </table>
   </div>`;
 }
 
@@ -452,6 +471,7 @@ export async function handleApiLuuGiaoDichThuChi(
     if (payload?.autoCreateVoucher && (rawType === 'THU' || rawType === 'CHI')) {
       const loaiVb = rawType === 'THU' ? 'PHIEU_THU' : 'PHIEU_CHI';
       const soTienChu = docSoTienTiengViet(normalizedAmount);
+      const paymentMethod = String(payload?.paymentMethod || 'TIEN_MAT').trim().toUpperCase();
       linkedDoc = await createLinkedVoucherDocument({
         existingDocRows: allData.VAN_BAN_HANH_CHINH || [],
         loaiVb,
@@ -460,8 +480,10 @@ export async function handleApiLuuGiaoDichThuChi(
         phamViNganh,
         formJson: {
           templateType: loaiVb,
+          headerStyle: 'NOI_BO',
           ngayLap: ngayGd,
           phamViNganh,
+          paymentMethod,
           nguoiNopNhan,
           danhMuc,
           noiDung: noiDungLyDo,
@@ -479,6 +501,8 @@ export async function handleApiLuuGiaoDichThuChi(
           soTien: normalizedAmount,
           soTienChu,
           nguoiLap: actor!.fullName,
+          chungTuKemTheo: chungTuGhiChu,
+          paymentMethod,
         }),
         lienKetRefId: txId,
         actor: actor!,

@@ -244,26 +244,44 @@ export default function BmbsAppPage() {
         win.__bmbsOnloadRan = true;
         win.onload();
       }
-      if (!win.__bmbsV4ScriptInjected && !document.getElementById('bmbs-v4-features-script')) {
-        win.__bmbsV4ScriptInjected = true;
-        const v4Script = document.createElement('script');
-        v4Script.id = 'bmbs-v4-features-script';
-        v4Script.dataset.bmbsV4 = '1';
-        v4Script.src = `/bmbs-v4-features.js${versionSuffix}`;
-        v4Script.onload = () => {
-          if (win.BMBS_V4 && typeof win.BMBS_V4.init === 'function') {
-            win.BMBS_V4.init();
-          }
-          if (win.TNTT_UI_ENGINE && typeof win.TNTT_UI_ENGINE.reapply === 'function') {
-            win.TNTT_UI_ENGINE.reapply();
-          }
+      const loadV4Features = () => {
+        if (!win.__bmbsV4ScriptInjected && !document.getElementById('bmbs-v4-features-script')) {
+          win.__bmbsV4ScriptInjected = true;
+          const v4Script = document.createElement('script');
+          v4Script.id = 'bmbs-v4-features-script';
+          v4Script.dataset.bmbsV4 = '1';
+          v4Script.src = `/bmbs-v4-features.js${versionSuffix}`;
+          v4Script.onload = () => {
+            if (win.BMBS_V4 && typeof win.BMBS_V4.init === 'function') {
+              win.BMBS_V4.init();
+            }
+            if (win.TNTT_UI_ENGINE && typeof win.TNTT_UI_ENGINE.reapply === 'function') {
+              win.TNTT_UI_ENGINE.reapply();
+            }
+          };
+          v4Script.onerror = (err) => {
+            console.error('Failed to load BMBS v4 features script:', err);
+          };
+          document.body.appendChild(v4Script);
+        } else if (win.BMBS_V4 && typeof win.BMBS_V4.init === 'function') {
+          win.BMBS_V4.init();
+        }
+      };
+
+      if (!win.__bmbsV4DocsScriptInjected && !document.getElementById('bmbs-v4-docs-script')) {
+        win.__bmbsV4DocsScriptInjected = true;
+        const docsScript = document.createElement('script');
+        docsScript.id = 'bmbs-v4-docs-script';
+        docsScript.dataset.bmbsV4Docs = '1';
+        docsScript.src = `/bmbs-v4-docs.js${versionSuffix}`;
+        docsScript.onload = loadV4Features;
+        docsScript.onerror = (err) => {
+          console.error('Failed to load BMBS v4 docs script:', err);
+          loadV4Features();
         };
-        v4Script.onerror = (err) => {
-          console.error('Failed to load BMBS v4 features script:', err);
-        };
-        document.body.appendChild(v4Script);
-      } else if (win.BMBS_V4 && typeof win.BMBS_V4.init === 'function') {
-        win.BMBS_V4.init();
+        document.body.appendChild(docsScript);
+      } else {
+        loadV4Features();
       }
       if (win.TNTT_UI_ENGINE && typeof win.TNTT_UI_ENGINE.reapply === 'function') {
         win.TNTT_UI_ENGINE.reapply();
