@@ -253,7 +253,7 @@ window.TNTT_UI_CONFIG = {
       'Ban Điều Hành': 'Ban Điều Hành',
       'Ngày sinh hoạt': 'Ngày sinh hoạt',
       'Trưởng (đã gộp theo Person_ID, bao gồm cả tài khoản Admin)':
-        'Trưởng (đã gộp theo Person_ID, bao gồm cả tài khoản Admin)',
+        'Chọn Huynh trưởng / Dự trưởng',
       'Chấm hàng loạt sau Chúa Nhật (Chọn nhiều Trưởng):':
         'Chấm hàng loạt sau Chúa Nhật (Chọn nhiều Trưởng):',
       'Chọn / Bỏ hết': 'Chọn / Bỏ hết',
@@ -333,6 +333,9 @@ window.TNTT_UI_CONFIG = {
   // ==========================================================================
   '6_TAB_QUY_5K': {
     TEXTS: {
+      'Sổ Quỹ Cá Nhân (Person_ID) • ': 'Sổ Quỹ Cá Nhân • ',
+      'SỔ QUỸ CÁ NHÂN (PERSON_ID) • 5.000Đ/TUẦN':
+        'SỔ QUỸ CÁ NHÂN • 5.000Đ/TUẦN',
       'Sổ Thu Quỹ 5k (1 Trưởng = 1 Suất Duy Nhất)':
         'Sổ Thu Quỹ 5k ',
       'Đã khử trùng lặp theo Master Person ID': 'Đã khử trùng lặp theo ID',
@@ -1012,18 +1015,54 @@ window.TNTT_UI_CONFIG = {
   // ==========================================================================
   '11_QUAN_TRI_VAN_BAN_HO_SO_THU_CHI': {
     TEXTS: {
+      // Tab con & Lối tắt Văn bản
       'Văn bản': 'Văn bản',
       'Phân quyền': 'Phân quyền',
+      'Mở kho VB': 'Mở kho VB',
       'Đóng Quỹ 5k': 'Đóng Quỹ 5k',
-      'Sổ Thu - Chi & Quỹ Thực Tế': 'Sổ Thu - Chi & Quỹ Thực Tế',
-      'Phân quyền & Tài khoản': 'Phân quyền & Tài khoản',
-      'Văn bản Hành chính TNTT': 'Văn bản Hành chính TNTT',
-      '+ Soạn Văn Bản Mới': '+ Soạn Văn Bản Mới',
+      'Sổ Thu - Chi': 'Sổ Thu - Chi',
+      'Sổ Thu - Chi & Quỹ Thực Tế': 'Sổ Thu - Chi',
+      'Đối soát Quỹ': 'Đối soát Quỹ',
+
+      // Sổ Thu - Chi & Thống kê Quỹ Thực Tế
+      '1. Tổng Thu Quỹ 5k': '1. Tổng Thu Quỹ 5k',
+      '2. Tồn Đầu & Thu Khác': '2. Tồn Đầu & Thu Khác',
+      '3. Tổng Đã Chi': '3. Tổng Đã Chi',
+      '4. TỒN QUỸ THỰC TẾ': '4. TỒN QUỸ THỰC TẾ',
       '+ Khai báo Thu': '+ Khai báo Thu',
       '- Khai báo Chi': '- Khai báo Chi',
-      '🔄 Tính lại & Đối soát Quỹ thực tế': '🔄 Tính lại & Đối soát Quỹ thực tế',
-      'In / Xuất PDF chuẩn A4': 'In / Xuất PDF chuẩn A4',
-      'Tải file Word (.doc)': 'Tải file Word (.doc)',
+      'Tồn đầu / ĐC': 'Tồn đầu / ĐC',
+      'Tính lại & Đối soát Quỹ thực tế': 'Tính lại & Đối soát Quỹ thực tế',
+
+      // Phân quyền & Tài khoản
+      'Phân quyền & Tài khoản': 'Phân quyền & Tài khoản',
+      '+ Tạo TK liên kết': '+ Tạo TK liên kết',
+      'Cấp quyền': 'Cấp quyền',
+
+      // Kho Văn bản Hành chính TNTT
+      'Văn bản Hành chính TNTT': 'Văn bản Hành chính TNTT',
+      'Văn bản Hành chính & Mục vụ TNTT': 'Văn bản Hành chính & Mục vụ TNTT',
+      '⚙️ Mặc định': '⚙️ Mặc định',
+      '+ Soạn Văn Bản': '+ Soạn Văn Bản',
+      '+ Soạn Văn Bản Mới': '+ Soạn Văn Bản',
+      'Mẫu nhanh:': 'Mẫu nhanh:',
+      'Biên bản họp BĐH': 'Biên bản họp BĐH',
+      'Xem & In A4': 'Xem & In A4',
+      'In / Xuất PDF A4': 'In / Xuất PDF A4',
+      'In / Xuất PDF chuẩn A4': 'In / Xuất PDF A4',
+      'Tải Word (.doc)': 'Tải Word (.doc)',
+      'Tải file Word (.doc)': 'Tải Word (.doc)',
+
+      // Hồ sơ Cá nhân Mở rộng (Tab Cá nhân)
+      'Mức độ hoàn thiện hồ sơ Huynh trưởng':
+        'Mức độ hoàn thiện hồ sơ Huynh trưởng',
+      'Liên hệ & Khẩn cấp': 'Liên hệ & Khẩn cấp',
+      'LIÊN HỆ & KHẨN CẤP': 'LIÊN HỆ & KHẨN CẤP',
+      'Hành trình TNTT & Năng khiếu': 'Hành trình TNTT & Năng khiếu',
+      'TÊN THÁNH & BỔN MẠNG': 'TÊN THÁNH & BỔN MẠNG',
+      'LỚP GIÁO LÝ PHỤ TRÁCH': 'LỚP GIÁO LÝ PHỤ TRÁCH',
+      'SĐT & NGÀY TUYÊN HỨA': 'SĐT & NGÀY TUYÊN HỨA',
+      'CHẾ ĐỘ TRỰC': 'CHẾ ĐỘ TRỰC',
     },
   },
 };

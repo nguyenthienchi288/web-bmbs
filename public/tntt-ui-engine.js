@@ -556,6 +556,9 @@
     thongKeContainer: 1,
     unitReportsDashboard: 1,
     superAdminConsoleContainer: 1,
+    mgmtPanelDocuments: 1,
+    mgmtPanelPermissions: 1,
+    panelQuyLedgerV4: 1,
     phanHoiContainer: 1,
     notificationStackContainer: 1,
   };
@@ -676,29 +679,44 @@
     wrap.setAttribute('aria-hidden', 'true');
     wrap.className = 'tntt-fairy-lights is-' + variant + ' no-print';
 
-    var palette = ['is-crimson', 'is-gold', 'is-pine', 'is-ice'];
+    // 4 màu sắc Noel rực rỡ + 4 pha chớp luân phiên đuổi nhau
+    var palette = [
+      { cls: 'is-p0', core: '#FF1E42', halo: 'rgba(255, 30, 66, 0.72)' },
+      { cls: 'is-p1', core: '#FFB300', halo: 'rgba(255, 179, 0, 0.78)' },
+      { cls: 'is-p2', core: '#00C853', halo: 'rgba(0, 200, 83, 0.72)' },
+      { cls: 'is-p3', core: '#00B0FF', halo: 'rgba(0, 176, 255, 0.75)' },
+    ];
     var bulbsHtml = '';
     var count = 12;
     for (var i = 0; i < count; i++) {
       var ratio = i / (count - 1);
       var leftPct = (6 + ratio * 88).toFixed(1);
-      // Độ võng tự nhiên khớp theo dây SVG 3 nhịp (0..420)
       var segProgress = (ratio * 3) % 1;
       var sag = Math.sin(segProgress * Math.PI);
-      var topPx = (3.5 + sag * 4.8).toFixed(1);
+      var topPx = (2.5 + sag * 4.8).toFixed(1);
+      var spec = palette[i % palette.length];
       bulbsHtml +=
-        '<span class="tntt-fairy-bulb ' +
-        palette[i % palette.length] +
-        '" style="left:' +
+        '<svg class="tntt-bulb-svg ' +
+        spec.cls +
+        '" viewBox="0 0 28 32" width="24" height="28" style="left:' +
         leftPct +
         '%;top:' +
         topPx +
-        'px;"></span>';
+        'px;" aria-hidden="true">' +
+        '  <rect class="tntt-bulb-cap" x="11" y="1.5" width="6" height="4" rx="1.2" fill="#475569"/>' +
+        '  <circle class="tntt-bulb-halo" cx="14" cy="14" r="7.5" fill="' +
+        spec.halo +
+        '"/>' +
+        '  <ellipse class="tntt-bulb-core" cx="14" cy="13.5" rx="4.2" ry="5.5" fill="' +
+        spec.core +
+        '"/>' +
+        '  <ellipse class="tntt-bulb-glint" cx="12.5" cy="11.2" rx="1.2" ry="2" fill="rgba(255,255,255,0.88)"/>' +
+        '</svg>';
     }
 
     wrap.innerHTML =
       '<svg class="tntt-fairy-cord" viewBox="0 0 420 14" preserveAspectRatio="none" aria-hidden="true">' +
-      '  <path d="M0 2 Q70 11 140 2 Q210 11 280 2 Q350 11 420 2" fill="none" stroke="rgba(51, 65, 85, 0.24)" stroke-width="1.15" stroke-linecap="round"/>' +
+      '  <path d="M0 2 Q70 11 140 2 Q210 11 280 2 Q350 11 420 2" fill="none" stroke="rgba(51, 65, 85, 0.28)" stroke-width="1.2" stroke-linecap="round"/>' +
       '</svg>' +
       bulbsHtml;
     return wrap;
@@ -832,17 +850,22 @@
   }
 
   function injectHeaderChristmasBadge(xmasCfg) {
+    var header = document.querySelector('#mainApp > header');
     var roleBadge = document.getElementById('userRoleBadge');
-    if (!roleBadge || !roleBadge.parentElement) return;
-    var parent = roleBadge.parentElement;
+    var targetParent = header || (roleBadge && roleBadge.parentElement);
+    if (!targetParent) return;
 
-    // Dọn huy hiệu pill đứng lẻ đời cũ nếu từng tồn tại ngoài row mới
-    var legacyBadge = parent.querySelector(':scope > [data-tntt-xmas-header-badge="1"]');
-    if (legacyBadge && legacyBadge.parentNode) {
-      legacyBadge.parentNode.removeChild(legacyBadge);
+    // Dọn dẹp pill/row cũ từng gắn bên trong cột tên hẹp
+    if (roleBadge && roleBadge.parentElement && roleBadge.parentElement !== targetParent) {
+      var oldInner = roleBadge.parentElement.querySelectorAll(
+        '[data-tntt-xmas-header-row="1"], [data-tntt-xmas-header-badge="1"]'
+      );
+      for (var k = 0; k < oldInner.length; k++) {
+        if (oldInner[k].parentNode) oldInner[k].parentNode.removeChild(oldInner[k]);
+      }
     }
 
-    var rowEl = parent.querySelector('[data-tntt-xmas-header-row="1"]');
+    var rowEl = targetParent.querySelector(':scope > [data-tntt-xmas-header-row="1"]');
     var rawHeaderText =
       xmasCfg.headerBadgeText !== undefined
         ? xmasCfg.headerBadgeText
@@ -886,10 +909,16 @@
 
       rowEl.appendChild(badgeBtn);
       rowEl.appendChild(snowBtn);
-      parent.appendChild(rowEl);
+
+      var fairyEl = targetParent.querySelector(':scope > [data-tntt-fairy="header"]');
+      if (fairyEl) {
+        targetParent.insertBefore(rowEl, fairyEl);
+      } else {
+        targetParent.appendChild(rowEl);
+      }
     }
 
-    rowEl.style.display = 'inline-flex';
+    rowEl.style.display = 'flex';
     var cardBtn = document.getElementById('tnttChristmasCardBtn');
     if (cardBtn) {
       var cardLabel = String(xmasCfg.floatingCardLabel || 'Christmas Card');
@@ -1761,6 +1790,9 @@
     mgmtPanelSchedule: 1,
     mgmtPanelReports: 1,
     mgmtPanelSuperAdmin: 1,
+    mgmtPanelDocuments: 1,
+    mgmtPanelPermissions: 1,
+    panelQuyLedgerV4: 1,
     profileCustomizerBox: 1,
     formKHSHBox: 1,
   };
@@ -1775,6 +1807,9 @@
     thongKeContainer: 1,
     unitReportsDashboard: 1,
     superAdminConsoleContainer: 1,
+    mgmtPanelDocuments: 1,
+    mgmtPanelPermissions: 1,
+    panelQuyLedgerV4: 1,
     phanHoiContainer: 1,
     notificationStackContainer: 1,
   };

@@ -344,143 +344,68 @@
 
   function buildPresetData(presetKey) {
     var id = getIdentityConfig();
-    if (presetKey === 'XMAS_GIFT_EXCHANGE') {
+    if (presetKey === 'BIEN_BAN_HOP_BDH' || !presetKey) {
+      // Default Preset: BIEN_BAN_HOP_BDH
       return {
-        templateType: 'KE_HOACH',
-        headerStyle: 'TRANG_TRONG',
+        templateType: 'BIEN_BAN_HOP',
+        headerStyle: 'NOI_BO',
         paperMode: 'COMPLETE',
-        blankLines: 3,
-        tieuDe: 'CHƯƠNG TRÌNH TRAO ĐỔI QUÀ GIÁNG SINH',
-        doiTuongApDung: 'DÀNH CHO HUYNH TRƯỞNG – DỰ TRƯỞNG',
-        chuDeChuongTrinh: 'Trao món quà nhỏ – Gửi yêu thương lớn',
+        blankLines: 2,
+        tieuDe: 'BIÊN BẢN HỌP ĐỊNH KỲ BAN ĐIỀU HÀNH XỨ ĐOÀN',
         ngayLap: todayStrVN(),
         phamViNganh: 'TOAN_DOAN',
-        khSections: [
-          {
-            roman: 'I',
-            title: 'MỤC ĐÍCH – Ý NGHĨA',
-            visible: true,
-            body:
-              '- Tạo bầu khí hiệp thông, vui tươi và gắn kết tình huynh đệ giữa các Huynh trưởng – Dự trưởng trong Xứ đoàn dịp Mừng Chúa Giáng Sinh.\n- Trao gửi những món quà nhỏ mang thông điệp yêu thương, nâng đỡ tinh thần phục vụ trong năm mục vụ mới.',
-          },
-          {
-            roman: 'II',
-            title: 'THỜI GIAN – ĐỐI TƯỢNG',
-            visible: true,
-            body:
-              '1. Thời gian phát động & bốc thăm nhận tên: Chúa Nhật ngày 07/12/2026 (sau Thánh Lễ Thiếu Nhi).\n' +
-              '2. Hạn chót nộp quà về Ban Tổ chức: Thứ Bảy ngày 20/12/2026.\n' +
-              '3. Thời gian tổ chức chương trình chính thức: 19g30, Thứ Hai ngày 22/12/2026.\n' +
-              '4. Đối tượng tham gia: Toàn thể Huynh trưởng, Dự trưởng thuộc 4 Ngành (Chiên, Ấu, Thiếu, Nghĩa) và Ban Điều hành Xứ đoàn.\n' +
-              '5. Địa điểm tổ chức: Khuôn viên Nhà xứ Giáo xứ Bến Siêu.',
-          },
-          {
-            roman: 'III',
-            title: 'NỘI DUNG VÀ THỂ LỆ',
-            visible: true,
-            body:
-              '1. Mỗi thành viên chuẩn bị 01 phần quà trị giá từ 50.000đ đến 80.000đ, gói bọc lịch sự kèm thiệp chúc Giáng Sinh.\n' +
-              '2. Ban Tổ chức tiến hành bốc thăm ẩn danh (“Thiên Thần Giáng Sinh”); người tặng giữ bí mật đến đêm trao quà chính thức.\n' +
-              '3. Trên hộp quà ghi rõ tên Thánh & Họ tên người nhận và tên Ngành sinh hoạt.',
-          },
-          {
-            roman: 'IV',
-            title: 'HƯỚNG DẪN CHI TIẾT / GỢI Ý',
-            visible: true,
-            body:
-              '- Gợi ý quà tặng thiết thực: Sách thiêng liêng, bình giữ nhiệt, sổ tay, dây đeo thẻ TNTT, vớ ấm, nến thơm hoặc vật dụng học tập/giảng dạy Giáo lý.\n' +
-              '- Không tặng thực phẩm nhanh hỏng hoặc vật dụng sắc nhọn, kém trang nhã.',
-          },
-          {
-            roman: 'V',
-            title: 'PHÂN CÔNG VÀ TỔ CHỨC',
-            visible: true,
-            body:
-              '- Ban Điều hành Xứ đoàn điều phối chung và duyệt kịch bản đêm Giáng Sinh.\n' +
-              '- Ban kỹ thuật chuẩn bị âm thanh, ánh sáng, trang trí hang đá sân khấu.\n' +
-              '- Ban truyền thông phụ trách quay phim, chụp ảnh lưu niệm toàn Xứ đoàn.\n' +
-              '- Trưởng các Ngành đôn đốc 100% Dự trưởng, Huynh trưởng tham dự đầy đủ.',
-          },
-          {
-            roman: 'VI',
-            title: 'LỜI MỜI GỌI',
-            visible: true,
-            body:
-              'Ước mong từng món quà trao đi trong Mùa Giáng Sinh năm nay sẽ trở thành dấu chỉ bình an của Chúa Hài Đồng giữa lòng Xứ đoàn Lòng Chúa Thương Xót. Thân mời quý Trưởng hưởng ứng nhiệt thành và đúng hạn.',
-          },
+        gioBatDau: '19g30',
+        diaDiem: 'Phòng họp nhà xứ',
+        attChaTuyenUyName: id.chaTuyenUyName,
+        attChaTuyenUyPresent: false,
+        attChaPhoName: id.chaPhoName,
+        attChaPhoPresent: false,
+        attChuToaName: id.doanTruongName,
+        attChuToaPresent: true,
+        attThuKyName: id.thuKyThuQuyName,
+        attThuKyPresent: true,
+        thanhPhanThamDu: '',
+        nguoiVang: '',
+        includeHuanTu: false,
+        huanTuMuc1: '',
+        huanTuMuc2: '',
+        evalLichNgayThuong: 'Các Trưởng trực còi T2–T6 thực hiện tương đối đều đặn theo phân công.',
+        evalLichChuaNhat: 'Trực còi Sáng – Chiều, trực mic nghi thức chào cờ, cầm cờ Xứ đoàn và hầu cờ ổn định.',
+        evalLichViPham: '',
+        khshDungHanChien: true,
+        khshDungHanAu: true,
+        khshDungHanThieu: true,
+        khshDungHanNghia: true,
+        khshTreHan: '',
+        khshNhanXet: 'Các bài giáo án có đầu tư kỹ năng & sinh hoạt phù hợp lứa tuổi.',
+        quyKyThu: '',
+        quyThucThu: 0,
+        quyTienMat: 0,
+        quyChuyenKhoan: 0,
+        quyLuyKe: 0,
+        quyChuaDong: '',
+        keHoachHoaThieng: '',
+        keHoachSuKien: '',
+        tenKeHoachPhanCong: 'Sinh hoạt Chúa Nhật & Các hoạt động tháng tới',
+        taskRows: [
+          { congViec: 'Kiểm tra lịch trực & nhắc nhở T2–T6', phuTrach: id.doanTruongName, phoiHop: 'Ban kỷ luật', hanHoanThanh: 'Hàng tuần' },
+          { congViec: 'Tổng hợp Quỹ 5k & Sổ Thu-Chi', phuTrach: id.thuKyThuQuyName, phoiHop: 'Thủ quỹ Ngành', hanHoanThanh: 'Chúa Nhật' },
         ],
-        showScheduleTable: false,
-        showBudgetTable: false,
-        showTaskTable: false,
-        khScheduleRows: [
-          { thoiGian: '19g30', noiDung: 'Tập trung, cầu nguyện khai mạc & múa cử điệu', phuTrach: 'Ban Điều Hành' },
-          { thoiGian: '20g00', noiDung: 'Sinh hoạt trò chơi & Khui quà Thiên Thần Giáng Sinh', phuTrach: '4 Ngành & Ban Truyền thông' },
-        ],
-        duTruKinhPhi: [{ item: 'Trang trí & nước uống liên hoan', qty: 1, unitPrice: 300000 }],
-        taskRows: [createEmptyTaskRow()],
-        includeSignatureNames: true,
+        opinionsEnabled: {
+          'Chiên': true,
+          'Ấu': true,
+          'Thiếu': true,
+          'Nghĩa': true,
+          'Ban kỷ luật': true,
+          'Ban kỹ thuật': true,
+          'Ban truyền thông': true,
+        },
+        opinions: {},
+        giaiDapQuyetNghi: '',
+        gioKetThuc: '21g00',
       };
     }
-
-    // Default Preset: BIEN_BAN_HOP_BDH
-    return {
-      templateType: 'BIEN_BAN_HOP',
-      headerStyle: 'NOI_BO',
-      paperMode: 'COMPLETE',
-      blankLines: 2,
-      tieuDe: 'BIÊN BẢN HỌP ĐỊNH KỲ BAN ĐIỀU HÀNH XỨ ĐOÀN',
-      ngayLap: todayStrVN(),
-      phamViNganh: 'TOAN_DOAN',
-      gioBatDau: '19g30',
-      diaDiem: 'Phòng họp nhà xứ',
-      attChaTuyenUyName: id.chaTuyenUyName,
-      attChaTuyenUyPresent: false,
-      attChaPhoName: id.chaPhoName,
-      attChaPhoPresent: false,
-      attChuToaName: id.doanTruongName,
-      attChuToaPresent: true,
-      attThuKyName: id.thuKyThuQuyName,
-      attThuKyPresent: true,
-      thanhPhanThamDu: '',
-      nguoiVang: '',
-      includeHuanTu: false,
-      huanTuMuc1: '',
-      huanTuMuc2: '',
-      evalLichNgayThuong: 'Các Trưởng trực còi T2–T6 thực hiện tương đối đều đặn theo phân công.',
-      evalLichChuaNhat: 'Trực còi Sáng – Chiều, trực mic nghi thức chào cờ, cầm cờ Xứ đoàn và hầu cờ ổn định.',
-      evalLichViPham: '',
-      khshDungHanChien: true,
-      khshDungHanAu: true,
-      khshDungHanThieu: true,
-      khshDungHanNghia: true,
-      khshTreHan: '',
-      khshNhanXet: 'Các bài giáo án có đầu tư kỹ năng & sinh hoạt phù hợp lứa tuổi.',
-      quyKyThu: '',
-      quyThucThu: 0,
-      quyTienMat: 0,
-      quyChuyenKhoan: 0,
-      quyLuyKe: 0,
-      quyChuaDong: '',
-      keHoachHoaThieng: '',
-      keHoachSuKien: '',
-      tenKeHoachPhanCong: 'Sinh hoạt Chúa Nhật & Các hoạt động tháng tới',
-      taskRows: [
-        { congViec: 'Kiểm tra lịch trực & nhắc nhở T2–T6', phuTrach: id.doanTruongName, phoiHop: 'Ban kỷ luật', hanHoanThanh: 'Hàng tuần' },
-        { congViec: 'Tổng hợp Quỹ 5k & Sổ Thu-Chi', phuTrach: id.thuKyThuQuyName, phoiHop: 'Thủ quỹ Ngành', hanHoanThanh: 'Chúa Nhật' },
-      ],
-      opinionsEnabled: {
-        'Chiên': true,
-        'Ấu': true,
-        'Thiếu': true,
-        'Nghĩa': true,
-        'Ban kỷ luật': true,
-        'Ban kỹ thuật': true,
-        'Ban truyền thông': true,
-      },
-      opinions: {},
-      giaiDapQuyetNghi: '',
-      gioKetThuc: '21g00',
-    };
+    return buildPresetData('BIEN_BAN_HOP_BDH');
   }
 
   // ==========================================================================
@@ -1255,7 +1180,6 @@
         ? '<div class="flex items-center gap-1.5 flex-wrap">' +
           '  <span class="text-[10.5px] font-bold text-slate-500">Mẫu nhanh:</span>' +
           '  <button type="button" id="v4PresetMeetingBtn" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-semibold">📋 Biên bản họp BĐH</button>' +
-          '  <button type="button" id="v4PresetXmasGiftBtn" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-[#B4121B] border border-rose-200 text-[11px] font-semibold">🎄 CT Trao đổi quà GS</button>' +
           '</div>'
         : '') +
       '  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
@@ -1282,10 +1206,6 @@
     });
     document.getElementById('v4PresetMeetingBtn')?.addEventListener('click', function () {
       var p = buildPresetData('BIEN_BAN_HOP_BDH');
-      openDocComposerModal({ loaiVb: p.templateType, tieuDe: p.tieuDe, ngayLap: p.ngayLap, phamViNganh: p.phamViNganh, trangThai: 'NHAP', duLieuFormJson: JSON.stringify(p) }, state);
-    });
-    document.getElementById('v4PresetXmasGiftBtn')?.addEventListener('click', function () {
-      var p = buildPresetData('XMAS_GIFT_EXCHANGE');
       openDocComposerModal({ loaiVb: p.templateType, tieuDe: p.tieuDe, ngayLap: p.ngayLap, phamViNganh: p.phamViNganh, trangThai: 'NHAP', duLieuFormJson: JSON.stringify(p) }, state);
     });
     document.getElementById('v4DocSearchInput')?.addEventListener('input', function (e) {

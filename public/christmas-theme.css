@@ -53,7 +53,16 @@ html.tntt-christmas-enabled {
   min-height: 100dvh;
   overflow-y: auto;
   overflow-x: clip;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   background-color: var(--xmas-sheet);
+}
+
+html.tntt-christmas-enabled::-webkit-scrollbar,
+html.tntt-christmas-enabled body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 html.tntt-christmas-enabled body {
@@ -61,6 +70,8 @@ html.tntt-christmas-enabled body {
   min-height: 100dvh;
   overflow-y: visible;
   overflow-x: clip;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   margin: 0;
   color: var(--xmas-ink);
   background-color: var(--xmas-sheet) !important;
@@ -127,7 +138,7 @@ html.tntt-christmas-enabled #mainApp > main {
   height: auto;
   min-height: 0;
   overflow: visible;
-  padding: 12px 12px calc(100px + env(safe-area-inset-bottom, 16px)) 12px !important;
+  padding: 22px 12px calc(125px + env(safe-area-inset-bottom, 16px)) 12px !important;
 }
 
 /* ============================================================================
@@ -143,13 +154,13 @@ html.tntt-christmas-enabled #mainApp > main {
 }
 
 /* ============================================================================
-   3B. DÂY ĐÈN CHỚP GIÁNG SINH MẢNH (TWINKLING FAIRY LIGHTS)
+   3B. DÂY ĐÈN CHỚP GIÁNG SINH 3 LỚP SỐNG ĐỘNG TRÊN iOS SAFARI
    ============================================================================ */
 .tntt-fairy-lights {
   position: absolute;
   pointer-events: none;
   z-index: 33;
-  height: 18px;
+  height: 28px;
   overflow: visible;
 }
 
@@ -176,67 +187,82 @@ html.tntt-christmas-enabled #mainApp > main {
   overflow: visible;
 }
 
-.tntt-fairy-bulb {
+.tntt-bulb-svg {
   position: absolute;
-  width: 6px;
-  height: 8px;
-  border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+  width: 24px;
+  height: 28px;
   transform: translateX(-50%);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tntt-bulb-core,
+.tntt-bulb-halo {
+  transform-box: fill-box;
+  transform-origin: center;
   will-change: opacity, transform;
-  animation: tnttBulbTwinkle 3.2s ease-in-out infinite;
 }
 
-.tntt-fairy-bulb::before {
-  content: '';
-  position: absolute;
-  top: -2.5px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 3.5px;
-  height: 2.5px;
-  border-radius: 1px;
-  background: #64748B;
+.tntt-bulb-svg.is-p0 .tntt-bulb-core {
+  animation: tnttCoreTwinkle 1.15s ease-in-out infinite 0s;
+}
+.tntt-bulb-svg.is-p0 .tntt-bulb-halo {
+  animation: tnttHaloTwinkle 1.15s ease-in-out infinite 0s;
 }
 
-.tntt-fairy-bulb.is-crimson {
-  background: #E11D48;
-  box-shadow: 0 2px 8px rgba(225, 29, 72, 0.48), 0 0 3px rgba(225, 29, 72, 0.35);
-  animation-delay: 0s;
+.tntt-bulb-svg.is-p1 .tntt-bulb-core {
+  animation: tnttCoreTwinkle 1.3s ease-in-out infinite 0.35s;
+}
+.tntt-bulb-svg.is-p1 .tntt-bulb-halo {
+  animation: tnttHaloTwinkle 1.3s ease-in-out infinite 0.35s;
 }
 
-.tntt-fairy-bulb.is-gold {
-  background: #F59E0B;
-  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.52), 0 0 3px rgba(245, 158, 11, 0.38);
-  animation-delay: 0.8s;
+.tntt-bulb-svg.is-p2 .tntt-bulb-core {
+  animation: tnttCoreTwinkle 1.42s ease-in-out infinite 0.7s;
+}
+.tntt-bulb-svg.is-p2 .tntt-bulb-halo {
+  animation: tnttHaloTwinkle 1.42s ease-in-out infinite 0.7s;
 }
 
-.tntt-fairy-bulb.is-pine {
-  background: #10B981;
-  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.45), 0 0 3px rgba(16, 185, 129, 0.32);
-  animation-delay: 1.6s;
+.tntt-bulb-svg.is-p3 .tntt-bulb-core {
+  animation: tnttCoreTwinkle 1.55s ease-in-out infinite 1.05s;
+}
+.tntt-bulb-svg.is-p3 .tntt-bulb-halo {
+  animation: tnttHaloTwinkle 1.55s ease-in-out infinite 1.05s;
 }
 
-.tntt-fairy-bulb.is-ice {
-  background: #38BDF8;
-  box-shadow: 0 2px 8px rgba(56, 189, 248, 0.48), 0 0 3px rgba(56, 189, 248, 0.35);
-  animation-delay: 2.4s;
-}
-
-@keyframes tnttBulbTwinkle {
+@keyframes tnttCoreTwinkle {
   0%, 100% {
-    opacity: 0.46;
-    transform: translateX(-50%) scale(0.92);
+    opacity: 0.28;
+    transform: scale(0.88);
   }
-  45%, 55% {
+  42%, 58% {
     opacity: 1;
-    transform: translateX(-50%) scale(1.06);
+    transform: scale(1.12);
   }
 }
 
-html.tntt-snow-off .tntt-fairy-bulb {
+@keyframes tnttHaloTwinkle {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  42%, 58% {
+    opacity: 0.65;
+    transform: scale(1.65);
+  }
+}
+
+html.tntt-snow-off .tntt-bulb-core {
   animation: none !important;
   opacity: 0.72 !important;
-  transform: translateX(-50%) scale(1) !important;
+  transform: scale(1) !important;
+}
+
+html.tntt-snow-off .tntt-bulb-halo {
+  animation: none !important;
+  opacity: 0.16 !important;
+  transform: scale(1) !important;
 }
 
 /* ============================================================================
@@ -403,14 +429,19 @@ html.tntt-christmas-enabled #mainApp > header {
   position: sticky !important;
   top: 0 !important;
   z-index: 32;
-  gap: 8px;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  column-gap: 6px !important;
+  row-gap: 4px !important;
   overflow: visible !important;
   background: rgba(255, 255, 255, 0.94) !important;
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   border-bottom: 1px solid var(--xmas-border) !important;
   box-shadow: 0 1px 0 rgba(15, 23, 42, 0.03) !important;
-  padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px 12px !important;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 8px 12px !important;
 }
 
 html.tntt-christmas-enabled #mainApp > header::before,
@@ -464,10 +495,12 @@ html.tntt-christmas-enabled #userRoleBadge {
 }
 
 .tntt-xmas-header-row {
-  display: inline-flex;
+  flex: 0 0 100%;
+  display: flex;
   align-items: center;
-  gap: 5px;
-  margin-top: 3px;
+  gap: 6px;
+  margin-top: 1px;
+  padding-left: 48px;
   max-width: 100%;
   min-width: 0;
 }
@@ -476,21 +509,20 @@ html.tntt-christmas-enabled #userRoleBadge {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 8px;
+  gap: 4px;
+  padding: 2px 9px;
   border-radius: 9999px;
   background: var(--xmas-crimson-soft);
   border: 1px solid var(--xmas-crimson-border);
   color: var(--xmas-crimson);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.25;
   font-weight: 700;
   letter-spacing: 0.01em;
-  max-width: 100%;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: none !important;
+  flex-shrink: 0 !important;
+  overflow: visible !important;
+  white-space: nowrap !important;
   cursor: pointer;
 }
 
@@ -551,11 +583,11 @@ html.tntt-snow-off #lichContainer span.bg-rose-500::after {
   opacity: 0 !important;
 }
 
-html.tntt-christmas-enabled #mainApp > header > div:last-child {
+html.tntt-christmas-enabled #mainApp > header > div:nth-child(2) {
   gap: 5px !important;
 }
 
-html.tntt-christmas-enabled #mainApp > header > div:last-child button {
+html.tntt-christmas-enabled #mainApp > header > div:nth-child(2) button {
   width: 34px !important;
   height: 34px !important;
   border-radius: 9999px !important;
@@ -566,17 +598,17 @@ html.tntt-christmas-enabled #mainApp > header > div:last-child button {
   font-size: 13px !important;
 }
 
-html.tntt-christmas-enabled #mainApp > header > div:last-child button:hover {
+html.tntt-christmas-enabled #mainApp > header > div:nth-child(2) button:hover {
   background: #ECEEF2 !important;
 }
 
-html.tntt-christmas-enabled #mainApp > header > div:last-child button[onclick*="handleLogout"] {
+html.tntt-christmas-enabled #mainApp > header > div:nth-child(2) button[onclick*="handleLogout"] {
   background: var(--xmas-crimson-soft) !important;
   border-color: var(--xmas-crimson-border) !important;
   color: var(--xmas-crimson) !important;
 }
 
-html.tntt-christmas-enabled #mainApp > header > div:last-child button[onclick*="handleLogout"]:hover {
+html.tntt-christmas-enabled #mainApp > header > div:nth-child(2) button[onclick*="handleLogout"]:hover {
   background: #FEE2E2 !important;
 }
 
@@ -589,23 +621,30 @@ html.tntt-christmas-enabled #badgePendingPhanHoi {
 
 @media (max-width: 480px) {
   html.tntt-christmas-enabled #mainApp > header {
-    padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px 12px !important;
-    gap: 8px !important;
+    padding: calc(env(safe-area-inset-top, 0px) + 9px) 12px 8px 12px !important;
+    column-gap: 6px !important;
+    row-gap: 4px !important;
   }
   html.tntt-christmas-enabled #headerLogo {
-    width: 40px !important;
-    height: 40px !important;
+    width: 38px !important;
+    height: 38px !important;
+  }
+  .tntt-avatar-frost-cap {
+    width: 40px;
+  }
+  .tntt-xmas-header-row {
+    padding-left: 46px;
   }
   html.tntt-christmas-enabled #userFullName {
-    font-size: 15px !important;
+    font-size: 14.5px !important;
   }
-  html.tntt-christmas-enabled #mainApp > header > div:last-child {
-    gap: 5px !important;
+  html.tntt-christmas-enabled #mainApp > header > div:nth-child(2) {
+    gap: 4px !important;
   }
-  html.tntt-christmas-enabled #mainApp > header > div:last-child button {
-    width: 32px !important;
-    height: 32px !important;
-    font-size: 12px !important;
+  html.tntt-christmas-enabled #mainApp > header > div:nth-child(2) button {
+    width: 30px !important;
+    height: 30px !important;
+    font-size: 11.5px !important;
   }
 }
 
@@ -1188,8 +1227,18 @@ html.tntt-christmas-enabled .v4-kl-card-header {
 
 @media (max-width: 480px) {
   html.tntt-christmas-enabled .v4-date-pair-grid {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) !important;
-    gap: 10px !important;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr) !important;
+    gap: 8px !important;
+  }
+  html.tntt-christmas-enabled .v4-date-pair-grid select {
+    padding-left: 8px !important;
+    padding-right: 24px !important;
+  }
+  html.tntt-christmas-enabled .v4-date-pair-grid input[type="date"] {
+    padding: 0 8px !important;
+  }
+  html.tntt-christmas-enabled .v4-date-pair-grid input[type="date"]::-webkit-date-and-time-value {
+    font-size: 13.5px !important;
   }
 }
 
@@ -1239,6 +1288,9 @@ html.tntt-christmas-enabled #v4ModalsRoot select {
   height: 44px;
   min-height: 44px;
   padding: 0 28px 0 10px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2364748B'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
   background-position: right 8px center !important;
@@ -1277,9 +1329,14 @@ html.tntt-christmas-enabled option {
   color: var(--xmas-ink);
 }
 
+html.tntt-christmas-enabled input {
+  text-overflow: ellipsis;
+}
+
 html.tntt-christmas-enabled input::placeholder,
 html.tntt-christmas-enabled textarea::placeholder {
   color: var(--xmas-subtle) !important;
+  text-overflow: ellipsis;
 }
 
 /* Căn giữa icon trong ô input có icon trái/phải */
@@ -1316,11 +1373,11 @@ html.tntt-christmas-enabled #clearSearchBtn {
 
   /* Giữ select điểm danh trong thẻ ca trực gọn gàng */
   html.tntt-christmas-enabled #lichContainer select {
-    min-height: 36px;
-    height: auto;
+    min-height: 34px !important;
+    height: 34px !important;
     width: auto;
-    max-width: 118px;
-    padding: 5px 24px 5px 9px !important;
+    max-width: 148px;
+    padding: 0 26px 0 10px !important;
     border-radius: 9999px !important;
   }
 
@@ -1901,6 +1958,148 @@ html.tntt-christmas-enabled #v4LedgerKeyword {
 }
 
 @media (max-width: 480px) {
+  /* TAB KHSH: 2 hàng tách riêng (Tuần trên, 5 chip Ngành dưới) */
+  .v4-khsh-filter-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  #filterKhshTuan {
+    width: 100% !important;
+  }
+  .v4-khsh-filter-bar > div {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+    scrollbar-width: none;
+    width: 100%;
+  }
+  .v4-khsh-filter-bar > div::-webkit-scrollbar {
+    display: none;
+  }
+  .v4-khsh-filter-bar .khsh-chip {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    padding: 6px 12px !important;
+  }
+
+  /* TAB QUẢN LÝ: 5 sub-tab flex-wrap 2 hàng + Dropdown không đè chữ */
+  html.tntt-christmas-enabled #tabThongKe > div:first-child {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+    gap: 6px !important;
+    padding: 6px !important;
+    border-radius: 18px !important;
+  }
+  html.tntt-christmas-enabled #tabThongKe > div:first-child > button:not(.hidden) {
+    flex: 1 1 auto !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    font-size: 12.5px !important;
+    padding: 8px 10px !important;
+  }
+  .v4-roster-card-head {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  .v4-roster-card-head #filterTkNganh {
+    width: 100% !important;
+  }
+
+  /* TAB QUỸ 5K: Nút Chi tiết không gãy mũi tên, 4 thẻ Ngành không rớt Tr.) */
+  #myDuesSummaryCard > div:first-child {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  #myDuesSummaryCard > div:first-child > div:first-child {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+  #myDuesSummaryCard button[onclick*="switchProfileAuditSubTab"] {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+  }
+  #treasuryHealthDashboard .grid.grid-cols-2 > div {
+    padding: 10px 9px !important;
+  }
+  #treasuryHealthDashboard .grid.grid-cols-2 > div > div:first-child {
+    gap: 4px !important;
+    align-items: center !important;
+  }
+  #treasuryHealthDashboard .grid.grid-cols-2 > div > div:first-child > span:first-child {
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+    letter-spacing: -0.02em;
+    white-space: nowrap !important;
+  }
+  #treasuryHealthDashboard .grid.grid-cols-2 > div > div:first-child > span:last-child {
+    padding: 2px 6px !important;
+    font-size: 10.5px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* TAB LỊCH TRỰC: Thẻ nhắc trực & Ca trực 2 tầng thoáng mắt */
+  #myUpcomingBanner > div > div:first-child > div:first-child {
+    width: 38px !important;
+    height: 38px !important;
+  }
+  #myUpcomingBanner button[onclick*="toggleMyScheduleOnly"] {
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  #myUpcomingBanner p.truncate {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.25 !important;
+  }
+  #lichContainer > div > div.divide-y > div.flex {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+  }
+  #lichContainer > div > div.divide-y > div.flex > div:last-child {
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    flex-wrap: wrap !important;
+  }
+  #lichContainer > div > div.divide-y > div.flex > div:last-child button {
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* TAB CÁ NHÂN: 4 thẻ 2x2 hiển thị trọn vẹn Cả tuần (T2 -> CN) */
+  #myProfileQuickInfoChips > div {
+    padding: 9px 8px !important;
+    gap: 7px !important;
+  }
+  #myProfileQuickInfoChips > div > div:first-child {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  #myProfileQuickInfoChips > div > div:last-child > p:last-child {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.25 !important;
+    font-size: 12.5px !important;
+  }
+
   .v4-kl-filter-bar {
     flex-wrap: wrap !important;
   }
@@ -1914,11 +2113,8 @@ html.tntt-christmas-enabled #v4LedgerKeyword {
     width: 100% !important;
   }
   .v4-roster-filter-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: 1fr !important;
     gap: 8px !important;
-  }
-  #searchTkName {
-    grid-column: 1 / -1;
   }
   .v4-perm-filters-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
