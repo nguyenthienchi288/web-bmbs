@@ -15,6 +15,8 @@ function computeBmbsAssetVersion(): string {
       "public/tntt-ui-texts.js",
       "public/tntt-ui-engine.js",
       "public/christmas-theme.css",
+      "public/desktop-bento.css",
+      "public/desktop-bento.js",
     ]) {
       const fullPath = path.join(process.cwd(), relPath);
       if (fs.existsSync(fullPath)) {

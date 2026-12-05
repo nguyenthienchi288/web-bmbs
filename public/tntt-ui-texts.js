@@ -34,6 +34,8 @@ window.TNTT_UI_CONFIG = {
   // ==========================================================================
   '0_CAU_HINH_GIANG_SINH': {
     enabled: true, // true = Bật giao diện Giáng Sinh | false = Giao diện gốc
+    desktopBentoEnabled: true, // true = Bật giao diện Desktop Bento Grid (>= 1024px) | false = Giữ bố cục gốc
+    desktopBentoMaxWidth: '1380px', // Chiều rộng tối đa khung làm việc Desktop Bento (VD: '1380px', '1440px')
     snowDensity: 'medium', // 'light' (nhẹ) | 'medium' (vừa) | 'heavy' (nhiều)
     showSnowOnLogin: true, // Tuyết rơi & bụi sao ở màn hình Đăng nhập
     showSnowInApp: true, // Tuyết rơi nhẹ sau khi vào bên trong ứng dụng

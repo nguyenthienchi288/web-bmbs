@@ -176,7 +176,7 @@ export default function BmbsAppPage() {
     win.gsap = gsap;
     const versionSuffix = `?v=${encodeURIComponent(ASSET_VERSION)}`;
 
-    // 2A. Nạp CSS Giáng Sinh & cấu hình chữ/engine idempotent
+    // 2A. Nạp CSS Giáng Sinh, Desktop Bento & cấu hình chữ/engine idempotent
     if (!document.getElementById('tntt-christmas-css')) {
       const link = document.createElement('link');
       link.id = 'tntt-christmas-css';
@@ -186,22 +186,49 @@ export default function BmbsAppPage() {
       (document.head || document.documentElement).appendChild(link);
     }
 
-    const injectEngineScript = () => {
+    if (!document.getElementById('tntt-desktop-bento-css')) {
+      const bentoLink = document.createElement('link');
+      bentoLink.id = 'tntt-desktop-bento-css';
+      bentoLink.dataset.tnttAsset = '1';
+      bentoLink.rel = 'stylesheet';
+      bentoLink.href = `/desktop-bento.css${versionSuffix}`;
+      (document.head || document.documentElement).appendChild(bentoLink);
+    }
+
+    const injectDesktopBentoScript = () => {
       if (
-        win.__tnttUiEngineScriptInjected ||
-        document.getElementById('tntt-ui-engine-script')
+        win.__tnttDesktopBentoScriptInjected ||
+        document.getElementById('tntt-desktop-bento-script')
       ) {
         return;
       }
-      win.__tnttUiEngineScriptInjected = true;
-      const engineScript = document.createElement('script');
-      engineScript.id = 'tntt-ui-engine-script';
-      engineScript.dataset.tnttAsset = '1';
-      engineScript.src = `/tntt-ui-engine.js${versionSuffix}`;
-      engineScript.onerror = (err) => {
-        console.error('Failed to load TNTT UI engine script:', err);
+      win.__tnttDesktopBentoScriptInjected = true;
+      const bentoScript = document.createElement('script');
+      bentoScript.id = 'tntt-desktop-bento-script';
+      bentoScript.dataset.tnttAsset = '1';
+      bentoScript.src = `/desktop-bento.js${versionSuffix}`;
+      bentoScript.onerror = (err) => {
+        console.error('Failed to load Desktop Bento script:', err);
       };
-      document.body.appendChild(engineScript);
+      document.body.appendChild(bentoScript);
+    };
+
+    const injectEngineScript = () => {
+      if (
+        !win.__tnttUiEngineScriptInjected &&
+        !document.getElementById('tntt-ui-engine-script')
+      ) {
+        win.__tnttUiEngineScriptInjected = true;
+        const engineScript = document.createElement('script');
+        engineScript.id = 'tntt-ui-engine-script';
+        engineScript.dataset.tnttAsset = '1';
+        engineScript.src = `/tntt-ui-engine.js${versionSuffix}`;
+        engineScript.onerror = (err) => {
+          console.error('Failed to load TNTT UI engine script:', err);
+        };
+        document.body.appendChild(engineScript);
+      }
+      injectDesktopBentoScript();
     };
 
     if (
@@ -258,6 +285,9 @@ export default function BmbsAppPage() {
             if (win.TNTT_UI_ENGINE && typeof win.TNTT_UI_ENGINE.reapply === 'function') {
               win.TNTT_UI_ENGINE.reapply();
             }
+            if (win.TNTT_DESKTOP_BENTO && typeof win.TNTT_DESKTOP_BENTO.reapply === 'function') {
+              win.TNTT_DESKTOP_BENTO.reapply();
+            }
           };
           v4Script.onerror = (err) => {
             console.error('Failed to load BMBS v4 features script:', err);
@@ -265,6 +295,9 @@ export default function BmbsAppPage() {
           document.body.appendChild(v4Script);
         } else if (win.BMBS_V4 && typeof win.BMBS_V4.init === 'function') {
           win.BMBS_V4.init();
+          if (win.TNTT_DESKTOP_BENTO && typeof win.TNTT_DESKTOP_BENTO.reapply === 'function') {
+            win.TNTT_DESKTOP_BENTO.reapply();
+          }
         }
       };
 
@@ -285,6 +318,9 @@ export default function BmbsAppPage() {
       }
       if (win.TNTT_UI_ENGINE && typeof win.TNTT_UI_ENGINE.reapply === 'function') {
         win.TNTT_UI_ENGINE.reapply();
+      }
+      if (win.TNTT_DESKTOP_BENTO && typeof win.TNTT_DESKTOP_BENTO.reapply === 'function') {
+        win.TNTT_DESKTOP_BENTO.reapply();
       }
     };
     script.onerror = (err) => {

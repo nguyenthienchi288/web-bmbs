@@ -1,0 +1,1201 @@
+/* ============================================================================
+   DESKTOP BENTO GRID DESIGN SYSTEM (>= 1024px) — SYSTEM BMBS
+   - Minimalist Light Bento Grid: Snow White (#FFFFFF), Snow Tray (#F3F5F8),
+     Berry Crimson (#B4121B) & Evergreen Pine (#166534).
+   - 100% rules wrapped inside @media screen and (min-width: 1024px) and prefixed
+     with html.tntt-desktop-bento-enabled. Zero impact on mobile (<1024px) or print.
+   ============================================================================ */
+
+@media screen and (min-width: 1024px) {
+  /* ==========================================================================
+     1. CANVAS, APP SHELL & DESKTOP SCROLLBAR
+     ========================================================================== */
+  html.tntt-desktop-bento-enabled {
+    background-color: #F3F5F8 !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+  }
+
+  html.tntt-desktop-bento-enabled::-webkit-scrollbar {
+    display: block;
+    width: 8px;
+    height: 8px;
+  }
+
+  html.tntt-desktop-bento-enabled::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.32);
+    border-radius: 9999px;
+  }
+
+  html.tntt-desktop-bento-enabled body {
+    background-color: #F3F5F8 !important;
+    background-image:
+      radial-gradient(at 10% 6%, rgba(180, 18, 27, 0.045) 0px, transparent 42%),
+      radial-gradient(at 90% 10%, rgba(22, 101, 52, 0.04) 0px, transparent 40%) !important;
+    background-attachment: fixed !important;
+  }
+
+  html.tntt-desktop-bento-enabled #mainApp:not(.hidden) {
+    max-width: var(--tntt-bento-max-w, 1380px) !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 20px 28px 48px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    background-color: transparent !important;
+    overflow: visible !important;
+    overflow-x: clip !important;
+  }
+
+  html.tntt-desktop-bento-enabled #mainApp > main {
+    order: 3;
+    width: 100% !important;
+    padding: 14px 0 32px !important;
+  }
+
+  /* Reset Tailwind .space-y-* margin inside Bento Grid / Flex containers */
+  html.tntt-desktop-bento-enabled [data-bento-grid] > :not([hidden]) ~ :not([hidden]),
+  html.tntt-desktop-bento-enabled [data-bento-role="ledger-list"] > :not([hidden]) ~ :not([hidden]),
+  html.tntt-desktop-bento-enabled [data-bento-role="discipline-list"] > :not([hidden]) ~ :not([hidden]),
+  html.tntt-desktop-bento-enabled [data-bento-role="leave-list"] > :not([hidden]) ~ :not([hidden]),
+  html.tntt-desktop-bento-enabled [data-bento-role="training-list"] > :not([hidden]) ~ :not([hidden]),
+  html.tntt-desktop-bento-enabled [data-bento-role="phanhoi-list"] > :not([hidden]) ~ :not([hidden]),
+  html.tntt-desktop-bento-enabled #treasuryChecklistContainer > :not([hidden]) ~ :not([hidden]),
+  html.tntt-desktop-bento-enabled #profileAuditHistoryContainer > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0 !important;
+  }
+
+  /* Generic span tokens (12-col grid) */
+  html.tntt-desktop-bento-enabled [data-bento-span="3"] {
+    grid-column: span 3 / span 3 !important;
+  }
+  html.tntt-desktop-bento-enabled [data-bento-span="4"] {
+    grid-column: span 4 / span 4 !important;
+  }
+  html.tntt-desktop-bento-enabled [data-bento-span="5"] {
+    grid-column: span 5 / span 5 !important;
+  }
+  html.tntt-desktop-bento-enabled [data-bento-span="6"] {
+    grid-column: span 6 / span 6 !important;
+  }
+  html.tntt-desktop-bento-enabled [data-bento-span="7"] {
+    grid-column: span 7 / span 7 !important;
+  }
+  html.tntt-desktop-bento-enabled [data-bento-span="8"] {
+    grid-column: span 8 / span 8 !important;
+  }
+  html.tntt-desktop-bento-enabled [data-bento-span="12"],
+  html.tntt-desktop-bento-enabled [data-bento-full="1"] {
+    grid-column: 1 / -1 !important;
+  }
+
+  /* ==========================================================================
+     2. FLOATING BENTO HEADER & FULL-WIDTH FAIRY LIGHTS
+     ========================================================================== */
+  html.tntt-desktop-bento-enabled #mainApp > header {
+    order: 1;
+    position: sticky !important;
+    top: 12px !important;
+    z-index: 42 !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
+    padding: 12px 22px !important;
+    border-radius: 22px !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    border: 1px solid rgba(15, 23, 42, 0.06) !important;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.04) !important;
+    overflow: visible !important;
+  }
+
+  html.tntt-desktop-bento-enabled #mainApp > header > div:first-child {
+    order: 1;
+    flex: 1 1 auto !important;
+    min-width: 0;
+    gap: 12px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #headerLogo {
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  html.tntt-desktop-bento-enabled .tntt-avatar-frost-cap {
+    width: 46px !important;
+    left: -1px !important;
+    top: -6px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #userFullName {
+    font-size: 16px !important;
+    line-height: 1.25 !important;
+  }
+
+  html.tntt-desktop-bento-enabled #userRoleBadge {
+    font-size: 11.5px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #mainApp > header > .tntt-xmas-header-row {
+    order: 2;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    padding-left: 0 !important;
+    margin-top: 0 !important;
+    gap: 8px !important;
+  }
+
+  html.tntt-desktop-bento-enabled .tntt-xmas-header-pill {
+    padding: 5px 13px !important;
+    font-size: 12px !important;
+  }
+
+  html.tntt-desktop-bento-enabled .tntt-xmas-header-snow-btn {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    font-size: 13px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #mainApp > header > div:nth-child(2) {
+    order: 3;
+    flex: 0 0 auto !important;
+    gap: 8px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #mainApp > header > div:nth-child(2) button {
+    width: 38px !important;
+    height: 38px !important;
+    font-size: 14px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #mainApp > header > .tntt-fairy-lights.is-header {
+    left: 20px !important;
+    right: 20px !important;
+    width: calc(100% - 40px) !important;
+    top: calc(100% - 2px) !important;
+    overflow: visible !important;
+  }
+
+  /* ==========================================================================
+     3. FLOATING DESKTOP 6-TAB BENTO PILL DOCK
+     ========================================================================== */
+  html.tntt-desktop-bento-enabled #mainApp > nav {
+    order: 2 !important;
+    position: sticky !important;
+    top: 90px !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    width: fit-content !important;
+    max-width: 100% !important;
+    margin: 20px auto 6px !important;
+    padding: 6px 8px !important;
+    gap: 6px !important;
+    border-radius: 9999px !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    border: 1px solid rgba(15, 23, 42, 0.07) !important;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+    z-index: 40 !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+
+  html.tntt-desktop-bento-enabled #mainApp > nav .nav-item {
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    min-height: 38px !important;
+    padding: 8px 18px !important;
+    border-radius: 9999px !important;
+    color: #475569 !important;
+    font-weight: 600 !important;
+  }
+
+  html.tntt-desktop-bento-enabled #mainApp > nav .nav-item i {
+    font-size: 14px !important;
+    margin-bottom: 0 !important;
+  }
+
+  html.tntt-desktop-bento-enabled #mainApp > nav .nav-item span {
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em !important;
+    overflow: visible !important;
+    max-width: none !important;
+  }
+
+  html.tntt-desktop-bento-enabled #mainApp > nav .nav-item.text-blue-600 {
+    background: #B4121B !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 18px rgba(180, 18, 27, 0.24) !important;
+  }
+
+  /* ==========================================================================
+     4. MÀN HÌNH ĐĂNG NHẬP BENTO AUTH CARD (#loginScreen)
+     ========================================================================== */
+  html.tntt-desktop-bento-enabled #loginScreen:not(.hidden) {
+    min-height: 100dvh !important;
+    height: auto !important;
+    padding: 40px 28px !important;
+    background-color: transparent !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+
+  html.tntt-desktop-bento-enabled #loginScreen > div[data-bento-login="split"] {
+    max-width: 880px !important;
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr) !important;
+    grid-template-rows: auto auto 1fr !important;
+    column-gap: 32px !important;
+    row-gap: 6px !important;
+    padding: 36px 38px 34px !important;
+    border-radius: 30px !important;
+    background: #FFFFFF !important;
+    border: 1px solid rgba(15, 23, 42, 0.06) !important;
+    box-shadow: 0 28px 72px rgba(15, 23, 42, 0.09), 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+  }
+
+  html.tntt-desktop-bento-enabled #loginScreen > div[data-bento-login="split"] > [data-tntt-xmas-hero="1"] {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  html.tntt-desktop-bento-enabled #loginScreen > div[data-bento-login="split"] .tntt-xmas-hero-stage {
+    padding-top: 8px;
+    margin-bottom: 6px;
+  }
+
+  html.tntt-desktop-bento-enabled #loginScreen > div[data-bento-login="split"] .tntt-xmas-hero-crimson {
+    height: 176px !important;
+    border-radius: 22px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #loginScreen > div[data-bento-login="split"] .tntt-xmas-hero-tree-svg {
+    width: 196px !important;
+    height: 160px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #loginScreen > div[data-bento-login="split"] > [data-tntt-xmas-ribbon="1"] {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 25px !important;
+    margin: 4px 0 6px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #loginScreen > div[data-bento-login="split"] > [data-bento-login-brand="1"] {
+    grid-column: 1;
+    grid-row: 3;
+    margin-bottom: 0 !important;
+    align-self: start;
+  }
+
+  html.tntt-desktop-bento-enabled #loginScreen > div[data-bento-login="split"] #loginLogo {
+    width: 58px !important;
+    height: 58px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #loginScreen > div[data-bento-login="split"] h1 {
+    font-size: 20px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #loginScreen > div[data-bento-login="split"] h1 + p {
+    font-size: 12px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #loginScreen > div[data-bento-login="split"] > [data-bento-login-form="1"] {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    align-self: center;
+    padding: 26px 24px;
+    border-radius: 22px;
+    background: #F8F9FB;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  html.tntt-desktop-bento-enabled #loginScreen > div[data-bento-login="split"] > .mt-5,
+  html.tntt-desktop-bento-enabled #loginScreen > div[data-bento-login="split"] > [data-tntt-xmas-wish="1"] {
+    grid-column: 1 / -1;
+  }
+
+  html.tntt-desktop-bento-enabled #loginScreen > div[data-bento-login="center"] {
+    max-width: 460px !important;
+    padding: 36px 34px !important;
+    border-radius: 28px !important;
+    box-shadow: 0 28px 72px rgba(15, 23, 42, 0.09), 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+  }
+
+  /* ==========================================================================
+     5. TYPOGRAPHY & COMPACT DESKTOP CONTROLS
+     ========================================================================== */
+  html.tntt-desktop-bento-enabled #mainApp > main > section > div,
+  html.tntt-desktop-bento-enabled #lichContainer > div,
+  html.tntt-desktop-bento-enabled #khshContainer > div,
+  html.tntt-desktop-bento-enabled #kyLuatContainer > div,
+  html.tntt-desktop-bento-enabled #leaveRequestsContainer > div,
+  html.tntt-desktop-bento-enabled #treasuryHistoryContainer > div,
+  html.tntt-desktop-bento-enabled #thongKeContainer > div {
+    border-radius: 22px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #mainApp select,
+  html.tntt-desktop-bento-enabled #mainApp input[type="date"],
+  html.tntt-desktop-bento-enabled #v4ModalsRoot select {
+    height: 38px !important;
+    min-height: 38px !important;
+    font-size: 13px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #mainApp input[type="date"]::-webkit-date-and-time-value {
+    line-height: 36px !important;
+    font-size: 13px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #lichContainer select {
+    height: 32px !important;
+    min-height: 32px !important;
+    width: auto !important;
+    max-width: 152px !important;
+    padding: 0 26px 0 11px !important;
+    border-radius: 9999px !important;
+    font-size: 11.5px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #filterKhshTuan,
+  html.tntt-desktop-bento-enabled #filterKlLoai,
+  html.tntt-desktop-bento-enabled #filterKlNganh,
+  html.tntt-desktop-bento-enabled #filterLeaveStatus,
+  html.tntt-desktop-bento-enabled #filterQuyStatus,
+  html.tntt-desktop-bento-enabled #filterTkNganh,
+  html.tntt-desktop-bento-enabled #filterPhStatus,
+  html.tntt-desktop-bento-enabled #duesDefaultMethod {
+    width: auto !important;
+    min-width: 135px;
+  }
+
+  html.tntt-desktop-bento-enabled #tabQuy > .grid.grid-cols-2 > button,
+  html.tntt-desktop-bento-enabled #tabKHSH > .grid.grid-cols-2 > button,
+  html.tntt-desktop-bento-enabled #tabKyLuat > .grid.grid-cols-2 > button {
+    height: 38px !important;
+    min-height: 38px !important;
+    font-size: 13px !important;
+  }
+
+  /* ==========================================================================
+     6. TAB 1 — LỊCH TRỰC (12-COLUMN BENTO GRID)
+     ========================================================================== */
+  html.tntt-desktop-bento-enabled #tabLich:not(.hidden) {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    align-items: stretch !important;
+  }
+
+  html.tntt-desktop-bento-enabled #communionHubWidget,
+  html.tntt-desktop-bento-enabled #myUpcomingBanner {
+    display: contents !important;
+  }
+
+  html.tntt-desktop-bento-enabled #tabLich [data-bento-card="lich-overview"] {
+    margin-top: 0 !important;
+    height: 100%;
+    border-radius: 22px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #communionHubWidget > div:not(#v4QuickDocsShortcut)[data-bento-card="lich-overview"] {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 20px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #v4QuickDocsShortcut[data-bento-card="lich-overview"] {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 14px !important;
+    padding: 18px 20px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #myUpcomingBanner > div[data-bento-card="lich-overview"] {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 14px !important;
+    padding: 18px 20px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #tabLich [data-bento-card="lich-toolbar"] {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px) !important;
+    gap: 12px 18px !important;
+    align-items: center !important;
+    padding: 18px 20px !important;
+    border-radius: 22px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #tabLich [data-bento-card="lich-toolbar"] > div:first-child {
+    grid-column: 1 / -1;
+  }
+
+  html.tntt-desktop-bento-enabled #weekTabsContainer {
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+    gap: 8px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #scheduleCaptureArea {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #lichContainer {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)) !important;
+    gap: 16px !important;
+    align-items: start !important;
+  }
+
+  /* ==========================================================================
+     7. TAB 2 — KHSH (GIÁO ÁN & LƯỢNG GIÁ)
+     ========================================================================== */
+  html.tntt-desktop-bento-enabled #tabKHSH:not(.hidden) {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 16px 18px !important;
+    align-items: stretch !important;
+  }
+
+  html.tntt-desktop-bento-enabled #panelKhshMain:not(.hidden),
+  html.tntt-desktop-bento-enabled #panelTrainingEvaluation:not(.hidden) {
+    display: contents !important;
+  }
+
+  html.tntt-desktop-bento-enabled #tabKHSH [data-bento-role="khsh-subtabs"] {
+    grid-column: span 4 / span 4 !important;
+    align-self: center;
+  }
+
+  html.tntt-desktop-bento-enabled #tabKHSH [data-bento-role="khsh-header"] {
+    grid-column: span 8 / span 8 !important;
+    padding: 14px 18px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #tabKHSH [data-bento-role="khsh-filter"] {
+    grid-column: 1 / -1 !important;
+    padding: 12px 16px !important;
+    gap: 10px !important;
+  }
+
+  @media (min-width: 1280px) {
+    html.tntt-desktop-bento-enabled #tabKHSH [data-bento-role="khsh-subtabs"] {
+      grid-column: span 3 / span 3 !important;
+    }
+
+    html.tntt-desktop-bento-enabled #tabKHSH [data-bento-role="khsh-header"] {
+      grid-column: span 4 / span 4 !important;
+    }
+
+    html.tntt-desktop-bento-enabled #tabKHSH [data-bento-role="khsh-filter"] {
+      grid-column: span 5 / span 5 !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+    }
+  }
+
+  html.tntt-desktop-bento-enabled #formKHSHBox:not(.hidden) {
+    grid-column: 1 / -1 !important;
+    order: 10;
+  }
+
+  html.tntt-desktop-bento-enabled #khshContainer {
+    grid-column: 1 / -1 !important;
+    order: 20;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    align-items: stretch !important;
+  }
+
+  html.tntt-desktop-bento-enabled #khshContainer > div:not([data-bento-full="1"]) {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100%;
+  }
+
+  html.tntt-desktop-bento-enabled #khshContainer > div:not([data-bento-full="1"]) > div:last-child {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  html.tntt-desktop-bento-enabled #khshContainer > div:not([data-bento-full="1"]) > div:last-child > div:last-child {
+    margin-top: auto !important;
+  }
+
+  html.tntt-desktop-bento-enabled #tabKHSH [data-bento-role="training-header"] {
+    grid-column: span 8 / span 8 !important;
+    padding: 14px 18px !important;
+  }
+
+  @media (min-width: 1280px) {
+    html.tntt-desktop-bento-enabled #tabKHSH [data-bento-role="training-header"] {
+      grid-column: span 9 / span 9 !important;
+    }
+  }
+
+  html.tntt-desktop-bento-enabled #tabKHSH [data-bento-role="training-list"] {
+    grid-column: span 7 / span 7 !important;
+    order: 15;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #tabKHSH [data-bento-role="training-eval"] {
+    grid-column: span 5 / span 5 !important;
+    order: 16;
+    position: sticky;
+    top: 152px;
+    align-self: start;
+  }
+
+  /* ==========================================================================
+     8. TAB 3 — CHUYÊN CẦN & ĐƠN PHÉP (STICKY SPLIT BENTO)
+     ========================================================================== */
+  html.tntt-desktop-bento-enabled #tabKyLuat > .grid.grid-cols-2 {
+    max-width: 480px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #panelDisciplineMain:not(.hidden) {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    align-items: start !important;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-role="discipline-kpis"] {
+    grid-column: 1 / -1 !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-role="discipline-kpis"] > div {
+    min-height: 94px !important;
+    padding: 16px 14px !important;
+    border-radius: 22px !important;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-role="discipline-kpis"] > div > p:first-child {
+    font-size: 12px !important;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-role="discipline-kpis"] > div > p:last-child {
+    font-size: 26px !important;
+    font-weight: 800 !important;
+  }
+
+  html.tntt-desktop-bento-enabled #panelDisciplineMain[data-bento-has-form="1"] #formKyLuatBox:not(.hidden) {
+    grid-column: 1 / 6 !important;
+    grid-row: 2 / span 2 !important;
+    position: sticky !important;
+    top: 152px !important;
+    align-self: start !important;
+  }
+
+  html.tntt-desktop-bento-enabled #panelDisciplineMain[data-bento-has-form="1"] [data-bento-role="discipline-filter"] {
+    grid-column: 6 / 13 !important;
+    grid-row: 2 !important;
+  }
+
+  html.tntt-desktop-bento-enabled #panelDisciplineMain[data-bento-has-form="1"] [data-bento-role="discipline-list"] {
+    grid-column: 6 / 13 !important;
+    grid-row: 3 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #panelDisciplineMain[data-bento-has-form="0"] [data-bento-role="discipline-filter"] {
+    grid-column: 1 / -1 !important;
+  }
+
+  html.tntt-desktop-bento-enabled #panelDisciplineMain[data-bento-has-form="0"] [data-bento-role="discipline-list"] {
+    grid-column: 1 / -1 !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #searchKlName {
+    width: 190px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #panelLeaveRequests:not(.hidden) {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    align-items: start !important;
+  }
+
+  html.tntt-desktop-bento-enabled #panelLeaveRequests[data-bento-has-form="1"] #boxSubmitLeaveRequest:not(.hidden) {
+    grid-column: 1 / 6 !important;
+    grid-row: 1 / span 2 !important;
+    position: sticky !important;
+    top: 152px !important;
+    align-self: start !important;
+  }
+
+  html.tntt-desktop-bento-enabled #panelLeaveRequests[data-bento-has-form="1"] [data-bento-role="leave-filter"] {
+    grid-column: 6 / 13 !important;
+    grid-row: 1 !important;
+  }
+
+  html.tntt-desktop-bento-enabled #panelLeaveRequests[data-bento-has-form="1"] [data-bento-role="leave-list"] {
+    grid-column: 6 / 13 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #panelLeaveRequests[data-bento-has-form="0"] [data-bento-role="leave-filter"] {
+    grid-column: 1 / -1 !important;
+  }
+
+  html.tntt-desktop-bento-enabled #panelLeaveRequests[data-bento-has-form="0"] [data-bento-role="leave-list"] {
+    grid-column: 1 / -1 !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+
+  /* ==========================================================================
+     9. TAB 4 — QUỸ 5K & SỔ THU - CHI
+     ========================================================================== */
+  html.tntt-desktop-bento-enabled #tabQuy > .grid.grid-cols-2 {
+    max-width: 440px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #panelQuyDues5k:not(.hidden) {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    align-items: stretch !important;
+  }
+
+  html.tntt-desktop-bento-enabled #myDuesSummaryCard,
+  html.tntt-desktop-bento-enabled #treasuryHealthDashboard {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    padding: 20px !important;
+    border-radius: 22px !important;
+  }
+
+  @media (min-width: 1200px) {
+    html.tntt-desktop-bento-enabled #treasuryHealthDashboard > .grid.grid-cols-2 {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 12px !important;
+    }
+  }
+
+  html.tntt-desktop-bento-enabled #treasuryChecklistContainer {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    padding: 12px !important;
+    max-height: 480px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #treasuryChecklistContainer > div {
+    border: 1px solid rgba(15, 23, 42, 0.06) !important;
+    border-radius: 16px !important;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-role="quy-history-filter"] {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    padding: 14px 18px !important;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-role="quy-history-filter"] > .grid.grid-cols-2 {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin-top: 0 !important;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-role="quy-history-filter"] #searchQuyMember {
+    width: 240px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #treasuryHistoryContainer {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    align-items: stretch !important;
+  }
+
+  /* Sổ Thu - Chi V4 */
+  html.tntt-desktop-bento-enabled #panelQuyLedgerV4:not(.hidden) {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    align-items: start !important;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-role="ledger-kpis"] {
+    grid-column: 1 / -1 !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-role="ledger-kpis"] > div {
+    padding: 18px 20px !important;
+    border-radius: 22px !important;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-role="ledger-kpis"] > div > p:last-child {
+    font-size: 21px !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-role="ledger-toolbar"] {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 14px 18px !important;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-role="ledger-toolbar"] > .v4-ledger-row-1,
+  html.tntt-desktop-bento-enabled [data-bento-role="ledger-toolbar"] > .v4-ledger-row-2,
+  html.tntt-desktop-bento-enabled [data-bento-role="ledger-toolbar"] > .v4-ledger-row-3 {
+    display: contents !important;
+  }
+
+  html.tntt-desktop-bento-enabled #v4LedgerScopeSelect {
+    order: 1;
+    width: 185px !important;
+    flex: 0 0 auto !important;
+  }
+
+  html.tntt-desktop-bento-enabled #v4LedgerTypeFilter {
+    order: 2;
+    width: 155px !important;
+    flex: 0 0 auto !important;
+  }
+
+  html.tntt-desktop-bento-enabled #v4LedgerKeyword {
+    order: 3;
+    flex: 1 1 200px !important;
+    width: auto !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    font-size: 13px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #v4BtnAddThu {
+    order: 4;
+    padding: 0 14px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #v4BtnAddChi {
+    order: 5;
+    padding: 0 14px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #v4BtnAddTon {
+    order: 6;
+    padding: 0 14px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #v4BtnReconcileNow {
+    order: 7;
+    height: 38px !important;
+    min-height: 38px !important;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-role="ledger-toolbar"] > p {
+    order: 8;
+    flex: 1 0 100%;
+    margin-top: 2px;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-role="ledger-list"] {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-role="ledger-tx-row"] {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 20px !important;
+    padding: 14px 20px !important;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-role="ledger-tx-row"] > div:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-role="ledger-tx-row"] > div:last-child {
+    flex: 0 0 auto;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+  }
+
+  /* ==========================================================================
+     10. TAB 5 — QUẢN LÝ (HỒ SƠ, CHIA LỊCH, VĂN BẢN, BÁO CÁO, PHÂN QUYỀN)
+     ========================================================================== */
+  html.tntt-desktop-bento-enabled [data-bento-role="mgmt-subtabs"] {
+    display: inline-flex !important;
+    width: auto !important;
+    max-width: 100%;
+    flex-wrap: nowrap !important;
+    overflow-x: visible !important;
+    gap: 6px !important;
+    padding: 5px 6px !important;
+    border-radius: 9999px !important;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-role="mgmt-subtabs"] > button:not(.hidden) {
+    padding: 8px 16px !important;
+    font-size: 12.5px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #mgmtPanelRoster:not(.hidden) {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    align-items: stretch !important;
+  }
+
+  html.tntt-desktop-bento-enabled #orgChartSummaryCard {
+    padding: 18px 20px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+
+  html.tntt-desktop-bento-enabled #orgChartSummaryCard > .grid.grid-cols-3 {
+    gap: 10px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #orgChartSummaryCard > .grid.grid-cols-3 > div {
+    padding: 12px 10px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #orgChartSummaryCard > .grid.grid-cols-3 > div > p:last-child {
+    font-size: 18px !important;
+    margin-top: 2px;
+  }
+
+  html.tntt-desktop-bento-enabled #thongKeSummaryCards {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #thongKeSummaryCards > div {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    padding: 14px 12px !important;
+    border-radius: 20px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #thongKeSummaryCards > div > p:last-child {
+    font-size: 20px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #thongKeContainer {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)) !important;
+    gap: 16px !important;
+    align-items: stretch !important;
+  }
+
+  html.tntt-desktop-bento-enabled #thongKeContainer > div:not([data-bento-full="1"]) {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    height: 100%;
+  }
+
+  html.tntt-desktop-bento-enabled #mgmtPanelSchedule:not(.hidden) {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    align-items: start !important;
+  }
+
+  html.tntt-desktop-bento-enabled #unitReportsDashboard > .print-card > .space-y-1\.5 {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #unitReportsDashboard > .print-card > .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0 !important;
+  }
+
+  html.tntt-desktop-bento-enabled #superAdminConsoleContainer {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    align-items: start !important;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-grid="docs-cards"],
+  html.tntt-desktop-bento-enabled [data-bento-grid="perms-cards"] {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)) !important;
+    gap: 16px !important;
+    align-items: stretch !important;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-grid="docs-cards"] > .v4-card,
+  html.tntt-desktop-bento-enabled [data-bento-grid="perms-cards"] > .v4-card {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    height: 100%;
+  }
+
+  /* ==========================================================================
+     11. TAB 6 — CÁ NHÂN (ASYMMETRIC STICKY 4 + 8 BENTO)
+     ========================================================================== */
+  html.tntt-desktop-bento-enabled #tabCaNhan:not(.hidden) {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    align-items: start !important;
+  }
+
+  html.tntt-desktop-bento-enabled #tabCaNhan [data-bento-role="profile-identity"] {
+    grid-column: 1 / 5 !important;
+    grid-row: 1 / span 4 !important;
+    position: sticky !important;
+    top: 152px !important;
+    align-self: start !important;
+  }
+
+  html.tntt-desktop-bento-enabled #myProfileCoverBanner {
+    height: 112px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #myProfileAvatar {
+    width: 88px !important;
+    height: 88px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #tabCaNhan [data-bento-role="profile-identity"] #v4ProfileExtendedReadHost > div {
+    grid-template-columns: 1fr !important;
+  }
+
+  html.tntt-desktop-bento-enabled #tabCaNhan [data-bento-role="profile-engine"],
+  html.tntt-desktop-bento-enabled #tabCaNhan [data-bento-role="profile-customizer"]:not(.hidden),
+  html.tntt-desktop-bento-enabled #tabCaNhan [data-bento-role="profile-audit"] {
+    grid-column: 5 / 13 !important;
+  }
+
+  html.tntt-desktop-bento-enabled #profileAuditHistoryContainer {
+    max-height: 460px !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #profileAuditHistoryContainer > .text-center:only-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Tab phụ: Báo bận / Phản hồi */
+  html.tntt-desktop-bento-enabled #tabPhanHoi:not(.hidden) {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    align-items: start !important;
+  }
+
+  html.tntt-desktop-bento-enabled #tabPhanHoi #boxGuiPhanHoi {
+    grid-column: 1 / 6 !important;
+    grid-row: 1 / span 2 !important;
+    position: sticky !important;
+    top: 152px !important;
+  }
+
+  html.tntt-desktop-bento-enabled #tabPhanHoi [data-bento-role="phanhoi-filter"] {
+    grid-column: 6 / 13 !important;
+    grid-row: 1 !important;
+  }
+
+  html.tntt-desktop-bento-enabled #tabPhanHoi [data-bento-role="phanhoi-list"] {
+    grid-column: 6 / 13 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  /* ==========================================================================
+     12. DOCUMENT COMPOSER SPLIT STUDIO & LARGE DESKTOP MODALS
+     ========================================================================== */
+  html.tntt-desktop-bento-enabled #v4ActiveModal > [data-bento-modal="doc-composer"] {
+    width: min(1240px, calc(100vw - 48px)) !important;
+    max-width: 1240px !important;
+    height: min(88vh, 860px) !important;
+    max-height: calc(100dvh - 36px) !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 46%) minmax(0, 54%) !important;
+    grid-template-rows: auto minmax(0, 1fr) auto !important;
+    column-gap: 20px !important;
+    row-gap: 12px !important;
+    padding: 20px 24px !important;
+    overflow: hidden !important;
+  }
+
+  html.tntt-desktop-bento-enabled #v4ActiveModal > [data-bento-modal="doc-composer"] > div:first-child {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  html.tntt-desktop-bento-enabled #v4ActiveModal > [data-bento-modal="doc-composer"] > .v4-modal-scroll {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 8px;
+  }
+
+  html.tntt-desktop-bento-enabled #v4ActiveModal > [data-bento-modal="doc-composer"] > div:nth-child(3) {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  html.tntt-desktop-bento-enabled #bentoDocLivePreviewPane.bento-doc-live-pane {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 18px;
+    background: #EEF2F6;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+  }
+
+  html.tntt-desktop-bento-enabled .bento-doc-live-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.9);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+    flex-shrink: 0;
+  }
+
+  html.tntt-desktop-bento-enabled .bento-doc-live-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #18181B;
+  }
+
+  html.tntt-desktop-bento-enabled .bento-doc-live-badge {
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #B4121B;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  html.tntt-desktop-bento-enabled .bento-doc-live-fullbtn {
+    padding: 5px 12px;
+    border-radius: 9999px;
+    background: #FFFFFF;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    color: #334155;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  html.tntt-desktop-bento-enabled .bento-doc-live-fullbtn:hover {
+    background: #F8FAFC;
+    border-color: rgba(180, 18, 27, 0.25);
+    color: #B4121B;
+  }
+
+  html.tntt-desktop-bento-enabled .bento-doc-live-viewport {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 14px;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-modal="a4-preview"] {
+    max-width: 840px !important;
+    width: 100% !important;
+  }
+
+  html.tntt-desktop-bento-enabled [data-bento-modal="perm-editor"],
+  html.tntt-desktop-bento-enabled #profilePromotionModal > div,
+  html.tntt-desktop-bento-enabled #provisionModal > div,
+  html.tntt-desktop-bento-enabled #notificationCenterModal > div {
+    max-width: 580px !important;
+  }
+
+  /* ==========================================================================
+     13. DESKTOP HOVER MICRO-INTERACTIONS (@media hover: hover)
+     ========================================================================== */
+  @media (hover: hover) {
+    html.tntt-desktop-bento-enabled [data-bento-hover="1"] {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+    }
+
+    html.tntt-desktop-bento-enabled [data-bento-hover="1"]:hover {
+      transform: translateY(-2px);
+      border-color: rgba(180, 18, 27, 0.16) !important;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06) !important;
+    }
+
+    html.tntt-desktop-bento-enabled #mainApp > nav .nav-item:not(.text-blue-600):hover {
+      background: rgba(15, 23, 42, 0.045) !important;
+      color: #18181B !important;
+    }
+  }
+}
