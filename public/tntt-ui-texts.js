@@ -238,7 +238,7 @@ window.TNTT_UI_CONFIG = {
 
       // 4 Thẻ thống kê đầu tab
       'Đi trễ / Ca': 'Đi trễ / Ca',
-      'Khăn quàng': 'Khăn quàng',
+      'Khăn quàng': 'Đồng phục',
       'Nghỉ phép': 'Nghỉ phép',
       'Tông đồ (+)': 'Hy sinh(+)',
 
@@ -262,12 +262,12 @@ window.TNTT_UI_CONFIG = {
       'Chọn nhanh mục phổ biến hoặc danh mục TNTT chi tiết:':
         'Chọn nhanh mục phổ biến hoặc danh mục TNTT chi tiết:',
       'Đi trễ / Trễ ca (-5đ)': 'Đi trễ / Trễ ca (-5đ)',
-      'Khăn quàng / ĐP (-5đ)': 'Khăn quàng / ĐP (-5đ)',
+      'Khăn quàng / ĐP (-5đ)': 'Đồng phục (-5đ)',
       'Nghỉ phép (0đ)': 'Nghỉ phép (0đ)',
       'Thành tích Tông đồ (+5đ)': 'Thành tích (+5đ)',
       'Danh mục chi tiết chuẩn TNTT': 'Danh mục chi tiết chuẩn TNTT',
       'Trễ/Bỏ ca trực (-5đ)': 'Trễ/Bỏ ca trực (-5đ)',
-      'Thiếu khăn quàng / Đồng phục (-5đ)': 'Không Đồng phục (-5đ)',
+      'Thiếu khăn quàng / Đồng phục (-5đ)': 'Thiếu đồng phục (-5đ)',
       'Vắng Thánh Lễ Thiếu Nhi không phép (-10đ)': 'Vắng Thánh Lễ Thiếu Nhi không phép (-10đ)',
       'Vắng dạy Giáo lý / Sinh hoạt không phép (-10đ)':
         'Vắng Sinh hoạt không phép (-10đ)',
@@ -282,7 +282,7 @@ window.TNTT_UI_CONFIG = {
       'Lọc mọi hạng mục': 'Lọc  hạng mục',
       'Đi trễ / Trễ ca': 'Đi trễ ',
       'Vắng Lễ / Giáo lý': 'Vắng Lễ ',
-      'Thiếu khăn quàng / ĐP': 'Không ĐP',
+      'Thiếu khăn quàng / ĐP': 'Thiếu đồng phục',
       'Nghỉ phép có lý do': 'Nghỉ phép có lý do',
       'Khen thưởng / Tông đồ': 'Khen thưởng',
       'Mọi ngành': 'Mọi ngành',
@@ -414,7 +414,7 @@ window.TNTT_UI_CONFIG = {
       'Danh Sách Ban Huynh Trưởng (Đã gộp Master Person ID)':
         'Danh Sách Huynh Trưởng ',
       'Theo dõi Khăn quàng, Lớp Giáo lý, Điểm Chuyên cần & Quỹ 5k':
-        'Theo dõi đồng phục, KHSH, Điểm Chuyên cần & Quỹ 5k',
+        'Theo dõi Đồng phục, KHSH, Điểm Chuyên cần & Quỹ 5k',
       'Tất cả ngành': 'Tất cả ngành',
       'Trưởng đang phục vụ': 'Trưởng đang phục vụ',
       'Dự trưởng': 'Dự trưởng',
@@ -529,7 +529,7 @@ window.TNTT_UI_CONFIG = {
       'Tải ảnh từ máy': 'Tải ảnh từ máy',
       'Mặc định': 'Mặc định',
       'Hoặc chọn nhanh Avatar theo màu Khăn Quàng TNTT:':
-        'Hoặc chọn nhanh Avatar theo màu Khăn Quàng TNTT:',
+        'Hoặc chọn nhanh Avatar theo màu Đồng phục TNTT:',
       'Huynh Trưởng': 'Huynh Trưởng',
       'Thủ quỹ': 'Thủ quỹ',
       'Link Ảnh đại diện trực tiếp (URL):': 'Link Ảnh đại diện trực tiếp (URL):',
@@ -652,7 +652,7 @@ window.TNTT_UI_CONFIG = {
       'Thiếu Nhi': 'Thiếu Nhi',
       'Nghĩa Sĩ': 'Nghĩa Sĩ',
       'Hiệp Sĩ': 'Hiệp Sĩ',
-      'Cấp bậc / Khăn quàng': 'Cấp bậc / Khăn quàng',
+      'Cấp bậc / Khăn quàng': 'Cấp bậc / Đồng phục',
       'Đội Trưởng / Tông Đồ': 'Đội Trưởng / Tông Đồ',
       'Huynh trưởng (Đã Tuyên hứa)': 'Huynh trưởng (Đã Tuyên hứa)',
       'Huynh trưởng Cấp I': 'Huynh trưởng Cấp I',

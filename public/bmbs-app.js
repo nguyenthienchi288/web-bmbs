@@ -3601,7 +3601,7 @@
               ${(kl.tre || kl.dp || kl.phep || kl.kt) ? `
                 <div class="flex gap-1.5 mt-1 text-[10px] font-semibold flex-wrap">
                   ${kl.tre ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700">Trễ: ${kl.tre}</span>` : ''}
-                  ${kl.dp ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-700">Khăn quàng/ĐP: ${kl.dp}</span>` : ''}
+                  ${kl.dp ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-700">Đồng phục: ${kl.dp}</span>` : ''}
                   ${kl.phep ? `<span class="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700">Phép: ${kl.phep}</span>` : ''}
                   ${kl.kt ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700">Tông đồ: ${kl.kt}</span>` : ''}
                 </div>
@@ -3823,7 +3823,7 @@
           <div><label class="text-[10px] font-semibold text-slate-500">Điểm CC khởi đầu</label><input id="cfgBaseScore" type="number" value="${cfg.BASE_DILIGENCE_SCORE ?? 90}" class="w-full mt-0.5 px-3 py-1.5 rounded-2xl border border-slate-200 bg-white font-bold"></div>
           <div><label class="text-[10px] font-semibold text-slate-500">Định mức Quỹ 5k (VNĐ)</label><input id="cfgDuesRate" type="number" value="${cfg.DUES_WEEKLY_RATE ?? 5000}" class="w-full mt-0.5 px-3 py-1.5 rounded-2xl border border-slate-200 bg-white font-bold"></div>
           <div><label class="text-[10px] font-semibold text-slate-500">Trừ Vắng Lễ / GL</label><input id="cfgPtsVang" type="number" value="${cfg.PTS_VANG_LE ?? -10}" class="w-full mt-0.5 px-3 py-1.5 rounded-2xl border border-slate-200 bg-white font-bold"></div>
-          <div><label class="text-[10px] font-semibold text-slate-500">Trừ Trễ / Khăn quàng</label><input id="cfgPtsTre" type="number" value="${cfg.PTS_TRE_CA ?? -5}" class="w-full mt-0.5 px-3 py-1.5 rounded-2xl border border-slate-200 bg-white font-bold"></div>
+          <div><label class="text-[10px] font-semibold text-slate-500">Trừ Trễ / Đồng phục</label><input id="cfgPtsTre" type="number" value="${cfg.PTS_TRE_CA ?? -5}" class="w-full mt-0.5 px-3 py-1.5 rounded-2xl border border-slate-200 bg-white font-bold"></div>
         </div>
         <div class="flex flex-wrap gap-3 text-[11px] pt-1">
           <label class="flex items-center gap-1.5 cursor-pointer"><input id="cfgAutoEmail" type="checkbox" ${cfg.AUTO_EMAIL_ENABLED !== false ? 'checked' : ''}><span>Bật Auto Email (Gmail)</span></label>

@@ -333,7 +333,7 @@ export const DEFAULT_SYSTEM_CONFIG_ROWS: CellValue[][] = [
   ['PTS_TRE_CA', '-5', 'POINTS', 'Đi trễ / Trễ ca trực', '', 'SYSTEM'],
   ['PTS_TRE_KHSH', '-5', 'POINTS', 'Nộp trễ KHSH / Giáo án', '', 'SYSTEM'],
   ['PTS_VANG_HOP', '-8', 'POINTS', 'Vắng họp Ban Huynh Trưởng không phép', '', 'SYSTEM'],
-  ['PTS_DONG_PHUC', '-5', 'POINTS', 'Thiếu khăn quàng / Không đồng phục', '', 'SYSTEM'],
+  ['PTS_DONG_PHUC', '-5', 'POINTS', 'Thiếu đồng phục', '', 'SYSTEM'],
   ['PTS_KHEN_THUONG', '5', 'POINTS', 'Thành tích / Hỗ trợ trại / Chiến dịch xuất sắc', '', 'SYSTEM'],
   ['PTS_TRUC_THAY', '5', 'POINTS', 'Dạy thay / Trực thay nhiệt thành', '', 'SYSTEM'],
 ];

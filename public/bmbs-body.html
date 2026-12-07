@@ -323,7 +323,7 @@
               <p id="statDiTre" class="text-base font-extrabold text-amber-600 mt-0.5">0</p>
             </div>
             <div class="bg-white/60 backdrop-blur-2xl p-3 rounded-3xl border border-white/40 text-center shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
-              <p class="text-[10px] text-slate-500 font-semibold">Khăn quàng</p>
+              <p class="text-[10px] text-slate-500 font-semibold">Đồng phục</p>
               <p id="statDongPhuc" class="text-base font-extrabold text-rose-600 mt-0.5">0</p>
             </div>
             <div class="bg-white/60 backdrop-blur-2xl p-3 rounded-3xl border border-white/40 text-center shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
@@ -388,7 +388,7 @@
               <label class="text-[11px] font-medium text-slate-600 mb-1 block">Chọn nhanh mục phổ biến hoặc danh mục TNTT chi tiết:</label>
               <div class="grid grid-cols-2 gap-1.5 mb-2" id="klLoaiGroup">
                 <button type="button" onclick="selectKlLoai('Đi trễ / Trễ ca trực', -5)" data-loai="Đi trễ / Trễ ca trực" class="kl-loai-btn py-2 px-2 rounded-2xl text-xs font-bold border border-amber-500 bg-amber-50 text-amber-700">Đi trễ / Trễ ca (-5đ)</button>
-                <button type="button" onclick="selectKlLoai('Thiếu khăn quàng / Đồng phục', -5)" data-loai="Thiếu khăn quàng / Đồng phục" class="kl-loai-btn py-2 px-2 rounded-2xl text-xs font-semibold border border-white/50 bg-white/75 text-slate-600">Khăn quàng / ĐP (-5đ)</button>
+                <button type="button" onclick="selectKlLoai('Thiếu khăn quàng / Đồng phục', -5)" data-loai="Thiếu khăn quàng / Đồng phục" class="kl-loai-btn py-2 px-2 rounded-2xl text-xs font-semibold border border-white/50 bg-white/75 text-slate-600">Đồng phục (-5đ)</button>
                 <button type="button" onclick="selectKlLoai('Nghỉ phép', 0)" data-loai="Nghỉ phép" class="kl-loai-btn py-2 px-2 rounded-2xl text-xs font-semibold border border-white/50 bg-white/75 text-slate-600">Nghỉ phép (0đ)</button>
                 <button type="button" onclick="selectKlLoai('Hỗ trợ trại / Chiến dịch xuất sắc', 5)" data-loai="Hỗ trợ trại / Chiến dịch xuất sắc" class="kl-loai-btn py-2 px-2 rounded-2xl text-xs font-semibold border border-white/50 bg-white/75 text-slate-600">Thành tích Tông đồ (+5đ)</button>
               </div>
@@ -398,7 +398,7 @@
                   <label class="text-[10px] font-semibold text-slate-500">Danh mục chi tiết chuẩn TNTT</label>
                   <select id="klLoaiSelect" onchange="onChangeKlLoaiSelect()" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-white/50 bg-white/75 text-xs font-semibold">
                     <option value="Đi trễ / Trễ ca trực" data-pts="-5">Trễ/Bỏ ca trực (-5đ)</option>
-                    <option value="Thiếu khăn quàng / Đồng phục" data-pts="-5">Thiếu khăn quàng / Đồng phục (-5đ)</option>
+                    <option value="Thiếu khăn quàng / Đồng phục" data-pts="-5">Thiếu đồng phục (-5đ)</option>
                     <option value="Vắng Thánh Lễ Thiếu Nhi không phép" data-pts="-10">Vắng Thánh Lễ Thiếu Nhi không phép (-10đ)</option>
                     <option value="Vắng dạy Giáo lý / Sinh hoạt không phép" data-pts="-10">Vắng dạy Giáo lý / Sinh hoạt không phép (-10đ)</option>
                     <option value="Vắng họp Ban Huynh Trưởng không phép" data-pts="-8">Vắng họp Ban Huynh Trưởng (-8đ)</option>
@@ -678,7 +678,7 @@
             <div class="v4-roster-card-head flex items-center justify-between gap-2">
               <div>
                 <h3 class="text-xs font-extrabold text-slate-800">Danh Sách Ban Huynh Trưởng (Đã gộp Master Person ID)</h3>
-                <p class="text-[11px] text-slate-500">Theo dõi Khăn quàng, Lớp Giáo lý, Điểm Chuyên cần & Quỹ 5k</p>
+                <p class="text-[11px] text-slate-500">Theo dõi Đồng phục, Lớp Giáo lý, Điểm Chuyên cần & Quỹ 5k</p>
               </div>
               <select id="filterTkNganh" onchange="renderThongKe()" class="text-xs font-semibold bg-white/75 border border-white/50 px-2.5 py-1.5 rounded-2xl focus:outline-none">
                 <option value="ALL">Tất cả ngành</option>
@@ -914,7 +914,7 @@
               </div>
 
               <div>
-                <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Hoặc chọn nhanh Avatar theo màu Khăn Quàng TNTT:</label>
+                <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Hoặc chọn nhanh Avatar theo màu Đồng phục TNTT:</label>
                 <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                   <button type="button" onclick="selectPresetAvatarTheme('db2777')" class="px-2.5 py-1 rounded-full bg-pink-600 text-white text-[10px] font-bold shrink-0">Chiên</button>
                   <button type="button" onclick="selectPresetAvatarTheme('059669')" class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold shrink-0">Ấu</button>
@@ -1238,7 +1238,7 @@
             </select>
           </div>
           <div>
-            <label class="text-[11px] font-semibold text-slate-600">Cấp bậc / Khăn quàng</label>
+            <label class="text-[11px] font-semibold text-slate-600">Cấp bậc / Đồng phục</label>
             <select id="profCapBac" class="w-full mt-0.5 px-3 py-2 rounded-2xl border border-white/60 bg-white/80 text-xs font-semibold">
               <option value="Đội Trưởng / Tông Đồ">Đội Trưởng / Tông Đồ</option>
               <option value="Dự trưởng">Dự trưởng</option>
