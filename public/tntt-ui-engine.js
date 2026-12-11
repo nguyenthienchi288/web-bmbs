@@ -87,6 +87,583 @@
     return cfg && typeof cfg === 'object' ? cfg : { enabled: false };
   }
 
+  // ==========================================================================
+  // 0B. TRÌNH PHÁT NHẠC NỀN GIÁNG SINH CHUẨN iOS SAFARI (NON-BLOCKING SINGLETON)
+  // ==========================================================================
+  var BGM_STORAGE_KEY = 'BMBS_BGM_MUTED_V1';
+
+  function getBgmState() {
+    if (!window.__tnttBgmState) {
+      var initialMuted = false;
+      try {
+        initialMuted = localStorage.getItem(BGM_STORAGE_KEY) === '1';
+      } catch (e) {
+        initialMuted = false;
+      }
+      window.__tnttBgmState = {
+        audio: null,
+        userMuted: initialMuted,
+        desiredPlaying: false,
+        isPlaying: false,
+        playPending: false,
+        fadeTween: null,
+        fadeRafId: 0,
+        unlockAttached: false,
+        lifecycleAttached: false,
+        autoAttempted: false,
+        wasPlayingBeforeHide: false,
+        pausedForPrint: false,
+        wasPlayingBeforePrint: false,
+      };
+    }
+    return window.__tnttBgmState;
+  }
+
+  function clampBgmVolume(val) {
+    var num = Number(val);
+    if (!Number.isFinite(num)) return 0.35;
+    if (num < 0) return 0;
+    if (num > 1) return 1;
+    return num;
+  }
+
+  function isBgmEnabled(xmasCfg) {
+    var cfg = xmasCfg || getChristmasConfig();
+    if (!cfg || cfg.enabled === false || cfg.bgmEnabled === false) return false;
+    var src = String(cfg.bgmSrc || '').trim();
+    return Boolean(src);
+  }
+
+  function getBgmTargetVolume(xmasCfg) {
+    var cfg = xmasCfg || getChristmasConfig();
+    return clampBgmVolume(cfg && cfg.bgmVolume !== undefined ? cfg.bgmVolume : 0.35);
+  }
+
+  function resolveBgmSrc(rawSrc) {
+    var src = String(rawSrc || '').trim();
+    if (!src) return '';
+    if (src.charAt(0) === '/' && src.indexOf('?') === -1) {
+      var engineScript = document.getElementById('tntt-ui-engine-script');
+      if (engineScript && engineScript.src) {
+        var qIdx = engineScript.src.indexOf('?');
+        if (qIdx !== -1) {
+          return src + engineScript.src.slice(qIdx);
+        }
+      }
+    }
+    return src;
+  }
+
+  function buildBgmSvgMarkup(playing) {
+    if (playing) {
+      return (
+        '<svg class="tntt-bgm-svg is-playing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '  <path d="M9 17.5V6.2l5.5-1.4v3.2" />' +
+        '  <circle cx="6.75" cy="17.5" r="2.25" />' +
+        '  <line class="tntt-bgm-bar is-b1" x1="17" y1="10" x2="17" y2="16" />' +
+        '  <line class="tntt-bgm-bar is-b2" x1="19.5" y1="7.5" x2="19.5" y2="17" />' +
+        '  <line class="tntt-bgm-bar is-b3" x1="22" y1="11" x2="22" y2="15.5" />' +
+        '</svg>'
+      );
+    }
+    return (
+      '<svg class="tntt-bgm-svg is-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '  <path d="M9 17.5V6.2l8-2.2v11.5" />' +
+      '  <circle cx="6.75" cy="17.5" r="2.25" />' +
+      '  <circle cx="14.75" cy="15.5" r="2.25" />' +
+      '  <line x1="3.5" y1="3.5" x2="20.5" y2="20.5" />' +
+      '</svg>'
+    );
+  }
+
+  function stopBgmFade() {
+    var state = getBgmState();
+    if (state.fadeTween) {
+      try {
+        state.fadeTween.kill();
+      } catch (e) {}
+      state.fadeTween = null;
+    }
+    if (state.fadeRafId) {
+      cancelAnimationFrame(state.fadeRafId);
+      state.fadeRafId = 0;
+    }
+  }
+
+  function setAudioVolumeSafe(audio, vol) {
+    if (!audio) return;
+    try {
+      audio.volume = clampBgmVolume(vol);
+    } catch (e) {}
+  }
+
+  function fadeBgmVolume(audio, fromVol, toVol, durationMs, onComplete) {
+    stopBgmFade();
+    if (!audio) {
+      if (typeof onComplete === 'function') onComplete();
+      return;
+    }
+    var state = getBgmState();
+    var startV = clampBgmVolume(fromVol);
+    var endV = clampBgmVolume(toVol);
+    setAudioVolumeSafe(audio, startV);
+
+    if (!durationMs || durationMs <= 0 || Math.abs(endV - startV) < 0.002) {
+      setAudioVolumeSafe(audio, endV);
+      if (typeof onComplete === 'function') onComplete();
+      return;
+    }
+
+    var g = getGsap();
+    if (g) {
+      var proxy = { v: startV };
+      state.fadeTween = g.to(proxy, {
+        v: endV,
+        duration: durationMs / 1000,
+        ease: 'power1.out',
+        onUpdate: function () {
+          setAudioVolumeSafe(audio, proxy.v);
+        },
+        onComplete: function () {
+          state.fadeTween = null;
+          setAudioVolumeSafe(audio, endV);
+          if (typeof onComplete === 'function') onComplete();
+        },
+      });
+      return;
+    }
+
+    var startTs = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
+    var step = function (nowTs) {
+      var now = nowTs || (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+      var t = Math.min(1, Math.max(0, (now - startTs) / durationMs));
+      var eased = 1 - Math.pow(1 - t, 2);
+      setAudioVolumeSafe(audio, startV + (endV - startV) * eased);
+      if (t < 1) {
+        state.fadeRafId = requestAnimationFrame(step);
+      } else {
+        state.fadeRafId = 0;
+        setAudioVolumeSafe(audio, endV);
+        if (typeof onComplete === 'function') onComplete();
+      }
+    };
+    state.fadeRafId = requestAnimationFrame(step);
+  }
+
+  function syncBgmButtonsUi() {
+    var state = getBgmState();
+    var xmasCfg = getChristmasConfig();
+    var enabled = isBgmEnabled(xmasCfg);
+    var playing = Boolean(enabled && state.isPlaying);
+    var label = playing
+      ? String(xmasCfg.bgmTooltipOn || 'Music: On')
+      : String(xmasCfg.bgmTooltipOff || 'Music: Off');
+    var visualKey = playing ? 'on' : 'off';
+
+    var ids = ['tnttChristmasBgmToggleBtn', 'tnttChristmasLoginBgmBtn'];
+    for (var i = 0; i < ids.length; i++) {
+      var btn = document.getElementById(ids[i]);
+      if (!btn) continue;
+      if (ids[i] === 'tnttChristmasBgmToggleBtn') {
+        btn.style.display = enabled ? 'inline-flex' : 'none';
+      }
+      if (btn.dataset.tnttBgmVisual !== visualKey) {
+        btn.dataset.tnttBgmVisual = visualKey;
+        btn.innerHTML = buildBgmSvgMarkup(playing);
+      }
+      btn.classList.toggle('is-playing', playing);
+      btn.classList.toggle('is-off', !playing);
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    }
+  }
+
+  function ensureBgmAudio(xmasCfg) {
+    var state = getBgmState();
+    var cfg = xmasCfg || getChristmasConfig();
+    var rawSrc = String(cfg.bgmSrc || '').trim();
+    var resolvedSrc = resolveBgmSrc(rawSrc);
+
+    var audio = state.audio;
+    if (!audio) {
+      audio = new Audio();
+      audio.preload = 'none';
+      audio.playsInline = true;
+      audio.setAttribute('playsinline', '');
+      audio.setAttribute('webkit-playsinline', '');
+      state.audio = audio;
+    }
+
+    audio.loop = cfg.bgmLoop !== false;
+    if (resolvedSrc && audio.dataset.tnttBgmRawSrc !== rawSrc) {
+      audio.dataset.tnttBgmRawSrc = rawSrc;
+      audio.src = resolvedSrc;
+    }
+
+    if (!audio._tnttEventsWired) {
+      audio._tnttEventsWired = true;
+      audio.addEventListener('play', function () {
+        var st = getBgmState();
+        st.isPlaying = true;
+        syncBgmButtonsUi();
+      });
+      audio.addEventListener('pause', function () {
+        var st = getBgmState();
+        st.isPlaying = false;
+        syncBgmButtonsUi();
+      });
+      audio.addEventListener('ended', function () {
+        var st = getBgmState();
+        if (!audio.loop) {
+          st.isPlaying = false;
+          st.desiredPlaying = false;
+          syncBgmButtonsUi();
+        }
+      });
+      audio.addEventListener('error', function () {
+        var st = getBgmState();
+        st.playPending = false;
+        st.isPlaying = false;
+        syncBgmButtonsUi();
+      });
+    }
+
+    return audio;
+  }
+
+  function onFirstBgmInteraction(ev) {
+    var state = getBgmState();
+    if (ev && ev.target && typeof ev.target.closest === 'function') {
+      if (ev.target.closest('[data-tntt-bgm-toggle="1"]')) return;
+    }
+    if (
+      ev &&
+      ev.type === 'keydown' &&
+      (ev.key === 'Escape' ||
+        ev.key === 'Shift' ||
+        ev.key === 'Control' ||
+        ev.key === 'Alt' ||
+        ev.key === 'Meta')
+    ) {
+      return;
+    }
+    var xmasCfg = getChristmasConfig();
+    if (
+      state.userMuted ||
+      !isBgmEnabled(xmasCfg) ||
+      xmasCfg.bgmAutoPlayOnInteraction === false ||
+      document.hidden ||
+      state.pausedForPrint
+    ) {
+      return;
+    }
+    if (state.audio && !state.audio.paused) {
+      state.isPlaying = true;
+      detachBgmUnlockListeners();
+      syncBgmButtonsUi();
+      return;
+    }
+    if (state.playPending) return;
+    attemptBgmPlay({ fadeIn: true, fadeDurationMs: 1200, fromInteraction: true });
+  }
+
+  function attachBgmUnlockListeners() {
+    var state = getBgmState();
+    if (state.unlockAttached) return;
+    state.unlockAttached = true;
+    document.addEventListener('pointerdown', onFirstBgmInteraction, { capture: true, passive: true });
+    document.addEventListener('touchend', onFirstBgmInteraction, { capture: true, passive: true });
+    document.addEventListener('click', onFirstBgmInteraction, { capture: true, passive: true });
+    document.addEventListener('keydown', onFirstBgmInteraction, { capture: true, passive: true });
+  }
+
+  function detachBgmUnlockListeners() {
+    var state = getBgmState();
+    if (!state.unlockAttached) return;
+    state.unlockAttached = false;
+    document.removeEventListener('pointerdown', onFirstBgmInteraction, { capture: true });
+    document.removeEventListener('touchend', onFirstBgmInteraction, { capture: true });
+    document.removeEventListener('click', onFirstBgmInteraction, { capture: true });
+    document.removeEventListener('keydown', onFirstBgmInteraction, { capture: true });
+  }
+
+  function handleBgmVisibilityChange() {
+    var state = getBgmState();
+    if (document.hidden) {
+      state.wasPlayingBeforeHide = Boolean(
+        state.wasPlayingBeforeHide || state.isPlaying || (state.audio && !state.audio.paused)
+      );
+      stopBgmFade();
+      if (state.audio && !state.audio.paused) {
+        try {
+          state.audio.pause();
+        } catch (e) {}
+      }
+      state.isPlaying = false;
+      syncBgmButtonsUi();
+      return;
+    }
+    var xmasCfg = getChristmasConfig();
+    if (
+      state.wasPlayingBeforeHide &&
+      !state.userMuted &&
+      !state.pausedForPrint &&
+      isBgmEnabled(xmasCfg)
+    ) {
+      state.wasPlayingBeforeHide = false;
+      attemptBgmPlay({ fadeIn: true, fadeDurationMs: 600 });
+    }
+  }
+
+  function handleBgmPageHide() {
+    var state = getBgmState();
+    state.wasPlayingBeforeHide = Boolean(
+      state.wasPlayingBeforeHide || state.isPlaying || (state.audio && !state.audio.paused)
+    );
+    stopBgmFade();
+    if (state.audio && !state.audio.paused) {
+      try {
+        state.audio.pause();
+      } catch (e) {}
+    }
+    state.isPlaying = false;
+    syncBgmButtonsUi();
+  }
+
+  function handleBgmPageShow() {
+    var state = getBgmState();
+    var xmasCfg = getChristmasConfig();
+    if (
+      !document.hidden &&
+      state.wasPlayingBeforeHide &&
+      !state.userMuted &&
+      !state.pausedForPrint &&
+      isBgmEnabled(xmasCfg)
+    ) {
+      state.wasPlayingBeforeHide = false;
+      attemptBgmPlay({ fadeIn: true, fadeDurationMs: 600 });
+    }
+  }
+
+  function handleBgmBeforePrint() {
+    var state = getBgmState();
+    state.wasPlayingBeforePrint = Boolean(
+      state.wasPlayingBeforePrint || state.isPlaying || (state.audio && !state.audio.paused)
+    );
+    state.pausedForPrint = true;
+    stopBgmFade();
+    if (state.audio && !state.audio.paused) {
+      try {
+        state.audio.pause();
+      } catch (e) {}
+    }
+    state.isPlaying = false;
+    syncBgmButtonsUi();
+  }
+
+  function handleBgmAfterPrint() {
+    var state = getBgmState();
+    state.pausedForPrint = false;
+    var xmasCfg = getChristmasConfig();
+    if (
+      state.wasPlayingBeforePrint &&
+      !state.userMuted &&
+      !document.hidden &&
+      isBgmEnabled(xmasCfg)
+    ) {
+      state.wasPlayingBeforePrint = false;
+      attemptBgmPlay({ fadeIn: true, fadeDurationMs: 600 });
+    }
+  }
+
+  function attachBgmLifecycleListeners() {
+    var state = getBgmState();
+    if (state.lifecycleAttached) return;
+    state.lifecycleAttached = true;
+    document.addEventListener('visibilitychange', handleBgmVisibilityChange);
+    window.addEventListener('pagehide', handleBgmPageHide);
+    window.addEventListener('pageshow', handleBgmPageShow);
+    window.addEventListener('beforeprint', handleBgmBeforePrint);
+    window.addEventListener('afterprint', handleBgmAfterPrint);
+  }
+
+  function detachBgmLifecycleListeners() {
+    var state = getBgmState();
+    if (!state.lifecycleAttached) return;
+    state.lifecycleAttached = false;
+    document.removeEventListener('visibilitychange', handleBgmVisibilityChange);
+    window.removeEventListener('pagehide', handleBgmPageHide);
+    window.removeEventListener('pageshow', handleBgmPageShow);
+    window.removeEventListener('beforeprint', handleBgmBeforePrint);
+    window.removeEventListener('afterprint', handleBgmAfterPrint);
+  }
+
+  function attemptBgmPlay(options) {
+    var opts = options || {};
+    var state = getBgmState();
+    var xmasCfg = getChristmasConfig();
+    if (!isBgmEnabled(xmasCfg) || state.userMuted || document.hidden || state.pausedForPrint) {
+      return;
+    }
+
+    var audio = ensureBgmAudio(xmasCfg);
+    stopBgmFade();
+
+    var targetVol = getBgmTargetVolume(xmasCfg);
+    var startVol = opts.fadeIn ? Math.min(0.02, targetVol) : targetVol;
+    var fadeDuration = opts.fadeDurationMs !== undefined ? opts.fadeDurationMs : 1200;
+
+    state.desiredPlaying = true;
+    state.playPending = true;
+    setAudioVolumeSafe(audio, startVol);
+
+    var handleSuccess = function () {
+      state.playPending = false;
+      var curCfg = getChristmasConfig();
+      if (
+        !state.desiredPlaying ||
+        state.userMuted ||
+        document.hidden ||
+        state.pausedForPrint ||
+        !isBgmEnabled(curCfg)
+      ) {
+        try {
+          audio.pause();
+        } catch (e) {}
+        state.isPlaying = false;
+        syncBgmButtonsUi();
+        return;
+      }
+      state.isPlaying = true;
+      detachBgmUnlockListeners();
+      syncBgmButtonsUi();
+      if (opts.fadeIn) {
+        fadeBgmVolume(audio, startVol, getBgmTargetVolume(curCfg), fadeDuration);
+      } else {
+        setAudioVolumeSafe(audio, getBgmTargetVolume(curCfg));
+      }
+    };
+
+    var handleFailure = function () {
+      state.playPending = false;
+      state.isPlaying = false;
+      syncBgmButtonsUi();
+      var curCfg = getChristmasConfig();
+      if (!state.userMuted && curCfg.bgmAutoPlayOnInteraction !== false && isBgmEnabled(curCfg)) {
+        attachBgmUnlockListeners();
+      }
+    };
+
+    try {
+      var playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise.then(handleSuccess, handleFailure);
+      } else {
+        handleSuccess();
+      }
+    } catch (e) {
+      handleFailure();
+    }
+  }
+
+  function toggleBgm() {
+    var xmasCfg = getChristmasConfig();
+    if (!isBgmEnabled(xmasCfg)) return;
+    var state = getBgmState();
+    var currentlyPlaying = Boolean(state.isPlaying || (state.audio && !state.audio.paused));
+
+    if (currentlyPlaying) {
+      state.userMuted = true;
+      state.desiredPlaying = false;
+      state.playPending = false;
+      state.isPlaying = false;
+      state.wasPlayingBeforeHide = false;
+      state.wasPlayingBeforePrint = false;
+      detachBgmUnlockListeners();
+      try {
+        localStorage.setItem(BGM_STORAGE_KEY, '1');
+      } catch (e) {}
+      syncBgmButtonsUi();
+
+      if (state.audio && !state.audio.paused) {
+        var curVol = typeof state.audio.volume === 'number' ? state.audio.volume : getBgmTargetVolume(xmasCfg);
+        fadeBgmVolume(state.audio, curVol, 0, 220, function () {
+          if ((state.userMuted || !state.desiredPlaying) && state.audio) {
+            try {
+              state.audio.pause();
+            } catch (e) {}
+          }
+        });
+      }
+      if (typeof window.showToast === 'function') {
+        window.showToast(String(xmasCfg.bgmTooltipOff || 'Music: Off'), 'info');
+      }
+    } else {
+      state.userMuted = false;
+      state.desiredPlaying = true;
+      state.wasPlayingBeforeHide = false;
+      state.wasPlayingBeforePrint = false;
+      detachBgmUnlockListeners();
+      try {
+        localStorage.setItem(BGM_STORAGE_KEY, '0');
+      } catch (e) {}
+      state.isPlaying = true;
+      syncBgmButtonsUi();
+      attemptBgmPlay({ fadeIn: true, fadeDurationMs: 1200, fromUserToggle: true });
+      if (typeof window.showToast === 'function') {
+        window.showToast(String(xmasCfg.bgmTooltipOn || 'Music: On'), 'info');
+      }
+    }
+  }
+
+  function teardownBgm() {
+    var state = getBgmState();
+    stopBgmFade();
+    detachBgmUnlockListeners();
+    detachBgmLifecycleListeners();
+    if (state.audio) {
+      try {
+        state.audio.pause();
+      } catch (e) {}
+    }
+    state.isPlaying = false;
+    state.desiredPlaying = false;
+    state.playPending = false;
+    state.autoAttempted = false;
+    state.wasPlayingBeforeHide = false;
+    state.wasPlayingBeforePrint = false;
+    var loginBgmBtn = document.getElementById('tnttChristmasLoginBgmBtn');
+    if (loginBgmBtn && loginBgmBtn.parentNode) {
+      loginBgmBtn.parentNode.removeChild(loginBgmBtn);
+    }
+    syncBgmButtonsUi();
+  }
+
+  function syncBgmEngine(xmasCfg) {
+    var cfg = xmasCfg || getChristmasConfig();
+    if (!isBgmEnabled(cfg)) {
+      teardownBgm();
+      return;
+    }
+    attachBgmLifecycleListeners();
+    ensureBgmAudio(cfg);
+
+    var state = getBgmState();
+    if (!state.autoAttempted) {
+      state.autoAttempted = true;
+      if (
+        !state.userMuted &&
+        cfg.bgmAutoPlayOnInteraction !== false &&
+        !document.hidden &&
+        !state.pausedForPrint
+      ) {
+        attemptBgmPlay({ fadeIn: true, fadeDurationMs: 1200 });
+      }
+    }
+    syncBgmButtonsUi();
+  }
+
   function getGsap() {
     return window.gsap && typeof window.gsap.to === 'function' ? window.gsap : null;
   }
@@ -840,6 +1417,27 @@
       footerBox.classList.toggle('tntt-empty-footer', !hasFooterText);
     }
 
+    var loginBgmBtn = document.getElementById('tnttChristmasLoginBgmBtn');
+    if (isBgmEnabled(xmasCfg)) {
+      if (!loginBgmBtn) {
+        loginBgmBtn = document.createElement('button');
+        loginBgmBtn.type = 'button';
+        loginBgmBtn.id = 'tnttChristmasLoginBgmBtn';
+        loginBgmBtn.setAttribute('data-tntt-xmas-node', '1');
+        loginBgmBtn.setAttribute('data-tntt-bgm-toggle', '1');
+        loginBgmBtn.className = 'tntt-bgm-login-btn no-print';
+        loginBgmBtn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          ev.preventDefault();
+          toggleBgm();
+        });
+        card.appendChild(loginBgmBtn);
+      }
+      syncBgmButtonsUi();
+    } else if (loginBgmBtn && loginBgmBtn.parentNode) {
+      loginBgmBtn.parentNode.removeChild(loginBgmBtn);
+    }
+
     if (!loginHeroAnimated && !loginScreen.classList.contains('hidden')) {
       loginHeroAnimated = true;
       var stageEl = heroHost.querySelector('.tntt-xmas-hero-stage');
@@ -872,8 +1470,9 @@
         : xmasCfg.headerSeasonBadge;
     var text = String(rawHeaderText || '').trim();
     var showSnowControl = xmasCfg.showFloatingControl !== false;
+    var showBgmControl = isBgmEnabled(xmasCfg);
 
-    if (!text && !showSnowControl) {
+    if (!text && !showSnowControl && !showBgmControl) {
       if (rowEl) rowEl.style.display = 'none';
       return;
     }
@@ -907,8 +1506,21 @@
         toggleSnow();
       });
 
+      var bgmBtn = document.createElement('button');
+      bgmBtn.type = 'button';
+      bgmBtn.id = 'tnttChristmasBgmToggleBtn';
+      bgmBtn.setAttribute('data-tntt-xmas-node', '1');
+      bgmBtn.setAttribute('data-tntt-bgm-toggle', '1');
+      bgmBtn.className = 'tntt-xmas-header-bgm-btn no-print';
+      bgmBtn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        ev.preventDefault();
+        toggleBgm();
+      });
+
       rowEl.appendChild(badgeBtn);
       rowEl.appendChild(snowBtn);
+      rowEl.appendChild(bgmBtn);
 
       var fairyEl = targetParent.querySelector(':scope > [data-tntt-fairy="header"]');
       if (fairyEl) {
@@ -933,6 +1545,7 @@
       toggleBtn.style.display = showSnowControl ? 'inline-flex' : 'none';
     }
     updateSnowToggleIcon();
+    syncBgmButtonsUi();
   }
 
   function escapeText(str) {
@@ -1524,7 +2137,8 @@
       btn &&
         !btn.disabled &&
         !btn.classList.contains('absolute') &&
-        !btn.classList.contains('tntt-xmas-header-snow-btn')
+        !btn.classList.contains('tntt-xmas-header-snow-btn') &&
+        !btn.hasAttribute('data-tntt-bgm-toggle')
     );
   }
 
@@ -1648,7 +2262,8 @@
           xmasCfg.enableClickSparkles === false ||
           snowUserDisabled ||
           reduced ||
-          btn.classList.contains('tntt-xmas-header-snow-btn')
+          btn.classList.contains('tntt-xmas-header-snow-btn') ||
+          btn.hasAttribute('data-tntt-bgm-toggle')
         ) {
           return;
         }
@@ -1719,10 +2334,12 @@
       wireInteractions();
       wireNotificationBellSwing();
       startOrSyncSnow();
+      syncBgmEngine(xmasCfg);
       checkAndTriggerPostLoginGreeting();
     } else {
       rootEl.classList.remove('tntt-christmas-enabled', 'tntt-gsap-ready', 'tntt-snow-off');
       stopSnow();
+      teardownBgm();
       closeGreetingCard();
       if (bellSwingTimerId) {
         clearInterval(bellSwingTimerId);
@@ -1774,6 +2391,7 @@
           injectFairyLights();
           checkAndTriggerPostLoginGreeting();
           startOrSyncSnow();
+          syncBgmEngine(xmasCfg);
         }
       } finally {
         isApplying = false;
@@ -1919,6 +2537,7 @@
       showGreetingCard(true);
     },
     toggleSnow: toggleSnow,
+    toggleBgm: toggleBgm,
   };
 
   if (document.readyState === 'loading') {

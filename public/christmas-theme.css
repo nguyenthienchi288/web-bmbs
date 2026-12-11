@@ -401,6 +401,55 @@ html.tntt-christmas-enabled .tntt-empty-footer {
   display: none !important;
 }
 
+.tntt-bgm-login-btn {
+  position: absolute;
+  top: 44px;
+  right: 28px;
+  z-index: 12;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(180, 18, 27, 0.2) !important;
+  color: #B4121B !important;
+  box-shadow: 0 4px 12px rgba(72, 6, 12, 0.16);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.tntt-bgm-login-btn.is-off {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #94A3B8 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+}
+
+@media screen and (min-width: 1024px) {
+  html.tntt-desktop-bento-enabled #loginScreen > div[data-bento-login="split"] > .tntt-bgm-login-btn {
+    top: 14px;
+    right: 16px;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    background: #FFFFFF !important;
+    border-color: rgba(180, 18, 27, 0.22) !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+
+  html.tntt-desktop-bento-enabled #loginScreen > div[data-bento-login="split"] > .tntt-bgm-login-btn.is-off {
+    background: #F8FAFC !important;
+    border-color: rgba(15, 23, 42, 0.1) !important;
+    color: #94A3B8 !important;
+  }
+}
+
 html.tntt-christmas-enabled #rememberMe {
   accent-color: var(--xmas-crimson);
 }
@@ -552,6 +601,84 @@ html.tntt-christmas-enabled #userRoleBadge {
   background: #F1F5F9 !important;
 }
 
+.tntt-xmas-header-bgm-btn {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.tntt-xmas-header-bgm-btn.is-playing {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(180, 18, 27, 0.24) !important;
+  color: #B4121B !important;
+  box-shadow: 0 1px 4px rgba(180, 18, 27, 0.14);
+}
+
+.tntt-xmas-header-bgm-btn.is-off {
+  background: #F8FAFC !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  color: #94A3B8 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.tntt-bgm-svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.tntt-bgm-svg.is-playing .tntt-bgm-bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.tntt-bgm-svg.is-playing .tntt-bgm-bar.is-b1 {
+  animation: tnttBgmWave 0.95s ease-in-out infinite 0s;
+}
+
+.tntt-bgm-svg.is-playing .tntt-bgm-bar.is-b2 {
+  animation: tnttBgmWave 0.75s ease-in-out infinite 0.18s;
+}
+
+.tntt-bgm-svg.is-playing .tntt-bgm-bar.is-b3 {
+  animation: tnttBgmWave 1.08s ease-in-out infinite 0.34s;
+}
+
+@keyframes tnttBgmWave {
+  0%, 100% {
+    transform: scaleY(0.45);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .tntt-xmas-header-bgm-btn {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+  }
+  .tntt-xmas-header-bgm-btn .tntt-bgm-svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
 .tntt-xmas-header-pill::after,
 html.tntt-christmas-enabled #lichContainer span.bg-rose-500::after {
   content: '';
@@ -634,6 +761,9 @@ html.tntt-christmas-enabled #badgePendingPhanHoi {
   }
   .tntt-xmas-header-row {
     padding-left: 46px;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
   }
   html.tntt-christmas-enabled #userFullName {
     font-size: 14.5px !important;
@@ -1615,7 +1745,8 @@ html.tntt-gsap-ready .toast-enter {
   }
   .tntt-fairy-bulb,
   .tntt-xmas-header-pill::after,
-  #lichContainer span.bg-rose-500::after {
+  #lichContainer span.bg-rose-500::after,
+  .tntt-bgm-bar {
     animation: none !important;
   }
 }
@@ -1642,6 +1773,8 @@ html.tntt-gsap-ready .toast-enter {
   .tntt-xmas-greeting-backdrop,
   .tntt-xmas-header-pill,
   .tntt-xmas-header-row,
+  .tntt-xmas-header-bgm-btn,
+  .tntt-bgm-login-btn,
   .tntt-fairy-lights,
   .tntt-avatar-frost-cap {
     display: none !important;

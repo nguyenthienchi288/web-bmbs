@@ -57,6 +57,15 @@ window.TNTT_UI_CONFIG = {
     floatingCardLabel: 'Christmas Card',
     snowStatusOnLabel: 'Snowfall: On',
     snowStatusOffLabel: 'Snowfall: Off',
+
+    // Cấu hình nhạc nền Giáng Sinh (tệp cục bộ trong public/, tối ưu iOS Safari)
+    bgmEnabled: true, // true = Bật tính năng nhạc nền | false = Tắt hoàn toàn
+    bgmSrc: '/christmas-bgm.mp3', // Khớp chính xác tên file thực tế trong public/
+    bgmVolume: 0.35, // Âm lượng nền dịu nhẹ (0.0 -> 1.0)
+    bgmLoop: true, // Lặp lại liên tục mượt mà
+    bgmAutoPlayOnInteraction: true, // Tự phát êm khi chạm lần đầu nếu người dùng chưa chủ động tắt
+    bgmTooltipOn: 'Music: On',
+    bgmTooltipOff: 'Music: Off',
   },
 
   // ==========================================================================

@@ -15,6 +15,7 @@ function computeBmbsAssetVersion(): string {
       "public/tntt-ui-texts.js",
       "public/tntt-ui-engine.js",
       "public/christmas-theme.css",
+      "public/christmas-bgm.mp3",
       "public/desktop-bento.css",
       "public/desktop-bento.js",
     ]) {
